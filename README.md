@@ -153,6 +153,11 @@ Nightlies aus dem Branch `dev` stehen im Pre-Release `nightly-channel`.
   mehr („Nicht mehr freigegeben“); entfernt wird nichts ungefragt. Einstellungen › Cloud zeigt den Stand, „Jetzt abrufen“ holt ihn neu.
   Die Schnittstellen stehen in [docs/PERSONAL-APPS.md](docs/PERSONAL-APPS.md).
 - **Autostart** bei der Anmeldung (Windows: `HKCU\…\Run`, macOS: LaunchAgent) – unsichtbar im Tray.
+- **Anwendung ins Tray minimieren** (Einstellungen › Allgemein, auch beim Installieren gefragt): an – Schließen legt MatLauncher in den
+  Infobereich bzw. die Menüleiste, auf dem Mac steht er nur bei offenem Fenster im Dock; aus – kein Symbol im Tray, Schließen beendet
+  MatLauncher, auf dem Mac ein normales Programm im Dock. Jede Thix-App hat diese Option; MatLauncher fragt sie mit dem Standard der
+  App vor der Installation (`minimizeToTray` in ihrer `installer.json`, `--minimize-to-tray=yes|no`).
+- Tray-Standard (entschieden 13.12.2026): MatLauncher selbst Tray **an**, Autostart **an**; die installierten Apps bringen ihren eigenen Standard mit (Hintergrund-Apps an, Dokument-Apps aus). Fehlt der Wert in settings.json, gilt der Standard – keine Migration. Einem MSI (ThixShot) übergibt MatLauncher keine Optionen, dort gelten die Standards der App.
 
 ### Tastenkürzel (macOS: ⌘ statt Strg)
 
