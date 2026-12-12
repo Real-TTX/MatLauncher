@@ -61,7 +61,7 @@ apps is read from the system and GitHub; settings are `settings.json`.
   `ReleaseSignature.Keys` holds the owner's key `T24IS5yx…` (2 December 2026); the launcher installs a personal app only when one of its
   keys signed it. The private key is never in this repository. `ReleaseSignatureTests` hold a fixed vector of the script and check
   every compiled-in key (its id is its thumbprint, x and y 32 bytes each).
-- Icons: `cd tools && npm install && node render-icons.js` renders `branding/*.svg` (installed Edge, headless) into
+- Icons: `cd tools && npm install && node render-icons.js` renders `branding/*.svg` (Playwright's headless shell) into
   `branding/png` and `src/MatLauncher/Assets`.
 - **MatCloud contract** (`src/MatLauncher.Core/MatCloud/`: routes, DTOs, `MatCloudClient`, `CloudHandoff`, `Store/` – contract 1.28.0) is a COPY from MatCloud
   (`src/MatCloud.Contract`): never edit it here. Copy it again with `node ../MatCloud/tools/contract-copy.js src/MatLauncher.Core`;

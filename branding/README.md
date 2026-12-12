@@ -17,7 +17,7 @@ Startzeichen (installieren und starten). Akzentfarbe **#2F6FED**, dunkles Blau *
 cd tools && npm install && node render-icons.js
 ```
 
-Das Skript rendert mit dem installierten Microsoft Edge (headless) und schreibt zusätzlich `src/MatLauncher/Assets/*`
+Das Skript rendert mit Playwrights Headless-Shell (nie Edge oder Chrome unter Windows) und schreibt zusätzlich `src/MatLauncher/Assets/*`
 (matlauncher.ico, Logos, Tray-Vorlage für macOS). Die macOS-Varianten `png/matlauncher-mac-*.png` halten Apples Rand um
 die Kachel ein; `scripts/package-macos.sh` baut daraus das `.icns`. Den Punkt des Zustands im Tray-Symbol zeichnet
 MatDesktop zur Laufzeit (grün: läuft, amber: Updates verfügbar).
