@@ -74,7 +74,9 @@ public static class InstallService
     public static void Install(string sourceExecutable, InstallChoices? choices, Action<string> log)
     {
         var isUpdate = IsInstalled;
-        var wanted = (choices ?? new InstallChoices()).Over(isUpdate ? InstallerOptions.Current() : InstallerOptions.Defaults);
+        // the first install over an old ThixLauncher keeps what it had (its autostart, its desktop shortcut, the adopted automatic updates)
+        var fallback = isUpdate ? InstallerOptions.Current() : LegacyLauncher.ChoicesOfOldInstallation()?.Over(InstallerOptions.Defaults) ?? InstallerOptions.Defaults;
+        var wanted = (choices ?? new InstallChoices()).Over(fallback);
         log(isUpdate ? $"Aktualisiere MatLauncher in {ProgramFolder}" : $"Installiere MatLauncher nach {ProgramFolder}");
         StopRunningInstances(log);
 

@@ -15,6 +15,7 @@ internal static class TokenStore
     private static readonly byte[] Entropy = "MatLauncher.MatCloud.DeviceToken"u8.ToArray();
 
     private static string? _testToken;
+    private static string? _testLegacyToken;
     private static bool _useTestStore;
 
     /// <summary>Stores the token; returns the value to keep in the settings (Windows) or an empty string (Keychain).</summary>
@@ -90,11 +91,73 @@ internal static class TokenStore
         }
     }
 
-    internal static void UseMemoryForTests(bool enabled)
+    /// <summary>
+    /// The token as ThixLauncher kept it (before the rename to MatLauncher): Windows DPAPI with its entropy, macOS the Keychain service
+    /// "info.schmoldt.thixlauncher.cloud". Null when there is none or it cannot be read.
+    /// </summary>
+    public static string? ReadLegacy(string account, string protectedValue)
+    {
+        if (_useTestStore)
+        {
+            return _testLegacyToken;
+        }
+
+        try
+        {
+            if (OperatingSystem.IsWindows())
+            {
+                return protectedValue.Length == 0
+                    ? null
+                    : Encoding.UTF8.GetString(ProtectedData.Unprotect(Convert.FromBase64String(protectedValue), Business.LegacyLauncher.OldTokenEntropy,
+                        DataProtectionScope.CurrentUser));
+            }
+
+            if (OperatingSystem.IsMacOS())
+            {
+                var token = RunSecurity("find-generic-password", "-a", account, "-s", Business.LegacyLauncher.OldKeychainService, "-w").Trim();
+                return token.Length == 0 ? null : token;
+            }
+
+            return null;
+        }
+        catch (Exception exception) when (exception is CryptographicException or FormatException or InvalidOperationException or IOException)
+        {
+            Log.Warning($"ThixLauncher's device token could not be read: {exception.GetType().Name}");
+            return null;
+        }
+    }
+
+    /// <summary>Removes ThixLauncher's Keychain entry (macOS; on Windows the token lived in its settings.json only).</summary>
+    public static void DeleteLegacy(string account)
+    {
+        if (_useTestStore)
+        {
+            _testLegacyToken = null;
+            return;
+        }
+
+        if (OperatingSystem.IsMacOS())
+        {
+            try
+            {
+                RunSecurity("delete-generic-password", "-a", account, "-s", Business.LegacyLauncher.OldKeychainService);
+            }
+            catch (InvalidOperationException)
+            {
+                // not there
+            }
+        }
+    }
+
+    internal static void UseMemoryForTests(bool enabled, string? legacyToken = null)
     {
         _useTestStore = enabled;
         _testToken = null;
+        _testLegacyToken = legacyToken;
     }
+
+    /// <summary>Tests: the token kept now (in memory).</summary>
+    internal static string? TokenForTests => _testToken;
 
     [SupportedOSPlatform("windows")]
     private static byte[] Protect(string token) =>

@@ -255,6 +255,10 @@ jobs:
             }
           }
           JSON
+          # Bridge for launchers from before the rename: ThixLauncher <= 0.1.212 asks the same channel for thixlauncher-update.json.
+          # Its updater takes any package name of its platform, checks the SHA-256 and starts the setup with "--update" (Windows) or
+          # swaps its bundle for the one in the zip (macOS); MatLauncher then takes over its data and removes it (LegacyLauncher).
+          cp matlauncher-update.json thixlauncher-update.json
           cat matlauncher-update.json
           ls -l
 
@@ -283,7 +287,7 @@ jobs:
               --notes "Neuester Build des Kanals ${channel}. Windows: MatLauncherSetup.exe installiert oder aktualisiert MatLauncher. macOS: MatLauncher-macOS-arm64.dmg (Apple Silicon) bzw. -x64.dmg (Intel) öffnen und MatLauncher in „Programme“ ziehen. Installierte Versionen aktualisieren sich von hier aus selbst."
           fi
           gh release upload "$tag" artifacts/MatLauncherSetup.exe artifacts/MatLauncher-macOS-*.zip artifacts/MatLauncher-macOS-*.dmg --clobber
-          gh release upload "$tag" artifacts/matlauncher-update.json --clobber
+          gh release upload "$tag" artifacts/matlauncher-update.json artifacts/thixlauncher-update.json --clobber
           gh release edit "$tag" --title "$title – $version"
           echo "Published $version to $tag"
 

@@ -42,6 +42,7 @@ internal sealed class TestData : IDisposable
         Store = new SampleStore(Cloud);
         StoreApi.HandlerForTests = Store;
         ReleaseSignature.KeysForTests = SampleStore.ReleaseKeys;
+        LegacyLauncher.UseLocationsForTests(Path.Combine(Folder, "legacy"));
         CatalogService.ResetForTests();
         AppService.ResetForTests();
     }

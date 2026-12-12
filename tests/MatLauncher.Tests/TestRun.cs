@@ -54,6 +54,7 @@ internal static class TestRun
         StoreApi.HandlerForTests = new OfflineHandler();
         CloudService.HandlerForTests = () => new OfflineHandler();
         ReleaseSignature.KeysForTests = null;
+        LegacyLauncher.UseLocationsForTests(Path.Combine(Folder, "legacy"));
     }
 
     /// <summary>No network: every request is answered "503" without leaving the process.</summary>

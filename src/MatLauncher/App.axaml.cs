@@ -151,6 +151,12 @@ public partial class App : Application
         UiWatchdog.Start();
         Log.Info($"MatLauncher {AppInfo.Version} starting on {UpdateService.PlatformKey} ({string.Join(' ', args)})");
 
+        // was ThixLauncher: its settings, its autostart and shortcuts come over and the old installation goes (LegacyLauncher)
+        if (TakeOverOldLauncher())
+        {
+            return;
+        }
+
         ApplyTheme(SettingsService.Get().Theme);
         SettingsService.Changed += (_, settings) => Ui.Post(() => ApplyTheme(settings.Theme));
 
@@ -278,6 +284,12 @@ public partial class App : Application
             return true;
         }
 
+        // over an old ThixLauncher (its updater starts this setup with "--update"): its settings first, so the install keeps them
+        if (request.Action is SetupAction.Install or SetupAction.Update || !InstallService.IsInstalledExecutable(ExecutablePath))
+        {
+            AdoptOldLauncherData();
+        }
+
         if (request.Action is SetupAction.Install or SetupAction.Update)
         {
             var isUpdate = request.Action == SetupAction.Update;
@@ -315,6 +327,47 @@ public partial class App : Application
             return true;
         }
 
+        return false;
+    }
+
+    /// <summary>The setup (Windows): ThixLauncher's data, unless this is a development run or one with its own data folder.</summary>
+    private static void AdoptOldLauncherData()
+    {
+#if SINGLE_FILE
+        if (!AppPaths.HasOverride && !AppInfo.IsLocalBuild)
+        {
+            LegacyLauncher.AdoptData();
+        }
+#endif
+    }
+
+    /// <summary>
+    /// The installed MatLauncher at its start (LegacyLauncher): ThixLauncher's data once, then – a little later, when the setup that the old
+    /// updater started has ended – what is left of the old installation. macOS: running from ThixLauncher.app (the old updater swapped
+    /// its content) it moves itself to MatLauncher.app and opens again from there: true = this process ends.
+    /// </summary>
+    private bool TakeOverOldLauncher()
+    {
+        var executable = ExecutablePath;
+        if (!LegacyLauncher.AppliesTo(executable))
+        {
+            return false;
+        }
+
+        LegacyLauncher.AdoptData();
+        if (OperatingSystem.IsMacOS() && LegacyLauncher.OldBundleToRename(executable) is { } oldBundle)
+        {
+            MacAppBundle.StartRename(oldBundle);
+            _instance?.Dispose();
+            EndProcess(0);
+            return true;
+        }
+
+        _ = Task.Run(async () =>
+        {
+            await Task.Delay(TimeSpan.FromSeconds(5));
+            LegacyLauncher.RemoveOldInstallation(executable);
+        });
         return false;
     }
 

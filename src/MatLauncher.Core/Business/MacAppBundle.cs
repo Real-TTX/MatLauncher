@@ -69,6 +69,44 @@ public static class MacAppBundle
 
         """;
 
+    /// <summary>
+    /// The old updater of ThixLauncher filled ThixLauncher.app with MatLauncher (<see cref="LegacyLauncher.OldBundleToRename"/>): once this
+    /// process has ended, a short script moves the bundle to MatLauncher.app (or, when that is there already, removes the old one) and opens
+    /// MatLauncher again in the menu bar. The caller ends the application right afterwards.
+    /// </summary>
+    [SupportedOSPlatform("macos")]
+    public static void StartRename(string oldBundle)
+    {
+        Directory.CreateDirectory(AppPaths.UpdateDirectory);
+        Directory.CreateDirectory(AppPaths.LogDirectory);
+        var script = Path.Combine(AppPaths.UpdateDirectory, "rename-app.sh");
+        File.WriteAllText(script, RenameScript(Environment.ProcessId, oldBundle, LegacyLauncher.RenamedBundle(oldBundle), Path.Combine(AppPaths.LogDirectory, "update.log")));
+        Log.Info($"Moving {oldBundle} to MatLauncher.app after the exit of process {Environment.ProcessId}");
+        Process.Start(new ProcessStartInfo("/bin/sh") { ArgumentList = { script }, UseShellExecute = false });
+    }
+
+    /// <summary>The script of <see cref="StartRename"/>. Paths are passed as single-quoted shell words.</summary>
+    internal static string RenameScript(int processId, string oldBundle, string newBundle, string logFile) => $"""
+        #!/bin/sh
+        # Written by MatLauncher: ThixLauncher.app holds MatLauncher since the update - it becomes MatLauncher.app.
+        OLD={Quote(oldBundle)}
+        NEW={Quote(newBundle)}
+        LOG={Quote(logFile)}
+        while kill -0 {processId} 2>/dev/null; do sleep 0.5; done
+        if [ -d "$NEW" ]; then
+          rm -rf "$OLD"
+          echo "$(date) ThixLauncher.app removed, MatLauncher.app was there" >> "$LOG"
+        elif mv "$OLD" "$NEW"; then
+          echo "$(date) ThixLauncher.app moved to MatLauncher.app" >> "$LOG"
+        else
+          NEW="$OLD"
+          echo "$(date) ThixLauncher.app could not be moved" >> "$LOG"
+        fi
+        xattr -dr com.apple.quarantine "$NEW" 2>/dev/null
+        open "$NEW" --args --tray
+
+        """;
+
     internal static string Quote(string value) => "'" + value.Replace("'", "'\\''") + "'";
 
     private static void Run(string program, params string[] arguments)

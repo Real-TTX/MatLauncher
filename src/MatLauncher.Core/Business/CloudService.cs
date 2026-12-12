@@ -469,6 +469,33 @@ public static class CloudService
 
     private static MatCloudClient Client(string url, string? token) => new(url, token, UserAgent, HandlerForTests?.Invoke());
 
+    /// <summary>
+    /// After ThixLauncher's settings were copied (<see cref="LegacyLauncher.AdoptData"/>): its device token, protected under ThixLauncher's
+    /// names, is protected again under MatLauncher's; the old Keychain entry goes. A token that cannot be read leaves the cloud as it is
+    /// (MatLauncher then asks for a new sign-in when it checks).
+    /// </summary>
+    internal static void AdoptLegacyToken()
+    {
+        var cloud = SettingsStore.Read().Cloud;
+        if (!cloud.IsConnected || cloud.ServerUrl.Length == 0)
+        {
+            return;
+        }
+
+        var account = AccountKey(cloud.ServerUrl, cloud.UserName);
+        var token = TokenStore.ReadLegacy(account, cloud.ProtectedToken);
+        if (token is null)
+        {
+            Log.Warning("ThixLauncher's device token could not be taken over");
+            return;
+        }
+
+        var protectedToken = TokenStore.Save(account, token);
+        SettingsStore.Update(settings => settings with { Cloud = settings.Cloud with { ProtectedToken = protectedToken } });
+        TokenStore.DeleteLegacy(account);
+        Log.Info("ThixLauncher's device token taken over");
+    }
+
     private static string? ReadToken(CloudSettings cloud) =>
         cloud.IsConnected ? TokenStore.Read(AccountKey(cloud.ServerUrl, cloud.UserName), cloud.ProtectedToken) : null;
 

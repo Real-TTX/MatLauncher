@@ -114,7 +114,17 @@ src/MatLauncher.Core   (no UI) models, business layer (static classes), infrastr
                         lock, so they never drop a star saved meanwhile; Changed
                         tells every window, page and the tray), AccessPolicy (LockConfiguration,
                         DisableAppChanges, DisableUpdates, DisableCloud), AutostartService
-                        (HKCU Run / LaunchAgent), InstallService (Windows self-installing exe), UpdateService + MacAppBundle (own OTA;
+                        (HKCU Run / LaunchAgent), InstallService (Windows self-installing exe; a first install over an old ThixLauncher
+                        keeps its autostart, desktop shortcut and automatic updates), LegacyLauncher (MatLauncher was ThixLauncher up to
+                        0.1.212: AdoptData – setup and start, once, marker "adopted-from-thixlauncher" – copies %LocalAppData%\ThixLauncher /
+                        ~/Library/Application Support/ThixLauncher without downloads, updates, logs, when MatLauncher has no settings yet, and
+                        CloudService.AdoptLegacyToken protects the device token again – TokenStore.ReadLegacy: the old DPAPI entropy, the old
+                        Keychain service –; RemoveOldInstallation – the installed MatLauncher, 5 s after its start – ends a running
+                        ThixLauncher, carries its autostart and desktop shortcut over, removes its Run value / LaunchAgent, shortcuts,
+                        uninstall entry, program folder or old bundle (only one whose Info.plist still says info.schmoldt.thixlauncher) and,
+                        once adopted, its data folder; macOS: running from ThixLauncher.app – the old updater swapped its content –
+                        MacAppBundle.StartRename moves it to MatLauncher.app and opens it again; only for the installed program, never a
+                        development run or one with its own data folder; tests point it at their folder), UpdateService + MacAppBundle (own OTA;
                         DownloadUpdateAsync: a package replaced since the check – ChecksumMismatchException – once more with the manifest of now;
                         the restart says "--tray", asked for in the window or with the window open a marker "show-window-after-update"
                         in the update folder brings the window back once),
@@ -336,4 +346,6 @@ docs/PERSONAL-APPS.md     the binding interfaces of the personal apps (MatCloud 
   other names, no "generated with" lines.**
 - `.github/workflows/desktop.yml` (every branch): Windows (test, publish win-x64 single file = `MatLauncherSetup.exe`, self
   test), macOS (test, publish osx-arm64 + osx-x64, `package-macos.sh` → dmg/zip), publish (manifest
-  `matlauncher-update.json`, rolling releases `release-channel` / `nightly-channel`, versioned release `v<version>` on main).
+  `matlauncher-update.json` and the same as `thixlauncher-update.json` – the bridge for installed ThixLaunchers, which ask that name
+  and install MatLauncherSetup.exe / MatLauncher-macOS-*.zip from it; keep it as long as old installations may exist –, rolling releases
+  `release-channel` / `nightly-channel`, versioned release `v<version>` on main).
