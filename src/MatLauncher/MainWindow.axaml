@@ -34,7 +34,7 @@
     <mat:MatTitleBar x:Name="TitleBar" AppName="MatLauncher" CloseKey="Esc">
       <mat:MatTitleBar.WordMark>
         <TextBlock VerticalAlignment="Center" FontSize="{DynamicResource Mat.FontSizeXl}" FontWeight="SemiBold">
-          <Run Text="Thix" /><Run Text="Launcher" Foreground="{DynamicResource Mat.AccentText}" />
+          <Run Text="Mat" /><Run Text="Launcher" Foreground="{DynamicResource Mat.AccentText}" />
         </TextBlock>
       </mat:MatTitleBar.WordMark>
       <mat:MatTitleBar.Center>
