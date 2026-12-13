@@ -139,7 +139,7 @@
         },
         {
           "url": "https://raw.githubusercontent.com/Real-TTX/MatDeskDesktop/main/docs/images/main-settings-servers-light.png",
-          "caption": "Die Server: Matgate, MatDesk oder MatRemote",
+          "caption": "Die Server: MatGate oder MatDesk",
           "dark": "https://raw.githubusercontent.com/Real-TTX/MatDeskDesktop/main/docs/images/main-settings-servers-dark.png"
         }
       ]
@@ -237,7 +237,7 @@
         },
         {
           "url": "https://raw.githubusercontent.com/Real-TTX/MatGateDesktop/main/docs/images/main-matgate-connections-light.png",
-          "caption": "Die Verbindungen aus Matgate",
+          "caption": "Die Verbindungen aus MatGate",
           "dark": "https://raw.githubusercontent.com/Real-TTX/MatGateDesktop/main/docs/images/main-matgate-connections-dark.png"
         }
       ]

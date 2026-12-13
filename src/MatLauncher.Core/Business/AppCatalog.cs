@@ -338,7 +338,7 @@ public static class AppCatalog
                 new AppScreenshot("main-start-invite-light.png", "QuickDesk erstellen: Code und Links für Windows und macOS"),
                 new AppScreenshot("session-waiting.png", "Warten auf die Bestätigung am anderen PC"),
                 new AppScreenshot("session-picture.png", "Die Sitzung mit Statusleiste"),
-                new AppScreenshot("main-settings-servers-light.png", "Die Server: Matgate, MatDesk oder MatRemote"),
+                new AppScreenshot("main-settings-servers-light.png", "Die Server: MatGate oder MatDesk"),
             ],
         },
         new ThixApp
@@ -506,7 +506,7 @@ public static class AppCatalog
                 new AppScreenshot("session-files.png", "Dateien über SFTP, FTP, SMB und WebDAV"),
                 new AppScreenshot("session-database.png", "Datenbanken abfragen und bearbeiten"),
                 new AppScreenshot("main-connection-form-general-light.png", "Eine Verbindung bearbeiten"),
-                new AppScreenshot("main-matgate-connections-light.png", "Die Verbindungen aus Matgate"),
+                new AppScreenshot("main-matgate-connections-light.png", "Die Verbindungen aus MatGate"),
             ],
         },
         new ThixApp
