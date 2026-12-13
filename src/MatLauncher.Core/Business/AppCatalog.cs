@@ -129,7 +129,7 @@ public static class AppCatalog
             Tagline = "Tabellenkalkulation für Zahlen, Listen und Auswertungen",
             Description = "Rechnen wie in Excel: Formeln mit 459 Funktionen unter deutschen Namen, Zahlenformate, Sortieren und Filtern, " +
                           "Drucken und Export als PDF. Excel-Mappen (.xlsx, .xlsm) und CSV-Dateien öffnet und speichert ThixCalc " +
-                          "direkt, mit der MatCloud auch in ThixDrive.",
+                          "direkt, mit der MatCloud auch in MatDrive.",
             Icon = "table",
             // ThixOffice publishes every app of the suite (ThixWrite, ThixCalc, ThixShow, ThixContacts, ThixMail) into the same rolling releases;
             // the manifest and the package names tell them apart.
@@ -644,7 +644,7 @@ public static class AppCatalog
             Tagline = "PDFs ansehen, kommentieren, ausfüllen und unterschreiben",
             Description = "Alles für PDFs in einem Programm: lesen und durchsuchen, markieren und kommentieren, Formulare ausfüllen und " +
                           "selbst anlegen, von Hand oder digital mit Zertifikat unterschreiben, Seiten drehen, verschieben, zusammenführen " +
-                          "und teilen, mit Kennwort schützen. Mit der MatCloud liegen deine PDFs in ThixDrive, Unterschriften und Stempel " +
+                          "und teilen, mit Kennwort schützen. Mit der MatCloud liegen deine PDFs in MatDrive, Unterschriften und Stempel " +
                           "sind auf all deinen Computern gleich.",
             Icon = "file-text",
             Repository = "Real-TTX/ThixPdf",
@@ -801,7 +801,7 @@ public static class AppCatalog
             Tagline = "Präsentationen mit Folien, Designs und Bildschirmpräsentation",
             Description = "Präsentieren wie in PowerPoint: Folien mit Layouts und Designs, Formen, Bilder und Diagramme, " +
                           "Übergänge und Animationen, Bildschirmpräsentation mit Referentenansicht, Drucken und Export als PDF. " +
-                          "PowerPoint-Präsentationen (.pptx, .pptm) öffnet und speichert ThixShow direkt, mit der MatCloud auch in ThixDrive.",
+                          "PowerPoint-Präsentationen (.pptx, .pptm) öffnet und speichert ThixShow direkt, mit der MatCloud auch in MatDrive.",
             Icon = "tv",
             // ThixOffice publishes every app of the suite (ThixWrite, ThixCalc, ThixShow, ThixContacts, ThixMail) into the same rolling releases; the
             // manifest and the package names tell them apart.

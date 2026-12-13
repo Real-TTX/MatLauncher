@@ -143,13 +143,13 @@ internal static class MatLauncherSetup
         options.TryGetValue("updates", out var updates) ? updates : null,
         MinimizeToTray: options.TryGetValue(Dialogs.InstallOptionsDialog.TrayKey, out var tray) ? tray : null);
 
-    /// <summary>The word mark of the title bar ("Thix" and "Launcher" in the accent text) for the header of the setup.</summary>
+    /// <summary>The word mark of the title bar ("Mat" and "Launcher" in the accent text) for the header of the setup.</summary>
     private static TextBlock WordMark()
     {
         var mark = new TextBlock { FontSize = MatTokens.Type.Fs2xl, FontWeight = Avalonia.Media.FontWeight.SemiBold };
         var launcher = new Run("Launcher");
         launcher.Bind(TextElement.ForegroundProperty, mark.GetResourceObservable("Mat.AccentText"));
-        mark.Inlines = [new Run("Thix"), launcher];
+        mark.Inlines = [new Run("Mat"), launcher];
         return mark;
     }
 
