@@ -9,7 +9,7 @@ Startzeichen (installieren und starten). Akzentfarbe **#2F6FED**, dunkles Blau *
 | `logo-icon.svg` | voll (ab 48 px): vier Kacheln mit Verlauf, Startzeichen | App-Icon (Windows .ico ab 48 px, macOS .icns), Fenster, Über-Seite |
 | `logo-small.svg` | reduziert (16–32 px): randlose Kachel, vier dicke Kacheln, fettes Startzeichen | Favicon, kleine .ico-Größen, Taskleiste |
 | `logo-tray.svg` | einfarbig, ohne Kachel | macOS-Menüleiste (Template-Bild, das System färbt es) |
-| `logo-full.svg` | Icon + Wortmarke „Thix**Launcher**“ | README, Kopfzeilen |
+| `logo-full.svg` | Icon + Wortmarke „Mat**Launcher**“ | README, Kopfzeilen |
 
 `png/` enthält alle gerenderten Größen. Neu erzeugen (nach jeder Änderung an einer SVG):
 
