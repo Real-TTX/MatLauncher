@@ -63,6 +63,59 @@ public sealed class HangReportTests
     }
 
     [Fact]
+    public void A_watchdog_held_with_the_whole_process_is_no_hang()
+    {
+        // the dump of 13.12.2026: the knock of second 1 was posted, then the whole process stood still; the watchdog came back to
+        // its check at 56 s, before the UI thread ran the knock (at 57.7 s) - that is no hang of the UI
+        var detector = new HangDetector(Threshold);
+        detector.Posted(At(0));
+        detector.Answered(At(0), At(0.01));
+        Assert.Null(detector.Check(At(0.02)));
+        detector.Posted(At(1));
+        var held = Assert.IsType<HangDetector.WatchdogHeld>(detector.Check(At(56)));
+        Assert.Equal(55.98, held.For.TotalSeconds, 2);
+
+        // the knock runs, the next ones too: nothing to report, and no "ended" of a hang that never was
+        detector.Answered(At(1), At(57.7));
+        detector.Posted(At(57));
+        detector.Answered(At(57), At(57.71));
+        Assert.Null(detector.Check(At(57.72)));
+        detector.Posted(At(58));
+        Assert.Null(detector.Check(At(58)));
+    }
+
+    [Fact]
+    public void A_hang_while_the_watchdog_runs_is_still_found_and_writing_its_report_is_no_hold()
+    {
+        var detector = new HangDetector(Threshold);
+        for (var second = 0; second <= 7; second++)
+        {
+            detector.Posted(At(second));
+            Assert.Null(detector.Check(At(second)));
+        }
+
+        detector.Posted(At(8));
+        Assert.IsType<HangDetector.Started>(detector.Check(At(8)));
+
+        // the report and its dump took 90 s; the UI ran the knocks meanwhile
+        detector.BusyUntil(At(98));
+        detector.Answered(At(8), At(60));
+        detector.Posted(At(99));
+        var ended = Assert.IsType<HangDetector.Ended>(detector.Check(At(99)));
+        Assert.Equal(60, ended.Lasted.TotalSeconds, 3);
+    }
+
+    [Fact]
+    public void Sleep_is_no_hold_of_the_watchdog()
+    {
+        var detector = new HangDetector(Threshold);
+        Assert.Null(detector.Check(At(0)));
+        detector.Slept();
+        detector.Posted(At(100));
+        Assert.Null(detector.Check(At(100)));
+    }
+
+    [Fact]
     public void Sleep_forgets_the_knocks_before_it()
     {
         var detector = new HangDetector(Threshold);
