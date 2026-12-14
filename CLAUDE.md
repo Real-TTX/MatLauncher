@@ -306,7 +306,10 @@ src/MatLauncher        (Avalonia app)
                         ProblemReportDialog; DialogHost (every dialog: modal on a visible owner, else – the tray – a window of its own, centred, on top)
   SelfTest, Snapshot, Ui
   UiWatchdog            knocks on the UI thread every second (HangDetector: a hang = the oldest knock not run for 8 s, so a late
-                        watchdog is no hang); the report says what the UI thread did (UiThreadProbe: CPU time over the hang, whether it
+                        watchdog is no hang; a check more than 5 s after the one before (MaxWatchdogGap) means the watchdog itself was
+                        held with the whole process – WatchdogHeld: the knocks of that time are forgotten, no report, a line in the log
+                        (a dump of 13.12.2026: idle in GetMessage, the knock ran 58 s late, the watchdog came back at 55 s); writing a
+                        report is no hold, BusyUntil; sleep neither); the report says what the UI thread did (UiThreadProbe: CPU time over the hang, whether it
                         takes a WM_NULL – waiting in a message loop or not –, IsHungAppWindow), what ran (AppService.DescribeActivity),
                         the newest log lines, and the length of the hang without the pause of the dump
 tests/MatLauncher.Tests
