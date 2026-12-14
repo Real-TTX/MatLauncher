@@ -137,6 +137,7 @@ internal static class UiWatchdog
                     openReport = report?.Path;
                     pause = report?.DumpPause ?? TimeSpan.Zero;
                     lastLoop = Stopwatch.GetTimestamp(); // writing the report is no sleep
+                    Detector.BusyUntil(lastLoop); // nor a hold of the watchdog
                     break;
 
                 case HangDetector.Ended ended:
@@ -151,6 +152,19 @@ internal static class UiWatchdog
 
                     openReport = null;
                     pause = TimeSpan.Zero;
+                    break;
+
+                case HangDetector.WatchdogHeld held:
+                    Log.Info($"The watchdog itself was held for {held.For.TotalSeconds:0} s (the whole process stood still): no hang report");
+                    if (openReport is not null)
+                    {
+                        ProblemReports.Append(openReport, $"{Environment.NewLine}Danach stand MatLauncher als Ganzes {held.For.TotalSeconds:0} Sekunden still (auch der Wächter) – das Ende des Hängers ist nicht bekannt.");
+                    }
+
+                    cpuSamples.Clear();
+                    openReport = null;
+                    pause = TimeSpan.Zero;
+                    lastLoop = Stopwatch.GetTimestamp();
                     break;
             }
         }
@@ -177,6 +191,23 @@ internal sealed class HangDetector(TimeSpan threshold)
 
     /// <summary>The knock of the hang ran: the UI was gone for <paramref name="Lasted"/>.</summary>
     public sealed record Ended(TimeSpan Lasted) : Event;
+
+    /// <summary>The watchdog itself was held for <paramref name="For"/> between two checks: the knocks of that time are forgotten, an open hang too.</summary>
+    public sealed record WatchdogHeld(TimeSpan For) : Event;
+
+    /// <summary>A check more than this after the one before means the watchdog itself was held (it checks every second).</summary>
+    public static readonly TimeSpan MaxWatchdogGap = TimeSpan.FromSeconds(5);
+
+    private long? _lastCheck;
+
+    /// <summary>The watchdog was busy on purpose until <paramref name="now"/> (writing a report and its dump): that time is no hold.</summary>
+    public void BusyUntil(long now)
+    {
+        lock (_gate)
+        {
+            _lastCheck = now;
+        }
+    }
 
     public void Posted(long at)
     {
@@ -206,6 +237,7 @@ internal sealed class HangDetector(TimeSpan threshold)
         {
             _waiting.Clear();
             _hangSince = null;
+            _lastCheck = null; // the sleep is no hold of the watchdog
         }
     }
 
@@ -213,6 +245,18 @@ internal sealed class HangDetector(TimeSpan threshold)
     {
         lock (_gate)
         {
+            // The watchdog itself stood still (the whole process was held – seen in a dump of 13.12.2026: the knock ran 58 s
+            // after it was posted, but the watchdog noticed it only at 55 s, so it had been held as long): whatever waited
+            // meanwhile is no hang of the UI. Forget it, like a sleep.
+            var held = _lastCheck is { } last ? Stopwatch.GetElapsedTime(last, now) : TimeSpan.Zero;
+            _lastCheck = now;
+            if (held > MaxWatchdogGap)
+            {
+                _waiting.Clear();
+                _hangSince = null;
+                return new WatchdogHeld(held);
+            }
+
             while (_waiting.Count > 0 && _waiting.Peek() <= _answeredPost)
             {
                 _waiting.Dequeue();
