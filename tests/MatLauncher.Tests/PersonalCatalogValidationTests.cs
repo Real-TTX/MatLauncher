@@ -170,7 +170,8 @@ public sealed class PersonalCatalogValidationTests
         Assert.Null(Read(With("cloudApp", "unbekannt"), out _)!.App.CloudApp);
         Assert.Null(Read(With("cloudApp", "Clip!"), out _)!.App.CloudApp);
         Assert.Null(Read(With("cloudApp", "komma"), out _)!.App.CloudApp);   // KommasKorrektus is built in now
-        Assert.Equal("drive", Read(With("cloudApp", "drive"), out _)!.App.CloudApp);
+        Assert.Null(Read(With("cloudApp", "drive"), out _)!.App.CloudApp);   // MatDrive is built in now
+        Assert.Equal("tunnel", Read(With("cloudApp", "tunnel"), out _)!.App.CloudApp);
     }
 
     [Fact]

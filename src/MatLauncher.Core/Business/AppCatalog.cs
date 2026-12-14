@@ -375,6 +375,39 @@ public static class AppCatalog
         },
         new ThixApp
         {
+            Id = "matdrive",
+            ShortName = "drive",
+            CloudApp = CloudApps.Drive,
+            Features = [AppFeature.Cloud],
+            Name = "MatDrive",
+            Tagline = "Deine Ablage als Ordner auf dem Computer",
+            Description = "MatDrive für Windows und macOS: ein Ordner auf dem Computer, der immer gleich deiner Ablage in MatDrive ist – " +
+                          "wie Dropbox. Änderungen kommen in Sekunden auf allen Computern an, in beide Richtungen, mit Konfliktkopien statt " +
+                          "Datenverlust und dem Papierkorb für Gelöschtes. Unter Windows liegen Dateien bei Bedarf im Explorer und laden erst " +
+                          "beim Öffnen, auf dem Mac im Finder. MatDrive startet mit der Anmeldung im Hintergrund und zeigt im Infobereich bzw. " +
+                          "in der Menüleiste, ob alles aktuell ist. Verbindet sich mit der MatCloud oder dem eigenen MatDrive-Server, angemeldet " +
+                          "im Browser.",
+            Icon = "folder",
+            Repository = "Real-TTX/MatDriveDesktop",
+            Feed = FeedKind.ChannelManifest,
+            ManifestFileName = "matdrive-update.json",
+            WindowsExecutable = "MatDrive.exe",
+            WindowsUninstallKey = "MatDrive",
+            // MatDriveSetup.exe (the program itself) --update installs or updates without a window and starts MatDrive in the tray.
+            WindowsQuietInstallArguments = "--update",
+            MacBundleName = "MatDrive.app",
+            MacBundleId = "info.schmoldt.matdrive.desktop",
+            Screenshots =
+            [
+                new AppScreenshot("main-overview-light.png", "Übersicht: aktuell, Speicher und Ordner"),
+                new AppScreenshot("main-activity-light.png", "Aktivität: was gerade kommt und geht"),
+                new AppScreenshot("main-selection-light.png", "Auswahl: welche Ordner auf diesem Computer liegen"),
+                new AppScreenshot("main-signin-light.png", "Anmelden im Browser – MatCloud oder eigener MatDrive"),
+                new AppScreenshot("main-settings-light.png", "Einstellungen: Ordner, Bandbreite, Autostart"),
+            ],
+        },
+        new ThixApp
+        {
             Id = "thixdock",
             ShortName = "dock",
             CloudApp = CloudApps.Dock,
