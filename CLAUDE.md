@@ -191,7 +191,10 @@ src/MatLauncher.Core   (no UI) models, business layer (static classes), infrastr
                         with its own CFBundleIdentifier; a first install on macOS never replaces a bundle of the same name that is another
                         app, and the package must hold the app's own bundle
 src/MatLauncher        (Avalonia app)
-  Program / App         start-up: the writer of a hang dump (--write-dump, before anything else), ProblemReports, self test, snapshot, setup mode (InstallerOptions.Parse: Windows --update, --quiet, --uninstall;
+  Program / App         start-up: the writer of a hang dump (--write-dump, before anything else), ProblemReports, self test, snapshot, the priority
+                        (ProcessPriority.EnsureNormal: Idle / below normal – a start from the Task Scheduler, inherited by the restart after an
+                        update and by every app started from here – is raised to Normal, a line in the log; starved below normal, MatLauncher did
+                        not answer for tens of seconds while builds or tests ran, 14.12.2026), setup mode (InstallerOptions.Parse: Windows --update, --quiet, --uninstall;
                         both --configure; wrong options = exit code 2), single
                         instance (MatSingleInstance), tray, AppCoordinator, UpdateCoordinator; ShowMainWindow, Notify, ExitApplication
   AppCoordinator        at start the cache of the personal apps, then the detection; reads the apps at start / every 6 h / after a channel
