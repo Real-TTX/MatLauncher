@@ -38,6 +38,13 @@ internal static class Program
             return Snapshot.Run(args);
         }
 
+        // A start from the Task Scheduler runs "below normal": the window would not answer while other programs keep the
+        // processors busy, and every app started from here would inherit it (ProcessPriority).
+        if (ProcessPriority.EnsureNormal() is { } before)
+        {
+            Log.Info($"MatLauncher ran at priority {before}: raised to Normal");
+        }
+
         return BuildAvaloniaApp().StartWithClassicDesktopLifetime(args, ShutdownMode.OnExplicitShutdown);
     }
 
