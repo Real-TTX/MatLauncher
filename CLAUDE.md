@@ -312,7 +312,10 @@ src/MatLauncher        (Avalonia app)
                         watchdog is no hang; a check more than 5 s after the one before (MaxWatchdogGap) means the watchdog itself was
                         held with the whole process – WatchdogHeld: the knocks of that time are forgotten, no report, a line in the log
                         (a dump of 13.12.2026: idle in GetMessage, the knock ran 58 s late, the watchdog came back at 55 s); writing a
-                        report is no hold, BusyUntil; sleep neither); the report says what the UI thread did (UiThreadProbe: CPU time over the hang, whether it
+                        report is no hold, BusyUntil; sleep neither; a hang while the Windows session is disconnected or locked, or up
+                        to 30 s after it came back, gets no report either – SessionPresence (WTSQuerySessionInformation, WTSSessionInfoEx:
+                        not WTSActive or locked; asked every second), Excuses, a line in the log: on pc-terminal, used over remote
+                        desktop, every hang report of 13. – 15.12.2026 lay in a time the session was disconnected); the report says what the UI thread did (UiThreadProbe: CPU time over the hang, whether it
                         takes a WM_NULL – waiting in a message loop or not –, IsHungAppWindow), what ran (AppService.DescribeActivity),
                         the newest log lines, and the length of the hang without the pause of the dump
 tests/MatLauncher.Tests

@@ -94,6 +94,7 @@ internal static class UiWatchdog
         var lastLoop = Stopwatch.GetTimestamp();
         string? openReport = null;
         var pause = TimeSpan.Zero;
+        long? lastAway = null;
         var cpuSamples = new Queue<(long At, TimeSpan Cpu)>();
         while (!_stopped)
         {
@@ -115,6 +116,11 @@ internal static class UiWatchdog
             }
 
             lastLoop = now;
+            if (SessionPresence.IsAway())
+            {
+                lastAway = now;
+            }
+
             if (_probe?.CpuTime() is { } cpu)
             {
                 cpuSamples.Enqueue((now, cpu));
@@ -129,6 +135,13 @@ internal static class UiWatchdog
 
             switch (Detector.Check(Stopwatch.GetTimestamp()))
             {
+                case HangDetector.Started started when SessionPresence.Excuses(lastAway, started.Since):
+                    // nobody could see the window (a disconnected remote desktop session, a locked one): no report
+                    Log.Info($"The UI thread has not run a knock for {started.SilentFor.TotalSeconds:0} s while the session was disconnected or locked: no report");
+                    openReport = null;
+                    pause = TimeSpan.Zero;
+                    break;
+
                 case HangDetector.Started started:
                     Log.Warning($"The UI thread has not run a knock for {started.SilentFor.TotalSeconds:0} s");
                     var state = _probe?.Look(started.Since, cpuSamples);
