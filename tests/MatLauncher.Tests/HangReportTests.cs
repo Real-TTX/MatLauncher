@@ -116,6 +116,17 @@ public sealed class HangReportTests
     }
 
     [Fact]
+    public void A_session_away_during_or_shortly_before_a_hang_excuses_it()
+    {
+        // pc-terminal, 15.12.2026: the remote desktop session disconnected at 01:37, the hangs of 02:31 and 02:45 lay in that time
+        Assert.True(SessionPresence.Excuses(At(100), At(60)));   // away while it hung
+        Assert.True(SessionPresence.Excuses(At(60), At(60)));    // away when it began
+        Assert.True(SessionPresence.Excuses(At(40), At(60)));    // back 20 s before: still redrawing
+        Assert.False(SessionPresence.Excuses(At(10), At(60)));   // back 50 s before: a hang like any other
+        Assert.False(SessionPresence.Excuses(null, At(60)));     // never away
+    }
+
+    [Fact]
     public void Sleep_forgets_the_knocks_before_it()
     {
         var detector = new HangDetector(Threshold);
