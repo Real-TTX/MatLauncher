@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="900" height="200" viewBox="0 0 900 200">
-  <!-- ThixLauncher full logo: app icon + word mark ("Thix" ink, "Launcher" brand blue). For headers, README, about pages. -->
+  <!-- MatLauncher full logo: app icon + word mark ("Mat" ink, "Launcher" brand blue). For headers, README, about pages. -->
   <defs>
     <linearGradient id="tile" x1="0" y1="0" x2="0.4" y2="1">
       <stop offset="0" stop-color="#5A9CFF"/>
@@ -19,6 +19,6 @@
     <path d="M161 156.5v29a5 5 0 0 0 7.6 4.3l24-14.5a5 5 0 0 0 0-8.6l-24-14.5a5 5 0 0 0-7.6 4.3z" fill="#FFFFFF"/>
   </g>
   <text x="228" y="134" font-family="'SF Pro Display', 'Segoe UI Variable Display', 'Segoe UI', Inter, 'Helvetica Neue', Arial, sans-serif" font-size="104" font-weight="650" letter-spacing="-2">
-    <tspan fill="#111827">Thix</tspan><tspan fill="#2F6FED">Launcher</tspan>
+    <tspan fill="#111827">Mat</tspan><tspan fill="#2F6FED">Launcher</tspan>
   </text>
 </svg>

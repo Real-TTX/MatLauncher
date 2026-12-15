@@ -2,12 +2,12 @@
 
 Guidance for working in this repository. Keep it in sync with the code: update it whenever architecture, interfaces or conventions change.
 
-## What ThixLauncher is
+## What MatLauncher is
 
 The launcher of the Thix apps for **Windows and macOS** (desktop app, tray / menu bar): it installs the apps with one
-click, keeps them up to date, starts them and removes them. The catalog has **KommasKorrektus** (the editing studio; the store offers it only to the accounts it is granted to, rule "Nur freigegeben"), **ThixBar** (widgets for the task bar and the menu bar), **ThixBill** (invoices, quotes and expenses), **ThixCalc**, **ThixCalendar**, **ThixCleaner**, **ThixClip**, **ThixContacts**, **ThixData** (databases: Access files and SQLite), **ThixDock**, **ThixFlash**, **ThixFred**, **ThixGlide** (one mouse and keyboard for several computers), **ThixGate**, **ThixMail**, **ThixNote**, **ThixPaper**, **ThixPdf**, **ThixPhoto**, **ThixScribe**, **ThixSense** (hardware monitor), **ThixShot**, **ThixShow**, **ThixSpace**, **ThixSync**, **ThixTunnel** and **ThixWrite**
-(`AppCatalog`; ThixWrite, ThixCalc, ThixShow, ThixContacts, ThixMail and ThixData come from ThixOffice, one repository with shared rolling releases); a new app is one entry there plus its logo in `src/ThixLauncher/Assets/apps/<id>.png`. Every app has a `ShortName` ("clip"): its page on the website is thixapps.de/apps/<short name>. Its `Features` (`AppFeature`: Cloud, MCP – extensible, words in `AppFeatures`) are chips in the store and in the catalog of the website; Cloud goes with `CloudApp` (a test holds them together), no app has MCP yet, a personal app has none. The website (MatCMS plugin `thix-store`) reads **`docs/catalog.json`** = `WebCatalog.Json()` from main; `WebCatalogTests` keeps the file equal to the catalog (`THIXLAUNCHER_WRITE_CATALOG=1 dotnet test` writes it). The apps come
-straight from their GitHub releases (public, no token), every package is checked by **SHA-256** before it runs.
+click, keeps them up to date, starts them and removes them. The catalog has **KommasKorrektus** (the editing studio; the store offers it only to the accounts it is granted to, rule "Nur freigegeben"), **ThixBar** (widgets for the task bar and the menu bar), **MatBill** (invoices, quotes and expenses), **ThixCalc**, **ThixCalendar**, **ThixCleaner**, **ThixClip**, **ThixContacts**, **ThixData** (databases: Access files and SQLite), **MatDesk** (remote support: see and steer another computer by its Desk-ID; its repository is private, see below), **MatDo** (tasks: the desktop sister of MatDo), **MatDrive** (the drive as a folder on the computer, like Dropbox: the desktop client of MatDrive), **ThixDock**, **ThixFlash**, **ThixFred**, **ThixGit** (Git client in the style of GitKraken), **ThixGlide** (one mouse and keyboard for several computers), **MatGate**, **ThixMail**, **ThixNote**, **MatPaper**, **ThixPdf**, **MatPhoto**, **ThixScribe**, **ThixSense** (hardware monitor), **ThixShot**, **ThixShow**, **ThixSpace**, **ThixSync**, **ThixTunnel** and **ThixWrite**
+(`AppCatalog`; ThixWrite, ThixCalc, ThixShow, ThixContacts, ThixMail and ThixData come from ThixOffice, one repository with shared rolling releases); a new app is one entry there plus its logo in `src/MatLauncher/Assets/apps/<id>.png`. Every app has a `ShortName` ("clip"): its page on the website is thixapps.de/apps/<short name>. Its `Features` (`AppFeature`: Cloud, MCP – extensible, words in `AppFeatures`) are chips in the store and in the catalog of the website; Cloud goes with `CloudApp` (a test holds them together), no app has MCP yet, a personal app has none. The website (MatCMS plugin `thix-store`) reads **`docs/catalog.json`** = `WebCatalog.Json()` from main; `WebCatalogTests` keeps the file equal to the catalog (`MATLAUNCHER_WRITE_CATALOG=1 dotnet test` writes it). The apps come
+straight from their GitHub releases (public, no token), every package is checked by **SHA-256** before it runs. **MatDesk's repository (Real-TTX/MatDeskDesktop) is private as long as it is not made public: the launcher has no token, so until then its manifest and packages answer 404 here (the store shows the app, the install fails; its screenshots and the project link of its page answer 404 too). It also needs a release first: `release-channel/matdesk-update.json` is made by its `desktop` workflow on main. So: public repo, MatDesk on main with a green `desktop` run, only then this catalog on main.**
 With **MatCloud** (`../MatCloud`, the cloud of the Thix apps) the launcher signs in once and
 hands its sign-in to every app it installs (`CloudService`, contract `POST /api/v1/devices/handoff` + `CloudHandoff`); the cloud never holds up
 an installation. Signed in, it also shows the **personal apps** the store on thixapps.de (MatCMS plugin `thix-store`) grants to that
@@ -18,31 +18,31 @@ MatCloud, store and launcher: **docs/PERSONAL-APPS.md**). The store also rules t
 offered, an installed one stays (`CatalogService.IsHidden`, `public-rules.json`). UI language German; code, comments and identifiers English. The sister projects are the reference: ThixClip
 (`../ThixClip`, structure, setup, update) and MatDesign (`../MatDesign`, MatDesktop and the rules DESK, TRAY, SETUP).
 
-Stack: **.NET 10**, C#, **Avalonia 11.3** with **MatDesktop 0.4.0** (copied from MatDesign). No database: the state of the
+Stack: **.NET 10**, C#, **Avalonia 11.3** with **MatDesktop 0.5.1** (copied from MatDesign). No database: the state of the
 apps is read from the system and GitHub; settings are `settings.json`.
 
 ## Build / run / test
 
-- `dotnet build ThixLauncher.slnx` – expected: 0 warnings, 0 errors.
-- `dotnet test tests/ThixLauncher.Tests` – versions, the platforms' text rules, the feeds, install / update / remove / start
+- `dotnet build MatLauncher.slnx` – expected: 0 warnings, 0 errors.
+- `dotnet test tests/MatLauncher.Tests` – versions, the platforms' text rules, the feeds, install / update / remove / start
   against **GitHub in memory** (`SampleGitHub`), **a computer in memory** (`SampleAppSystem`), **MatCloud in memory** (`SampleCloud`:
   sign-in, hand-over, unreachable, removed device, the store ticket) and **the store of thixapps.de in memory** (`SampleStore`: issuers,
   catalog, releases signed with its release key, the downloads; `PersonalAppsTests`, `PersonalCatalogValidationTests`,
   `ReleaseSignatureTests`), settings and policies,
-  the self update, and the **UI rendered headless** (`UiTests`; `THIXLAUNCHER_SCREENSHOTS=<folder>` keeps the pictures; the
+  the self update, and the **UI rendered headless** (`UiTests`; `MATLAUNCHER_SCREENSHOTS=<folder>` keeps the pictures; the
   pictures are one test per theme – `Pictures_of_every_window(theme)`, `Snapshot.Render(folder, onlyTheme)` – because CI stops a single
   test after 4 minutes and the macOS runner draws slowly; a step of the snapshot that never ends fails after 60 s with its line).
   Tests never touch the network, the real apps, registry values, the Keychain, the real hand-over folder, a browser or LaunchAgents (`TestData`,
   `Ui.OpenExternalForTests`; `TestData` trusts `SampleStore.ReleaseKeys` through `ReleaseSignature.KeysForTests`) – also not between and
   after tests: `TestRun` (module initializer) points every seam at a run folder, a computer in memory and no network, and `TestData.Dispose`
   goes back there, never to "null = the real computer" (`TestIsolationTests`; a test that wants the real thing returns with `TestRun.Isolate()`).
-  `THIXLAUNCHER_LIVE_FEEDS=1` enables `LiveFeedTests` (reads the real feeds of every app, downloads no package; every picture of
+  `MATLAUNCHER_LIVE_FEEDS=1` enables `LiveFeedTests` (reads the real feeds of every app, downloads no package; every picture of
   the catalog must be in its repository, every commit feed readable).
-- Run: `dotnet run --project src/ThixLauncher` (with `THIXLAUNCHER_DATA_DIR=<folder>` an instance of its own). A development
-  run works on the real computer: Installieren really installs the app. `THIXLAUNCHER_STORE_URL=https://localhost:<port>` points the
+- Run: `dotnet run --project src/MatLauncher` (with `MATLAUNCHER_DATA_DIR=<folder>` an instance of its own). A development
+  run works on the real computer: Installieren really installs the app. `MATLAUNCHER_STORE_URL=https://localhost:<port>` points the
   personal apps at a local MatCMS (only a loopback address over https is taken – the real MatCloud ticket goes there, so never plain
   http; the default is https://thixapps.de).
-- **Snapshots:** `dotnet run --project src/ThixLauncher -- --snapshot docs/images` draws every window headless from sample
+- **Snapshots:** `dotnet run --project src/MatLauncher -- --snapshot docs/images` draws every window headless from sample
   data (ThixClip 0.1.9 installed with 0.1.12 waiting and a favourite – in the title bar –, ThixFred 0.1.1 installed, ThixNote 1.1.1 offered, pinned clock 16.11.2026 14:32, version 1.0.0,
   ANNA-PC) in light and dark: `setup-*`, `main-{apps,apps-hover,list,list-hover,apps-small,apps-small-hover,store,installing,store-tiles,store-hover,updating,detail,detail-changes,settings,settings-cloud-code,settings-cloud,store-personal,detail-personal-revoked,about,folded}` (`apps-hover`: the pointer on ThixClip's picture – the play mark in its middle, Info and its filled star beside the badge – with ThixFred chosen – Info and its empty star –, the headless `MouseMove`; `list-hover`: the same in the list, the pointer on ThixClip's logo; `apps-small`: the library as small tiles with ten more apps installed for the picture – ThixClip's update dot and favourite star –, `apps-small-hover` the pointer on ThixFred's logo, then the sample is reset; `store-hover`: the pointer on ThixFred's cover – installed: the play mark – with ThixDock chosen – its link chip, Info and its round install button; the cloud tab against `SampleCloud`; `installing` and `store-tiles`: ThixNote's download held at 42 % – `SampleGitHub.HoldDownloads`, a fixed bar instead of a moving one –, in the store's big one and on its tile, ThixFred chosen with Info and its star; `updating`: the library while ThixClip's update downloads, called off again), `dialog-install-options` (ThixNote's), `dialog-uninstall`, `dialog-update-before-start` (ThixClip's), `toast`,
   `store-personal` and `detail-personal-revoked`: against `SampleStore`, ThixLab granted and big in the store, ThixBeta installed and taken away; `installing` and `store-tiles`: ThixNote's download held at 42 % – `SampleGitHub.HoldDownloads`, a fixed bar instead of a moving one –, in the store's big one and on its tile, ThixFred chosen with its play button; `updating`: the library while ThixClip's update downloads, called off again), `dialog-install-options` (ThixNote's), `dialog-uninstall`, `dialog-update-before-start` (ThixClip's), `toast`,
@@ -50,43 +50,46 @@ apps is read from the system and GitHub; settings are `settings.json`.
   repositories lie next to this one (`../ThixClip/docs/images` …), else plain sample pictures. A new window or page: add it to
   `Snapshot.cs` and look at the pictures.
 - The Windows publish (win-x64) is a **trimmed** single file (`TrimMode=partial`, about 33 MB). No `dynamic`, no built-in
-  COM (`Platform/Windows/ShellLink` uses `[GeneratedComInterface]`). `ThixLauncher.exe --self-test <report>` checks the
+  COM (`Platform/Windows/ShellLink` uses `[GeneratedComInterface]`). `MatLauncher.exe --self-test <report>` checks the
   published program (JSON, installer.json and the install options, feeds, download + SHA-256, install/start/remove in memory, the sign-in at MatCloud and the hand-over with the
   token under DPAPI, the store's catalog, release and cache JSON, the release signature (ECDSA), a ticket of MatCloud and a personal app
-  installed and removed in memory, COM, every window, a hang report whose dump another ThixLauncher process writes); CI runs it.
-- `scripts/package-macos.sh` builds `ThixLauncher.app` (Info.plist, icns, ad-hoc signature), the update zip and the dmg.
+  installed and removed in memory, COM, every window, a hang report whose dump another MatLauncher process writes); CI runs it.
+- `scripts/package-macos.sh` builds `MatLauncher.app` (Info.plist, icns, ad-hoc signature), the update zip and the dmg.
 - **Release signature of the personal apps:** `node tools/release-signing.js new` makes the key pair (the PEM for the GitHub secret
   `THIX_RELEASE_SIGNING_KEY` of the private repositories, the C# line for `ReleaseSignature.Keys`; nothing is written), `sign --app …
   --channel … --version … --platform … --file … --sha256 …` signs a release (the CI of the private repositories takes a copy).
   `ReleaseSignature.Keys` holds the owner's key `T24IS5yx…` (2 December 2026); the launcher installs a personal app only when one of its
   keys signed it. The private key is never in this repository. `ReleaseSignatureTests` hold a fixed vector of the script and check
   every compiled-in key (its id is its thumbprint, x and y 32 bytes each).
-- Icons: `cd tools && npm install && node render-icons.js` renders `branding/*.svg` (installed Edge, headless) into
-  `branding/png` and `src/ThixLauncher/Assets`.
-- **MatCloud contract** (`src/ThixLauncher.Core/MatCloud/`: routes, DTOs, `MatCloudClient`, `CloudHandoff`, `Store/` – contract 1.22.0) is a COPY from MatCloud
-  (`src/MatCloud.Contract`): never edit it here. Copy it again with `node ../MatCloud/tools/contract-copy.js src/ThixLauncher.Core`;
+- Icons: `cd tools && npm install && node render-icons.js` renders `branding/*.svg` (Playwright's headless shell) into
+  `branding/png` and `src/MatLauncher/Assets`.
+- **MatCloud contract** (`src/MatLauncher.Core/MatCloud/`: routes, DTOs, `MatCloudClient`, `CloudHandoff`, `Store/` – contract 1.34.0) is a COPY from MatCloud
+  (`src/MatCloud.Contract`): never edit it here. Copy it again with `node ../MatCloud/tools/contract-copy.js src/MatLauncher.Core`;
   `UiTests.The_copy_of_the_MatCloud_contract_is_unchanged` holds the files to `matcloud.version`.
-- **MatDesktop** (`src/ThixLauncher/MatDesktop/`) is a COPY from MatDesign (branch `dev`,
+- **MatDesktop** (`src/MatLauncher/MatDesktop/`) is a COPY from MatDesign (branch `dev`,
   `src/MatDesktop`): never edit it here. Change it in MatDesign and copy again with
-  `node tools/matdesktop-copy.js <path>/ThixLauncher/src/ThixLauncher`; `UiTests.The_copy_of_MatDesktop_is_unchanged`
+  `node tools/matdesktop-copy.js <path>/MatLauncher/src/MatLauncher`; `UiTests.The_copy_of_MatDesktop_is_unchanged`
   holds the files to `matdesktop.version`. An icon the sprite lacks is added to MatDesign first.
+  The macOS menu of the program is MatDesktop's (`UseMatAppMenu()` in `Program.BuildAvaloniaApp`, `MatAppMenu.Install` in `App.Initialize`):
+  "Über MatLauncher" opens the About page, "Einstellungen …" (⌘,) the settings page – both bring the main window to the front first –, "MatLauncher beenden" (⌘Q) the end of the tray's "Beenden".
 
 ## Map
 
 ```
-src/ThixLauncher.Core   (no UI) models, business layer (static classes), infrastructure, platforms
-  MatCloud/             COPY of MatCloud's contract (never edited here, 1.22.0): CloudContract, CloudApps, the sign-in DTOs, DeviceHandoff*, MatCloudClient,
+src/MatLauncher.Core   (no UI) models, business layer (static classes), infrastructure, platforms
+  MatCloud/             COPY of MatCloud's contract (never edited here, 1.35.0): CloudContract, CloudApps, the sign-in DTOs, DeviceHandoff*, MatCloudClient,
                         CloudHandoff (the hand-over file per app in %LOCALAPPDATA%ThixMatCloudhandoff), Store/ (StoreContract, StoreTicket,
                         RequestStoreTicketAsync: the ticket of MatCloud for the store)
   Models/               ThixApp (catalog entry: feed kind, package patterns, Windows uninstall key or MSI upgrade code, mac bundle,
                         Screenshots = AppScreenshot(file in ScreenshotFolder, caption)), AppChange (a commit),
                         AppVersion (release / nightly / local, build number compare), AppRelease, InstalledApp, AppStatus + AppState,
-                        AppQuery (search, AppFilter, AppSort), AppSettings (theme, AppChannel, updates – AskForUpdateBeforeStart: the question before starting an app whose update waits –, AppsView tiles / list / small tiles, the main window WindowX / WindowY / WindowWidth / WindowHeight / WindowMode – MatDesktop's MatWindowPlacement, only SettingsService.Remember writes it –, Cloud = CloudSettings – only CloudService
+                        AppQuery (search, AppFilter, AppSort), AppSettings (theme, AppChannel, updates – AskForUpdateBeforeStart: the question before starting an app whose update waits –, MinimizeToTray = "Anwendung ins Tray minimieren" (TrayBehavior) –, AppsView tiles / list / small tiles, the main window WindowX / WindowY / WindowWidth / WindowHeight / WindowMode – MatDesktop's MatWindowPlacement, only SettingsService.Remember writes it –, Cloud = CloudSettings – only CloudService
                         writes it –, ConnectInstalledApps, FavoriteApps = app ids in the order they were starred – only SettingsService.SetFavorite
                         writes it, Update/Remember keep it), UpdateManifest (+ "installer"), BusinessException; ThixApp.CloudApp = its id at MatCloud;
                         ThixApp.Features = AppFeature (Cloud = it syncs through MatCloud, exactly the apps with a CloudApp; Mcp = AI assistants
                         use it over the Model Context Protocol, no app yet) with AppFeatures (Key for the website, Name, Description = tool tip, Icon);
-                        InstallerConfig (SETUP-08: InstallerSwitch, InstallerFileType, InstallChoices, SetupAction, SetupRequest,
+                        InstallerConfig (SETUP-08: desktopShortcut, autostart, automaticUpdates, minimizeToTray – every Thix app offers the
+                        last one –, fileTypes; InstallerSwitch, InstallerFileType, InstallChoices, SetupAction, SetupRequest,
                         AppSetupCommand = how a platform runs an app's package); FeedKind.Store + ThixApp.IsPersonal / LogoSha256 (a personal
                         app: Repository "", no MSI code, no screenshots, its patterns from the store); AppStatus.Access = AppAccess
                         (Public | Granted | NoLongerGranted | Unverified)
@@ -114,14 +117,24 @@ src/ThixLauncher.Core   (no UI) models, business layer (static classes), infrast
                         lock, so they never drop a star saved meanwhile; Changed
                         tells every window, page and the tray), AccessPolicy (LockConfiguration,
                         DisableAppChanges, DisableUpdates, DisableCloud), AutostartService
-                        (HKCU Run / LaunchAgent), InstallService (Windows self-installing exe), UpdateService + MacAppBundle (own OTA;
+                        (HKCU Run / LaunchAgent), InstallService (Windows self-installing exe; a first install over an old ThixLauncher
+                        keeps its autostart, desktop shortcut and automatic updates), LegacyLauncher (MatLauncher was ThixLauncher up to
+                        0.1.212: AdoptData – setup and start, once, marker "adopted-from-thixlauncher" – copies %LocalAppData%\ThixLauncher /
+                        ~/Library/Application Support/ThixLauncher without downloads, updates, logs, when MatLauncher has no settings yet, and
+                        CloudService.AdoptLegacyToken protects the device token again – TokenStore.ReadLegacy: the old DPAPI entropy, the old
+                        Keychain service –; RemoveOldInstallation – the installed MatLauncher, 5 s after its start – ends a running
+                        ThixLauncher, carries its autostart and desktop shortcut over, removes its Run value / LaunchAgent, shortcuts,
+                        uninstall entry, program folder or old bundle (only one whose Info.plist still says info.schmoldt.thixlauncher) and,
+                        once adopted, its data folder; macOS: running from ThixLauncher.app – the old updater swapped its content –
+                        MacAppBundle.StartRename moves it to MatLauncher.app and opens it again; only for the installed program, never a
+                        development run or one with its own data folder; tests point it at their folder), UpdateService + MacAppBundle (own OTA;
                         DownloadUpdateAsync: a package replaced since the check – ChecksumMismatchException – once more with the manifest of now;
                         the restart says "--tray", asked for in the window or with the window open a marker "show-window-after-update"
                         in the update folder brings the window back once),
                         InstallerOptions (SETUP-08 of MatDesign for the launcher itself: installer.json – embedded, and as "installer"
-                        in its update manifest – offers desktop shortcut, autostart, automatic updates, no file types; the command line
+                        in its update manifest – offers desktop shortcut, autostart, automatic updates, the tray, no file types; the command line
                         --quiet / --update / --configure [--desktop-shortcut=yes|no --autostart=yes|no --automatic-updates=yes|no
-                        --file-types=…] [--start], a wrong value = exit code 2; Current/Apply), AppInstallOptions (SETUP-08 for the
+                        --minimize-to-tray=yes|no --file-types=…] [--start], a wrong value = exit code 2; Current/Apply), AppInstallOptions (SETUP-08 for the
                         apps: the block "installer" of their manifests → what to ask (ForThisSystem) and the setup's arguments
                         (SetupFor: first install "--quiet" + every offered option [+ "--start" with autostart], macOS "--configure …";
                         updates and builds without the block keep WindowsQuietInstallArguments); AppService.InstallOptionsOf),
@@ -166,9 +179,9 @@ src/ThixLauncher.Core   (no UI) models, business layer (static classes), infrast
                         id at every sign-in), TokenStore (DPAPI / Keychain),
                         SettingsStore, AppPaths, AppInfo, AppClock, Log (+ Recent: the newest lines in memory), ProblemReports (crash and hang
                         reports; a hang dump is read from a snapshot of the process – PssCaptureSnapshot, the launcher stands still for
-                        milliseconds – by ANOTHER process: ThixLauncher itself with "--write-dump <pid> <file.dmp>" (WriteDumpOf), stopped
+                        milliseconds – by ANOTHER process: MatLauncher itself with "--write-dump <pid> <file.dmp>" (WriteDumpOf), stopped
                         after DumpDeadline = 2 min: the DAC that MiniDumpWriteDump runs can loop forever on a snapshot, never in the launcher; at most one per run,
-                        the newest KeptDumps = 3 stay; tests use the ThixLauncher.exe next to them – TestData.DumpWriter)
+                        the newest KeptDumps = 3 stay; tests use the MatLauncher.exe next to them – TestData.DumpWriter)
   Platform/             IAppSystem + AppSystem (the current one; UseForTests), WindowsAppSystem (uninstall entry, MSI products by their upgrade code, the app's setup with
                         the AppSetupCommand – quiet: stderr is read, exit code 2 = the setup refused the options –, its uninstaller),
                         MacAppSystem (bundle in /Applications or ~/Applications, ditto / hdiutil, quit, swap, then "--configure …"),
@@ -179,8 +192,11 @@ src/ThixLauncher.Core   (no UI) models, business layer (static classes), infrast
                         Windows/ShellLink. A personal app is detected only under HKCU (never HKLM, never Windows Installer) and on macOS only
                         with its own CFBundleIdentifier; a first install on macOS never replaces a bundle of the same name that is another
                         app, and the package must hold the app's own bundle
-src/ThixLauncher        (Avalonia app)
-  Program / App         start-up: the writer of a hang dump (--write-dump, before anything else), ProblemReports, self test, snapshot, setup mode (InstallerOptions.Parse: Windows --update, --quiet, --uninstall;
+src/MatLauncher        (Avalonia app)
+  Program / App         start-up: the writer of a hang dump (--write-dump, before anything else), ProblemReports, self test, snapshot, the priority
+                        (ProcessPriority.EnsureNormal: Idle / below normal – a start from the Task Scheduler, inherited by the restart after an
+                        update and by every app started from here – is raised to Normal, a line in the log; starved below normal, MatLauncher did
+                        not answer for tens of seconds while builds or tests ran, 14.12.2026), setup mode (InstallerOptions.Parse: Windows --update, --quiet, --uninstall;
                         both --configure; wrong options = exit code 2), single
                         instance (MatSingleInstance), tray, AppCoordinator, UpdateCoordinator; ShowMainWindow, Notify, ExitApplication
   AppCoordinator        at start the cache of the personal apps, then the detection; reads the apps at start / every 6 h / after a channel
@@ -198,6 +214,10 @@ src/ThixLauncher        (Avalonia app)
                         first, the new version starts (updated meanwhile: it just starts); a failed update starts nothing; "Nicht mehr fragen" that
                         cannot be saved does not stop the start; askForUpdate false only for the "Öffnen" beside "Aktualisieren" (the choice
                         is made there); from the tray on the window while it is shown, else a window of its own and a notification when done
+  TrayBehavior          "Anwendung ins Tray minimieren" (AppSettings.MinimizeToTray, installer.json, Einstellungen › Allgemein): on – the tray
+                        icon, the X / Esc hide the window, a start in the background stays hidden, macOS: in the Dock only while the window is
+                        open (NSApplication activation policy, objc) –; off – no tray icon, closing ends MatLauncher (MainWindow.ExitRequested →
+                        App.ExitApplication), every start shows the window, an ordinary Dock app; ApplyTrayIcon on SettingsService.Changed
   MainWindow            starts where it was (MatWindow.RestorePlacement: off the screens connected now centred in its default size, maximised or full screen again
                         on the screen where it was – else the primary one – with normal bounds that fit; PlacementChanged → SettingsService.Remember);
                         MatTitleBar (logo, word mark, then after a hairline "Favoriten" with the INSTALLED FAVOURITES to start – in the order
@@ -208,7 +228,7 @@ src/ThixLauncher        (Avalonia app)
   Pages/                AppsPage = the LIBRARY, the start page (the installed apps; title with the compact toolbar beside it – search /
                         filter "Alle installierten" | "Mit Update" / sort / "Nach Updates suchen" / "Alle aktualisieren (n)" while updates
                         wait (AppService.UpdateAllAsync, one run at a time, IsUpdatingAll/CanUpdateAll; also Ctrl/Cmd+U and the tray) /
-                        big tiles ("grid") / small tiles ("grid-small") / list, under the title when narrow – and the state line; on "Updates" a waiting update of ThixLauncher
+                        big tiles ("grid") / small tiles ("grid-small") / list, under the title when narrow – and the state line; on "Updates" a waiting update of MatLauncher
                         itself (button → Einstellungen › Updates); the apps as poster tiles – the logo big on the band – (default), as small
                         tiles – AppsView.SmallTiles, container theme AppIcon: icon and name like a phone's home screen, a dot for an update, a
                         star for a favourite, no buttons – or card rows, remembered via
@@ -284,8 +304,9 @@ src/ThixLauncher        (Avalonia app)
                         only (IsCompact) so the name keeps its line; hidden without features), ActionBar, IconLabel, InfoBar, FormErrors
   Tray/                 TrayIcon (TRAY-01 order; own items: start each installed FAVOURITE in its order – StartItems(), none: no such part –,
                         Nach Updates suchen, Alle Apps aktualisieren; the tool tip counts the installed apps; amber dot while updates wait)
-  Setup/                ThixLauncherSetup (MatSetupWindow: install, update, uninstall; the Options switches from installer.json)
-  Dialogs/              ConfirmDialog, InstallOptionsDialog (SETUP-08: a switch per offered option, the app's defaults; Installieren /
+  Setup/                MatLauncherSetup (MatSetupWindow: install, update, uninstall; the Options switches from installer.json)
+  Dialogs/              ConfirmDialog, InstallOptionsDialog (SETUP-08: a switch per offered option, the app's defaults – "Anwendung ins Tray minimieren"
+                        after the autostart, TrayTitle / TrayDescription shared with the setup and Einstellungen; Installieren /
                         Abbrechen), UpdateBeforeStartDialog (logo, both versions, "Aktualisieren und starten" / "Ohne Update starten" /
                         "Abbrechen" = Esc in one row, "Nicht mehr fragen" – hidden under LockConfiguration, on again in Einstellungen › Apps; one
                         question per app: a second start of it brings the open one to the front),
@@ -294,10 +315,16 @@ src/ThixLauncher        (Avalonia app)
   SelfTest, Snapshot, Ui (ShowOutcome: the result of an action on an app in its page's InfoBar, scrolled into view – and as a notification
                         when that page is no longer on the screen, AppActions.OutcomeTitle; the store's InfoBar stands above its scrolling part)
   UiWatchdog            knocks on the UI thread every second (HangDetector: a hang = the oldest knock not run for 8 s, so a late
-                        watchdog is no hang); the report says what the UI thread did (UiThreadProbe: CPU time over the hang, whether it
+                        watchdog is no hang; a check more than 5 s after the one before (MaxWatchdogGap) means the watchdog itself was
+                        held with the whole process – WatchdogHeld: the knocks of that time are forgotten, no report, a line in the log
+                        (a dump of 13.12.2026: idle in GetMessage, the knock ran 58 s late, the watchdog came back at 55 s); writing a
+                        report is no hold, BusyUntil; sleep neither; a hang while the Windows session is disconnected or locked, or up
+                        to 30 s after it came back, gets no report either – SessionPresence (WTSQuerySessionInformation, WTSSessionInfoEx:
+                        not WTSActive or locked; asked every second), Excuses, a line in the log: on pc-terminal, used over remote
+                        desktop, every hang report of 13. – 15.12.2026 lay in a time the session was disconnected); the report says what the UI thread did (UiThreadProbe: CPU time over the hang, whether it
                         takes a WM_NULL – waiting in a message loop or not –, IsHungAppWindow), what ran (AppService.DescribeActivity),
                         the newest log lines, and the length of the hang without the pause of the dump
-tests/ThixLauncher.Tests
+tests/MatLauncher.Tests
 tools/release-signing.js  the release key of the personal apps: new | public | sign (Node's crypto, no packages)
 docs/PERSONAL-APPS.md     the binding interfaces of the personal apps (MatCloud ticket, thix-store 2.0, launcher)
 ```
@@ -338,6 +365,8 @@ docs/PERSONAL-APPS.md     the binding interfaces of the personal apps (MatCloud 
   `BuildDate`: release `0.1.42-20261116` (main), nightly `nightly-43-20261116` (dev), local `local-20261116` (everything else).
 - Branches: `main` = release, `dev` = nightly. **Commits are authored by Matthias Schmoldt only – no co-author trailers, no
   other names, no "generated with" lines.**
-- `.github/workflows/desktop.yml` (every branch): Windows (test, publish win-x64 single file = `ThixLauncherSetup.exe`, self
+- `.github/workflows/desktop.yml` (every branch): Windows (test, publish win-x64 single file = `MatLauncherSetup.exe`, self
   test), macOS (test, publish osx-arm64 + osx-x64, `package-macos.sh` → dmg/zip), publish (manifest
-  `thixlauncher-update.json`, rolling releases `release-channel` / `nightly-channel`, versioned release `v<version>` on main).
+  `matlauncher-update.json` and the same as `thixlauncher-update.json` – the bridge for installed ThixLaunchers, which ask that name
+  and install MatLauncherSetup.exe / MatLauncher-macOS-*.zip from it; keep it as long as old installations may exist –, rolling releases
+  `release-channel` / `nightly-channel`, versioned release `v<version>` on main).
