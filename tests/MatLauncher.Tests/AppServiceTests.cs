@@ -292,11 +292,11 @@ public sealed class AppServiceTests
         data.System.Add(AppCatalog.Find("thixnote")!, "1.0.1-20261115");
         await AppService.RefreshAsync();
 
-        Assert.Equal(["KommasKorrektus", "MatBill", "MatDesk", "MatDo", "MatDrive", "MatGate", "MatPaper", "MatPhoto", "ThixBar", "ThixCalc", "ThixCalendar", "ThixCleaner", "ThixClip", "ThixContacts", "ThixData", "ThixDock", "ThixFlash", "ThixFred", "ThixGlide", "ThixMail", "ThixNote", "ThixPdf", "ThixScribe", "ThixSense", "ThixShot", "ThixShow", "ThixSpace", "ThixSync", "ThixTunnel", "ThixWrite"], Names(new AppQuery()));
-        Assert.Equal(["ThixNote", "KommasKorrektus", "MatBill", "MatDesk", "MatDo", "MatDrive", "MatGate", "MatPaper", "MatPhoto", "ThixBar", "ThixCalc", "ThixCalendar", "ThixCleaner", "ThixClip", "ThixContacts", "ThixData", "ThixDock", "ThixFlash", "ThixFred", "ThixGlide", "ThixMail", "ThixPdf", "ThixScribe", "ThixSense", "ThixShot", "ThixShow", "ThixSpace", "ThixSync", "ThixTunnel", "ThixWrite"], Names(new AppQuery(Sort: AppSort.State)));
+        Assert.Equal(["KommasKorrektus", "MatBill", "MatDesk", "MatDo", "MatDrive", "MatGate", "MatPaper", "MatPhoto", "ThixBar", "ThixCalc", "ThixCalendar", "ThixCleaner", "ThixClip", "ThixContacts", "ThixData", "ThixDock", "ThixFlash", "ThixFred", "ThixGit", "ThixGlide", "ThixMail", "ThixNote", "ThixPdf", "ThixScribe", "ThixSense", "ThixShot", "ThixShow", "ThixSpace", "ThixSync", "ThixTunnel", "ThixWrite"], Names(new AppQuery()));
+        Assert.Equal(["ThixNote", "KommasKorrektus", "MatBill", "MatDesk", "MatDo", "MatDrive", "MatGate", "MatPaper", "MatPhoto", "ThixBar", "ThixCalc", "ThixCalendar", "ThixCleaner", "ThixClip", "ThixContacts", "ThixData", "ThixDock", "ThixFlash", "ThixFred", "ThixGit", "ThixGlide", "ThixMail", "ThixPdf", "ThixScribe", "ThixSense", "ThixShot", "ThixShow", "ThixSpace", "ThixSync", "ThixTunnel", "ThixWrite"], Names(new AppQuery(Sort: AppSort.State)));
         Assert.Equal(["ThixNote"], Names(new AppQuery(Filter: AppFilter.Installed)));
         Assert.Equal(["ThixNote"], Names(new AppQuery(Filter: AppFilter.Updates)));
-        Assert.Equal(["KommasKorrektus", "MatBill", "MatDesk", "MatDo", "MatDrive", "MatGate", "MatPaper", "MatPhoto", "ThixBar", "ThixCalc", "ThixCalendar", "ThixCleaner", "ThixClip", "ThixContacts", "ThixData", "ThixDock", "ThixFlash", "ThixFred", "ThixGlide", "ThixMail", "ThixPdf", "ThixScribe", "ThixSense", "ThixShot", "ThixShow", "ThixSpace", "ThixSync", "ThixTunnel", "ThixWrite"], Names(new AppQuery(Filter: AppFilter.NotInstalled)));
+        Assert.Equal(["KommasKorrektus", "MatBill", "MatDesk", "MatDo", "MatDrive", "MatGate", "MatPaper", "MatPhoto", "ThixBar", "ThixCalc", "ThixCalendar", "ThixCleaner", "ThixClip", "ThixContacts", "ThixData", "ThixDock", "ThixFlash", "ThixFred", "ThixGit", "ThixGlide", "ThixMail", "ThixPdf", "ThixScribe", "ThixSense", "ThixShot", "ThixShow", "ThixSpace", "ThixSync", "ThixTunnel", "ThixWrite"], Names(new AppQuery(Filter: AppFilter.NotInstalled)));
         // ThixDock opens a terminal in a container
         Assert.Equal(["MatGate", "ThixDock", "ThixFred"], Names(new AppQuery("terminal")));
         Assert.Equal(["ThixShot"], Names(new AppQuery("screenshot")));
@@ -326,7 +326,7 @@ public sealed class AppServiceTests
         Assert.Equal(["ThixMail"], Names(new AppQuery("imap")));
         Assert.Equal(["ThixMail"], Names(new AppQuery("smtp")));
         Assert.Equal(["ThixCleaner"], Names(new AppQuery("cookies")));
-        Assert.Equal(["ThixCleaner"], Names(new AppQuery("rückgängig")));
+        Assert.Equal(["ThixCleaner", "ThixGit"], Names(new AppQuery("rückgängig")));
         Assert.Equal(["ThixBar"], Names(new AppQuery("UniFi")));
         Assert.Equal(["MatBill"], Names(new AppQuery("ZUGFeRD")));
         Assert.Equal(["ThixData"], Names(new AppQuery("SQLite")));

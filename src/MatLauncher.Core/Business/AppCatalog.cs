@@ -544,6 +544,39 @@ public static class AppCatalog
         },
         new ThixApp
         {
+            Id = "thixgit",
+            ShortName = "git",
+            CloudApp = CloudApps.Git,
+            Features = [AppFeature.Cloud],
+            Name = "ThixGit",
+            Tagline = "Git-Client im Stil von GitKraken",
+            Description = "Git für Windows und macOS im Stil von GitKraken: mehrere Repositories als Tabs, in der Mitte der farbige Commit-Graph " +
+                          "mit Branches und Tags, Staging von Dateien, Hunks und einzelnen Zeilen, Diff nebeneinander, ein Konflikt-Editor, " +
+                          "interaktives Rebase und Rückgängig für fast alles. Profile für deine Git-Identitäten mit Signatur je Repository, Konten bei " +
+                          "GitHub, GitLab, Gitea und MatGit mit Pull Requests. Mit der MatCloud hat jeder deiner Computer dieselbe " +
+                          "Repository-Liste, dieselben Profile und Konten – die Inhalte der Repositories und die Tokens bleiben auf dem Computer.",
+            Icon = "git",
+            Repository = "Real-TTX/ThixGit",
+            Feed = FeedKind.ChannelManifest,
+            ManifestFileName = "thixgit-update.json",
+            WindowsExecutable = "ThixGit.exe",
+            WindowsUninstallKey = "ThixGit",
+            // ThixGitSetup.exe (the program itself) --update installs or updates without a window and starts ThixGit in the tray.
+            WindowsQuietInstallArguments = "--update",
+            MacBundleName = "ThixGit.app",
+            MacBundleId = "info.schmoldt.thixgit",
+            Screenshots =
+            [
+                new AppScreenshot("main-repository-light.png", "Commit-Graph, Seitenleiste und Details"),
+                new AppScreenshot("main-repository-wip-light.png", "Staging und Commit"),
+                new AppScreenshot("diff-split-light.png", "Diff nebeneinander mit Zeilen-Staging"),
+                new AppScreenshot("conflict-editor-light.png", "Konflikte lösen"),
+                new AppScreenshot("interactive-rebase-light.png", "Interaktives Rebase"),
+                new AppScreenshot("main-repositories-light.png", "Repositories auf allen Computern"),
+            ],
+        },
+        new ThixApp
+        {
             Id = "thixglide",
             ShortName = "glide",
             CloudApp = CloudApps.Glide,
