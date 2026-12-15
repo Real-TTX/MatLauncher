@@ -844,7 +844,7 @@
       "shortName": "git",
       "name": "ThixGit",
       "tagline": "Git-Client im Stil von GitKraken",
-      "description": "Git für Windows und macOS im Stil von GitKraken: mehrere Repositories als Tabs, in der Mitte der farbige Commit-Graph mit Branches und Tags, Staging von Dateien, Hunks und einzelnen Zeilen, Diff nebeneinander, ein Konflikt-Editor, interaktives Rebase und Rückgängig für fast alles. Profile für deine Git-Identitäten mit Signatur je Repository, Konten bei GitHub, GitLab, Gitea und MatGit mit Pull Requests. Mit der MatCloud hat jeder deiner Computer dieselbe Repository-Liste, dieselben Profile und Konten – die Inhalte der Repositories und die Tokens bleiben auf dem Computer.",
+      "description": "Git für Windows und macOS: GitKrakens farbiger Commit-Graph in der Übersicht von SourceTree. Das Repository wählst du oben im Titel, Branches, Remotes, Tags und Stashes stehen im Menü, Verlauf und Änderungen sind Tabs – Commits, Dateiverlauf, Blame und Pull Requests öffnen sich als weitere Tabs. Staging von Dateien, Hunks und einzelnen Zeilen, Diff nebeneinander, ein Konflikt-Editor, interaktives Rebase und Rückgängig für fast alles. Projektordner: ThixGit findet die Repositories in deinen Ordnern selbst und nimmt neue auf. Profile für deine Git-Identitäten, Konten bei GitHub, GitLab, Gitea und MatGit mit Pull Requests. Mit der MatCloud hat jeder deiner Computer dieselbe Repository-Liste, dieselben Projektordner, Profile und Konten – die Inhalte der Repositories und die Tokens bleiben auf dem Computer.",
       "repository": "Real-TTX/ThixGit",
       "manifest": "https://github.com/Real-TTX/ThixGit/releases/download/release-channel/thixgit-update.json",
       "icon": "https://raw.githubusercontent.com/Real-TTX/MatLauncher/main/src/MatLauncher/Assets/apps/thixgit.png",
@@ -860,13 +860,23 @@
       "screenshots": [
         {
           "url": "https://raw.githubusercontent.com/Real-TTX/ThixGit/main/docs/images/main-repository-light.png",
-          "caption": "Commit-Graph, Seitenleiste und Details",
+          "caption": "Commit-Graph mit dem gewählten Commit darunter",
           "dark": "https://raw.githubusercontent.com/Real-TTX/ThixGit/main/docs/images/main-repository-dark.png"
         },
         {
-          "url": "https://raw.githubusercontent.com/Real-TTX/ThixGit/main/docs/images/main-repository-wip-light.png",
-          "caption": "Staging und Commit",
-          "dark": "https://raw.githubusercontent.com/Real-TTX/ThixGit/main/docs/images/main-repository-wip-dark.png"
+          "url": "https://raw.githubusercontent.com/Real-TTX/ThixGit/main/docs/images/main-repository-changes-light.png",
+          "caption": "Änderungen: Staging und Commit",
+          "dark": "https://raw.githubusercontent.com/Real-TTX/ThixGit/main/docs/images/main-repository-changes-dark.png"
+        },
+        {
+          "url": "https://raw.githubusercontent.com/Real-TTX/ThixGit/main/docs/images/main-repository-picker-light.png",
+          "caption": "Die Repository-Auswahl im Titel",
+          "dark": "https://raw.githubusercontent.com/Real-TTX/ThixGit/main/docs/images/main-repository-picker-dark.png"
+        },
+        {
+          "url": "https://raw.githubusercontent.com/Real-TTX/ThixGit/main/docs/images/main-folders-light.png",
+          "caption": "Projektordner: Repositories findet ThixGit selbst",
+          "dark": "https://raw.githubusercontent.com/Real-TTX/ThixGit/main/docs/images/main-folders-dark.png"
         },
         {
           "url": "https://raw.githubusercontent.com/Real-TTX/ThixGit/main/docs/images/diff-split-light.png",
@@ -882,11 +892,6 @@
           "url": "https://raw.githubusercontent.com/Real-TTX/ThixGit/main/docs/images/interactive-rebase-light.png",
           "caption": "Interaktives Rebase",
           "dark": "https://raw.githubusercontent.com/Real-TTX/ThixGit/main/docs/images/interactive-rebase-dark.png"
-        },
-        {
-          "url": "https://raw.githubusercontent.com/Real-TTX/ThixGit/main/docs/images/main-repositories-light.png",
-          "caption": "Repositories auf allen Computern",
-          "dark": "https://raw.githubusercontent.com/Real-TTX/ThixGit/main/docs/images/main-repositories-dark.png"
         }
       ]
     },
