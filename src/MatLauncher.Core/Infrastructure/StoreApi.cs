@@ -67,7 +67,10 @@ internal static partial class StoreApi
     public static readonly IReadOnlyList<string> DownloadHosts = ["release-assets.githubusercontent.com", "objects.githubusercontent.com"];
 
     /// <summary>The words when the store knows no platform of this computer (400 bad_platform, or none to send).</summary>
-    public const string NoPlatformMessage = "Persönliche Apps gibt es für dieses System nicht.";
+    public static string NoPlatformMessage => T("Persönliche Apps gibt es für dieses System nicht.", "Personal apps are not available for this system.");
+
+    /// <summary>The words when the store has no personal apps set up yet (503 store_not_configured).</summary>
+    public static string NotConfiguredMessage => T("Persönliche Apps sind im Store noch nicht eingerichtet.", "Personal apps are not set up in the store yet.");
 
     /// <summary>The most file types the block "installer" of a personal app may name.</summary>
     public const int MaxFileTypes = 32;
@@ -260,7 +263,8 @@ internal static partial class StoreApi
             {
                 if (response.StatusCode != HttpStatusCode.OK)
                 {
-                    throw new DownloadException($"Der Download von {appName} ist fehlgeschlagen (Antwort {(int)response.StatusCode}).", (int)response.StatusCode);
+                    throw new DownloadException(F("Der Download von {0} ist fehlgeschlagen (Antwort {1}).", "The download of {0} failed (answer {1}).", appName,
+                        (int)response.StatusCode), (int)response.StatusCode);
                 }
 
                 if (response.Content.Headers.ContentLength > size)
@@ -293,7 +297,7 @@ internal static partial class StoreApi
             }, cancellationToken);
             if (!string.Equals(hash, sha256, StringComparison.Ordinal))
             {
-                throw new FeedException("Die heruntergeladene Datei ist beschädigt (Prüfsumme stimmt nicht).");
+                throw new FeedException(T("Die heruntergeladene Datei ist beschädigt (Prüfsumme stimmt nicht).", "The downloaded file is damaged (the checksum does not match)."));
             }
         }
         catch (FeedException)
@@ -324,10 +328,12 @@ internal static partial class StoreApi
     public static bool IsSha256(string? value) => value is { Length: 64 } && Sha256Pattern().IsMatch(value);
 
     /// <summary>"Der Store ist gerade nicht erreichbar – ThixLab kann später installiert werden."</summary>
-    public static string Unreachable(string appName) => $"Der Store ist gerade nicht erreichbar – {appName} kann später installiert werden.";
+    public static string Unreachable(string appName) =>
+        F("Der Store ist gerade nicht erreichbar – {0} kann später installiert werden.", "The store cannot be reached right now – {0} can be installed later.", appName);
 
     /// <summary>"Der Download von ThixLab wurde abgebrochen, weil er nicht zur Angabe des Stores passt."</summary>
-    public static string NotMatching(string appName) => $"Der Download von {appName} wurde abgebrochen, weil er nicht zur Angabe des Stores passt.";
+    public static string NotMatching(string appName) =>
+        F("Der Download von {0} wurde abgebrochen, weil er nicht zur Angabe des Stores passt.", "The download of {0} was stopped because it does not match what the store said.", appName);
 
     /// <summary>A string property of an object, or null (missing, null or another kind).</summary>
     internal static string? StringOf(JsonElement element, string name) =>
@@ -366,7 +372,7 @@ internal static partial class StoreApi
         var url = StringOf(root, "url");
         if (download && !IsAllowedDownloadUrl(url))
         {
-            throw new StoreAnswerException("Die Download-Adresse des Stores ist nicht erlaubt.", 200, "url_not_allowed");
+            throw new StoreAnswerException(T("Die Download-Adresse des Stores ist nicht erlaubt.", "The store's download address is not allowed."), 200, "url_not_allowed");
         }
 
         InstallerConfig? installer = null;
@@ -591,13 +597,13 @@ internal static partial class StoreApi
             var status = (int)response.StatusCode;
             if (status is >= 300 and < 400)
             {
-                throw new StoreAnswerException("Der Store leitet weiter – das wird nicht befolgt.", status, null);
+                throw new StoreAnswerException(T("Der Store leitet weiter – das wird nicht befolgt.", "The store redirects – the launcher does not follow."), status, null);
             }
 
             var bytes = await ReadLimitedAsync(response.Content, maxBytes, timeout.Token);
             if (bytes is null)
             {
-                throw new StoreAnswerException("Die Antwort des Stores ist zu groß.", status, null);
+                throw new StoreAnswerException(T("Die Antwort des Stores ist zu groß.", "The store's answer is too large."), status, null);
             }
 
             if (status != 200)
@@ -611,16 +617,16 @@ internal static partial class StoreApi
             }
             catch (JsonException exception)
             {
-                throw new StoreAnswerException("Die Antwort des Stores ist unerwartet.", status, null, exception);
+                throw new StoreAnswerException(T("Die Antwort des Stores ist unerwartet.", "The store sent an unexpected answer."), status, null, exception);
             }
         }
         catch (HttpRequestException exception)
         {
-            throw new StoreAnswerException("Der Store ist gerade nicht erreichbar.", 0, null, exception);
+            throw new StoreAnswerException(T("Der Store ist gerade nicht erreichbar.", "The store cannot be reached right now."), 0, null, exception);
         }
         catch (OperationCanceledException exception) when (!cancellationToken.IsCancellationRequested)
         {
-            throw new StoreAnswerException("Der Store antwortet nicht (Zeitüberschreitung).", 0, null, exception);
+            throw new StoreAnswerException(T("Der Store antwortet nicht (Zeitüberschreitung).", "The store is not responding (timeout)."), 0, null, exception);
         }
     }
 
@@ -664,9 +670,9 @@ internal static partial class StoreApi
     }
 
     private static string MessageOf(int status, byte[] body) =>
-        ErrorCode(body) == "store_not_configured" ? "Persönliche Apps sind im Store noch nicht eingerichtet." : $"Der Store antwortet mit {status}.";
+        ErrorCode(body) == "store_not_configured" ? NotConfiguredMessage : F("Der Store antwortet mit {0}.", "The store answers {0}.", status);
 
-    private static StoreAnswerException Invalid() => new("Die Antwort des Stores ist unerwartet.", 200, null);
+    private static StoreAnswerException Invalid() => new(T("Die Antwort des Stores ist unerwartet.", "The store sent an unexpected answer."), 200, null);
 
     private static StringContent Json(Action<Utf8JsonWriter> write)
     {

@@ -24,12 +24,14 @@ public sealed class InstallOptionsDialog : MatWindow
     public const string FileTypeKey = "type:";
 
     /// <summary>The words of the option "Anwendung ins Tray minimieren" – the same in this dialog, the setup and Einstellungen.</summary>
-    public const string TrayTitle = "Anwendung ins Tray minimieren";
+    public static string TrayTitle => T("Anwendung ins Tray minimieren", "Minimize to tray");
 
     /// <summary>What "Anwendung ins Tray minimieren" does for <paramref name="appName"/> on this system.</summary>
     public static string TrayDescription(string appName) => OperatingSystem.IsMacOS()
-        ? $"Beim Schließen läuft {appName} in der Menüleiste weiter, ohne Symbol im Dock – aus: Schließen beendet {appName}"
-        : $"Beim Schließen läuft {appName} im Infobereich der Taskleiste weiter – aus: kein Symbol dort, Schließen beendet {appName}";
+        ? F("Beim Schließen läuft {0} in der Menüleiste weiter, ohne Symbol im Dock – aus: Schließen beendet {0}",
+            "When closed, {0} keeps running in the menu bar, without an icon in the Dock – off: closing quits {0}", appName)
+        : F("Beim Schließen läuft {0} im Infobereich der Taskleiste weiter – aus: kein Symbol dort, Schließen beendet {0}",
+            "When closed, {0} keeps running in the notification area of the taskbar – off: no icon there, closing quits {0}", appName);
 
     private readonly Dictionary<string, ToggleSwitch> _switches = new(StringComparer.Ordinal);
     private readonly InstallerConfig _config;
@@ -38,7 +40,7 @@ public sealed class InstallOptionsDialog : MatWindow
     private InstallOptionsDialog(ThixApp app, InstallerConfig config)
     {
         _config = config;
-        Title = $"{app.Name} installieren";
+        Title = F("{0} installieren", "Install {0}", app.Name);
         Width = 500;
         SizeToContent = SizeToContent.Height;
         CanResize = false;
@@ -48,7 +50,7 @@ public sealed class InstallOptionsDialog : MatWindow
 
         InstallButton = new Button
         {
-            Content = new IconLabel { Icon = "download", Text = "Installieren" },
+            Content = new IconLabel { Icon = "download", Text = T("Installieren", "Install") },
             IsDefault = true,
             Theme = Ui.Theme("MatButton.Primary"),
         };
@@ -57,7 +59,7 @@ public sealed class InstallOptionsDialog : MatWindow
             _confirmed = true;
             Close();
         };
-        var cancel = new Button { Content = new IconLabel { Icon = "x", Text = "Abbrechen" }, IsCancel = true };
+        var cancel = new Button { Content = new IconLabel { Icon = "x", Text = T("Abbrechen", "Cancel") }, IsCancel = true };
         cancel.Click += (_, _) => Close();
 
         var heading = new StackPanel
@@ -73,7 +75,7 @@ public sealed class InstallOptionsDialog : MatWindow
         };
         var text = new TextBlock
         {
-            Text = $"So richtet sich {app.Name} ein – ändern kannst du das später in {app.Name}.",
+            Text = F("So richtet sich {0} ein – ändern kannst du das später in {0}.", "This is how {0} sets itself up – you can change it later in {0}.", app.Name),
             TextWrapping = TextWrapping.Wrap,
             Margin = new Thickness(0, 0, 0, 14),
         }.Use(TextBlock.ForegroundProperty, "Mat.TextMuted");
@@ -125,12 +127,13 @@ public sealed class InstallOptionsDialog : MatWindow
     {
         if (config.DesktopShortcut is { } shortcut)
         {
-            yield return (ShortcutKey, "Desktop-Verknüpfung", "Ein Startmenü-Eintrag wird immer angelegt", shortcut.Default);
+            yield return (ShortcutKey, T("Desktop-Verknüpfung", "Desktop shortcut"), T("Ein Startmenü-Eintrag wird immer angelegt", "A Start menu entry is always created"), shortcut.Default);
         }
 
         if (config.Autostart is { } autostart)
         {
-            yield return (AutostartKey, "Beim Anmelden starten", $"{app.Name} startet mit deiner Anmeldung im Hintergrund", autostart.Default);
+            yield return (AutostartKey, T("Beim Anmelden starten", "Start at sign-in"),
+                F("{0} startet mit deiner Anmeldung im Hintergrund", "{0} starts in the background when you sign in", app.Name), autostart.Default);
         }
 
         if (config.MinimizeToTray is { } tray)
@@ -140,12 +143,13 @@ public sealed class InstallOptionsDialog : MatWindow
 
         if (config.AutomaticUpdates is { } updates)
         {
-            yield return (UpdatesKey, "Updates automatisch installieren", $"Neue Versionen von {app.Name} ohne Rückfrage", updates.Default);
+            yield return (UpdatesKey, T("Updates automatisch installieren", "Install updates automatically"),
+                F("Neue Versionen von {0} ohne Rückfrage", "New versions of {0} without asking", app.Name), updates.Default);
         }
 
         foreach (var type in config.FileTypes)
         {
-            yield return (FileTypeKey + type.Extension, $"{type.Extension}-Dateien mit {app.Name} öffnen", type.Name, type.Default);
+            yield return (FileTypeKey + type.Extension, F("{0}-Dateien mit {1} öffnen", "Open {0} files with {1}", type.Extension, app.Name), type.Name, type.Default);
         }
     }
 

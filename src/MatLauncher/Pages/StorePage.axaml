@@ -24,7 +24,7 @@
       <Grid Margin="28,20,28,0" ColumnDefinitions="*,Auto" RowDefinitions="Auto,Auto">
         <TextBlock x:Name="TitleText" Text="Store" Theme="{StaticResource MatText.PageTitle}" VerticalAlignment="Center" />
         <TextBox Grid.Column="1" x:Name="SearchBox" Theme="{StaticResource MatSearchBox}" Width="260" VerticalAlignment="Center"
-                 Watermark="Im Store suchen" AutomationProperties.Name="Im Store suchen" ToolTip.Tip="Im Store suchen" />
+                 Watermark="{mat:T Im Store suchen, Search the store}" AutomationProperties.Name="{mat:T Im Store suchen, Search the store}" ToolTip.Tip="{mat:T Im Store suchen, Search the store}" />
         <TextBlock Grid.Row="1" Grid.ColumnSpan="2" x:Name="SubtitleText" Theme="{StaticResource MatText.Muted}" Margin="0,2,0,0"
                    TextTrimming="CharacterEllipsis" TextWrapping="NoWrap" />
       </Grid>
@@ -43,15 +43,15 @@
               <!-- Rows: what it is to the user with ‹ 1 / 8 ›, name, the text (takes the rest, cut), the state, the buttons -->
               <Grid Grid.Column="1" RowDefinitions="Auto,Auto,*,Auto,Auto" Margin="24,18,22,18">
                 <Grid ColumnDefinitions="*,Auto">
-                  <TextBlock x:Name="HeroEyebrow" Classes="eyebrow" Text="EMPFOHLEN" VerticalAlignment="Center" />
+                  <TextBlock x:Name="HeroEyebrow" Classes="eyebrow" Text="{mat:T EMPFOHLEN, FEATURED}" VerticalAlignment="Center" />
                   <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="2" VerticalAlignment="Center" Margin="0,-6,-6,-6">
                     <Button x:Name="PreviousButton" Theme="{StaticResource MatButton.Icon}" Click="OnPreviousClick"
-                            AutomationProperties.Name="Vorherige App" ToolTip.Tip="Vorherige App">
+                            AutomationProperties.Name="{mat:T Vorherige App, Previous app}" ToolTip.Tip="{mat:T Vorherige App, Previous app}">
                       <mat:MatIcon Icon="chevron-left" Size="16" />
                     </Button>
                     <TextBlock x:Name="HeroPosition" Theme="{StaticResource MatText.Muted}" VerticalAlignment="Center" MinWidth="36" TextAlignment="Center" />
                     <Button x:Name="NextButton" Theme="{StaticResource MatButton.Icon}" Click="OnNextClick"
-                            AutomationProperties.Name="Nächste App" ToolTip.Tip="Nächste App">
+                            AutomationProperties.Name="{mat:T Nächste App, Next app}" ToolTip.Tip="{mat:T Nächste App, Next app}">
                       <mat:MatIcon Icon="chevron-right" Size="16" />
                     </Button>
                   </StackPanel>
@@ -78,14 +78,14 @@
                 </StackPanel>
                 <StackPanel Grid.Row="4" Orientation="Horizontal" Spacing="8">
                   <Button x:Name="HeroAction" Theme="{StaticResource MatButton.Primary}" Click="OnHeroActionClick">
-                    <controls:IconLabel x:Name="HeroActionLabel" Icon="download" Text="Installieren" />
+                    <controls:IconLabel x:Name="HeroActionLabel" Icon="download" Text="{mat:T Installieren, Install}" />
                   </Button>
                   <Button x:Name="HeroMore" Click="OnHeroMoreClick">
-                    <controls:IconLabel Icon="info" Text="Mehr erfahren" />
+                    <controls:IconLabel Icon="info" Text="{mat:T Mehr erfahren, Learn more}" />
                   </Button>
                   <!-- Icon only: three labelled buttons do not fit beside a long main action ("Bitte warten …") -->
                   <Button x:Name="HeroShare" Click="OnHeroShareClick" Padding="0" Width="{DynamicResource Mat.ControlHeight}"
-                          AutomationProperties.Name="Teilen" ToolTip.Tip="Teilen: den Link zur Seite der App auf thixapps.de kopieren oder öffnen">
+                          AutomationProperties.Name="{mat:T Teilen, Share}" ToolTip.Tip="{mat:T 'Teilen: den Link zur Seite der App auf thixapps.de kopieren oder öffnen', 'Share: copy or open the link to the app’s page on thixapps.de'}">
                     <mat:MatIcon Icon="link" Size="16" />
                   </Button>
                 </StackPanel>
@@ -94,12 +94,12 @@
           </Border>
 
           <StackPanel Spacing="2">
-            <TextBlock x:Name="SectionTitle" Text="Alle Apps" FontSize="{DynamicResource Mat.FontSizeLg}" FontWeight="SemiBold" />
+            <TextBlock x:Name="SectionTitle" Text="{mat:T Alle Apps, All apps}" FontSize="{DynamicResource Mat.FontSizeLg}" FontWeight="SemiBold" />
             <TextBlock x:Name="SectionText" Theme="{StaticResource MatText.Muted}" TextWrapping="Wrap" />
           </StackPanel>
 
           <ListBox x:Name="AppList" Theme="{StaticResource MatList}" SelectionMode="Single"
-                   AutomationProperties.Name="Alle Apps im Store">
+                   AutomationProperties.Name="{mat:T Alle Apps im Store, All apps in the store}">
             <ListBox.ItemsPanel>
               <ItemsPanelTemplate>
                 <WrapPanel />

@@ -57,10 +57,10 @@ internal sealed class MacAppSystem : IAppSystem
         DeleteFolder(work);
         Directory.CreateDirectory(work);
 
-        progress.Report("Paket entpacken");
+        progress.Report(T("Paket entpacken", "Unpacking the package"));
         await Task.Run(() => Unpack(packageFile, work), cancellationToken);
         var newBundle = Directory.GetDirectories(work, "*.app").OrderByDescending(path => Path.GetFileName(path) == app.MacBundleName).FirstOrDefault()
-                        ?? throw new AppSystemException($"Das Paket enthält keine {app.MacBundleName}.");
+                        ?? throw new AppSystemException(F("Das Paket enthält keine {0}.", "The package holds no {0}.", app.MacBundleName));
 
         var target = installed?.Location is { Length: > 0 } location ? location : Path.Combine(TargetFolder(), app.MacBundleName);
 
@@ -78,13 +78,15 @@ internal sealed class MacAppSystem : IAppSystem
 
         var wasRunning = await QuitAsync(app, target, progress);
 
-        progress.Report(installed is null ? $"{app.Name} nach {Path.GetDirectoryName(target)} kopieren" : $"{app.Name} ersetzen");
+        progress.Report(installed is null
+            ? F("{0} nach {1} kopieren", "Copying {0} to {1}", app.Name, Path.GetDirectoryName(target))
+            : F("{0} ersetzen", "Replacing {0}", app.Name));
         await Task.Run(() => Replace(target, newBundle), cancellationToken);
         DeleteFolder(work);
 
         if (setup.MacConfigureArguments is { } configure)
         {
-            progress.Report($"{app.Name} einrichten");
+            progress.Report(F("{0} einrichten", "Setting up {0}", app.Name));
             await ConfigureAsync(app, target, configure, cancellationToken);
         }
 
@@ -97,7 +99,7 @@ internal sealed class MacAppSystem : IAppSystem
     public async Task UninstallAsync(ThixApp app, InstalledApp installed, IProgress<string> progress, CancellationToken cancellationToken)
     {
         await QuitAsync(app, installed.Location, progress);
-        progress.Report($"{app.MacBundleName} löschen");
+        progress.Report(F("{0} löschen", "Deleting {0}", app.MacBundleName));
         await Task.Run(() => Directory.Delete(installed.Location, recursive: true), cancellationToken);
 
         if (app.MacBundleId is { Length: > 0 } bundleId)
@@ -106,7 +108,7 @@ internal sealed class MacAppSystem : IAppSystem
             if (File.Exists(launchAgent))
             {
                 File.Delete(launchAgent);
-                progress.Report("Autostart entfernt");
+                progress.Report(T("Autostart entfernt", "Autostart removed"));
             }
         }
     }
@@ -138,10 +140,11 @@ internal sealed class MacAppSystem : IAppSystem
         }
         catch (System.ComponentModel.Win32Exception exception)
         {
-            throw new AppSystemException($"{app.Name} ist installiert, konnte aber nicht eingerichtet werden: {exception.Message}", exception);
+            throw new AppSystemException(F("{0} ist installiert, konnte aber nicht eingerichtet werden: {1}", "{0} is installed but could not be set up: {1}",
+                app.Name, exception.Message), exception);
         }
 
-        using var process = started ?? throw new AppSystemException($"{app.Name} ist installiert, konnte aber nicht eingerichtet werden.");
+        using var process = started ?? throw new AppSystemException(F("{0} ist installiert, konnte aber nicht eingerichtet werden.", "{0} is installed but could not be set up.", app.Name));
         var output = process.StandardOutput.ReadToEndAsync(cancellationToken);
         var errors = process.StandardError.ReadToEndAsync(cancellationToken);
         using var limit = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
@@ -153,7 +156,7 @@ internal sealed class MacAppSystem : IAppSystem
         catch (OperationCanceledException) when (!cancellationToken.IsCancellationRequested)
         {
             TryKill(process);
-            throw new AppSystemException($"{app.Name} ist installiert, reagierte beim Einrichten aber nicht mehr.");
+            throw new AppSystemException(F("{0} ist installiert, reagierte beim Einrichten aber nicht mehr.", "{0} is installed but stopped responding while it was set up.", app.Name));
         }
 
         await Task.WhenAny(Task.WhenAll(output, errors), Task.Delay(TimeSpan.FromSeconds(1), CancellationToken.None));
@@ -162,8 +165,9 @@ internal sealed class MacAppSystem : IAppSystem
         if (process.ExitCode != 0)
         {
             throw new AppSystemException(reason.Length > 0
-                ? $"{app.Name} ist installiert, hat die Optionen aber abgelehnt: {reason}"
-                : $"{app.Name} ist installiert, das Einrichten endete aber mit dem Fehler {process.ExitCode}.");
+                ? F("{0} ist installiert, hat die Optionen aber abgelehnt: {1}", "{0} is installed but refused the options: {1}", app.Name, reason)
+                : F("{0} ist installiert, das Einrichten endete aber mit dem Fehler {1}.", "{0} is installed but setting it up ended with error {1}.",
+                    app.Name, process.ExitCode));
         }
     }
 
@@ -260,7 +264,7 @@ internal sealed class MacAppSystem : IAppSystem
             return false;
         }
 
-        progress.Report($"{app.Name} beenden");
+        progress.Report(F("{0} beenden", "Quitting {0}", app.Name));
         if (app.MacBundleId is { Length: > 0 } bundleId)
         {
             TryRun("/usr/bin/osascript", "-e", $"if application id \"{bundleId}\" is running then tell application id \"{bundleId}\" to quit");
@@ -309,13 +313,13 @@ internal sealed class MacAppSystem : IAppSystem
             startInfo.ArgumentList.Add(argument);
         }
 
-        using var process = Process.Start(startInfo) ?? throw new AppSystemException($"{program} konnte nicht gestartet werden.");
+        using var process = Process.Start(startInfo) ?? throw new AppSystemException(F("{0} konnte nicht gestartet werden.", "{0} could not be started.", program));
         var output = process.StandardOutput.ReadToEndAsync();
         var errors = process.StandardError.ReadToEnd();
         process.WaitForExit();
         if (process.ExitCode != 0)
         {
-            throw new AppSystemException($"{Path.GetFileName(program)} meldet: {errors.Trim()}");
+            throw new AppSystemException(F("{0} meldet: {1}", "{0} reports: {1}", Path.GetFileName(program), errors.Trim()));
         }
 
         return output.Result;

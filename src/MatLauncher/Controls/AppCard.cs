@@ -203,8 +203,8 @@ public sealed class AppCard : Decorator
         // A store tile shares the app's page on thixapps.de (ShareFlyout) – only an app that has one (never a personal app).
         _share.Classes.Add("tile-chip");
         _share.Content = new MatIcon { Icon = "link", Size = 15, HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center };
-        ToolTip.SetTip(_share, $"{app.Name}: Teilen");
-        AutomationProperties.SetName(_share, $"Teilen: {app.Name}");
+        ToolTip.SetTip(_share, F("{0}: Teilen", "{0}: Share", app.Name));
+        AutomationProperties.SetName(_share, F("Teilen: {0}", "Share: {0}", app.Name));
         _share.Click += (_, e) =>
         {
             e.Handled = true;
@@ -492,19 +492,20 @@ public sealed class AppCard : Decorator
         var start = AppActions.Start(status);
         ShowCanStart(start is not null);
         ToolTip.SetTip(_pictureArea, start is not null
-            ? $"{start.Tip} (Klick oder Leertaste)"
+            ? F("{0} (Klick oder Leertaste)", "{0} (click or Space)", start.Tip)
             : status is { IsInstalled: true, IsBusy: false } ? MainAction.Tip : null);
         PlaceTileLogo();
         _installSlot.IsVisible = Mode == AppCardMode.Store && !status.IsInstalled && MainAction.Action == AppAction.Install;
         var installName = $"{MainAction.Text}: {status.App.Name}";
-        ToolTip.SetTip(_install, MainAction.Tip is { Length: > 0 } tip ? $"{installName} (Leertaste){Environment.NewLine}{tip}" : $"{installName} (Leertaste)");
+        var installTip = F("{0} (Leertaste)", "{0} (Space)", installName);
+        ToolTip.SetTip(_install, MainAction.Tip is { Length: > 0 } tip ? $"{installTip}{Environment.NewLine}{tip}" : installTip);
         AutomationProperties.SetName(_install, installName);
 
         _starSlot.IsVisible = status.IsInstalled;
         ShowFavorite();
 
         // A screen reader hears what a tile shows only to the eye: the state (the library has no badge for "Installiert") and the version.
-        AutomationProperties.SetHelpText(this, $"{Ui.StateText(status)} · {VersionText}{(IsFavorite ? " · Favorit" : "")}");
+        AutomationProperties.SetHelpText(this, $"{Ui.StateText(status)} · {VersionText}{(IsFavorite ? T(" · Favorit", " · Favorite") : "")}");
     }
 
     /// <summary>The star filled in the accent while the app is a favourite; the tool tip says what a click does.</summary>
@@ -819,7 +820,7 @@ public sealed class AppCard : Decorator
         if (status.IsInstalled)
         {
             var start = AppActions.Start(status);
-            items.Add(MenuItemOf("Starten", "play", start is not null, () => ActionRequested?.Invoke(this, AppAction.Open)));
+            items.Add(MenuItemOf(T("Starten", "Start"), "play", start is not null, () => ActionRequested?.Invoke(this, AppAction.Open)));
         }
 
         if (MainAction.Action is AppAction.Update or AppAction.Install)
@@ -837,7 +838,7 @@ public sealed class AppCard : Decorator
 
         if (StoreService.WebPageUrl(App) is not null)
         {
-            items.Add(MenuItemOf("Teilen …", "link", true, () =>
+            items.Add(MenuItemOf(T("Teilen …", "Share …"), "link", true, () =>
             {
                 Share = new ShareFlyout(App);
                 Share.ShowAt(this);
@@ -847,7 +848,7 @@ public sealed class AppCard : Decorator
         if (status.IsInstalled)
         {
             items.Add(new Separator());
-            items.Add(MenuItemOf("Deinstallieren", "trash", AppActions.CanUninstall(status), () => ActionRequested?.Invoke(this, AppAction.Uninstall)));
+            items.Add(MenuItemOf(T("Deinstallieren", "Uninstall"), "trash", AppActions.CanUninstall(status), () => ActionRequested?.Invoke(this, AppAction.Uninstall)));
         }
 
         menu.ItemsSource = items;

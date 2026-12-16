@@ -126,7 +126,7 @@ public static class AppService
     /// <summary>The state of one app.</summary>
     public static AppStatus Get(string appId)
     {
-        var app = Find(appId) ?? throw new BusinessException("Diese App gibt es nicht.");
+        var app = Find(appId) ?? throw new BusinessException(T("Diese App gibt es nicht.", "This app does not exist."));
         return StatusOf(app);
     }
 
@@ -274,7 +274,7 @@ public static class AppService
 
     private static async Task<string?> InstallOnWorkerAsync(string appId, InstallChoices? choices, CancellationToken cancellationToken)
     {
-        var app = Find(appId) ?? throw new BusinessException("Diese App gibt es nicht.");
+        var app = Find(appId) ?? throw new BusinessException(T("Diese App gibt es nicht.", "This app does not exist."));
         AccessPolicy.EnsureAppChangesAllowed();
         EnsureSupported();
 
@@ -282,7 +282,7 @@ public static class AppService
         if (installed is null && CatalogService.IsHidden(app))
         {
             // a built-in app the store does not offer here (§12): one that is installed keeps its updates
-            throw new BusinessException($"{app.Name} wird auf diesem System gerade nicht angeboten.");
+            throw new BusinessException(F("{0} wird auf diesem System gerade nicht angeboten.", "{0} is not offered on this system right now.", app.Name));
         }
 
         // A personal app: only while it is granted, and always a fresh answer of the store with the short-lived address (never the one of a refresh).
@@ -291,28 +291,28 @@ public static class AppService
             : await ReleaseToInstallAsync(app, cancellationToken);
         if (latest is null)
         {
-            throw new BusinessException($"Für {app.Name} gibt es im Kanal {ChannelName} noch keinen Build für dieses System.");
+            throw new BusinessException(F("Für {0} gibt es im Kanal {1} noch keinen Build für dieses System.", "There is no build of {0} for this system in the {1} channel yet.", app.Name, ChannelName));
         }
         if (installed?.Version is { } current && current.Channel == latest.Version.Channel && !latest.Version.IsNewerThan(current))
         {
-            throw new BusinessException($"{app.Name} ist schon aktuell ({current.Text}).");
+            throw new BusinessException(F("{0} ist schon aktuell ({1}).", "{0} is already up to date ({1}).", app.Name, current.Text));
         }
 
         if (latest.Sha256 is not { Length: 64 })
         {
-            throw new BusinessException($"Das Paket von {app.Name} hat keine Prüfsumme – es wird aus Sicherheitsgründen nicht installiert.");
+            throw new BusinessException(F("Das Paket von {0} hat keine Prüfsumme – es wird aus Sicherheitsgründen nicht installiert.", "The package of {0} has no checksum – for security reasons it is not installed.", app.Name));
         }
 
         var isUpdate = installed is not null;
         var setup = AppInstallOptions.SetupFor(app, latest.Installer, choices, isUpdate);
-        Begin(app, isUpdate ? AppState.Updating : AppState.Installing, new AppProgress("Herunterladen", 0));
+        Begin(app, isUpdate ? AppState.Updating : AppState.Installing, new AppProgress(T("Herunterladen", "Downloading"), 0));
         var folder = Path.Combine(AppPaths.DownloadDirectory, app.Id);
         string? cloudAccount = null;
         try
         {
             Log.Info($"{(isUpdate ? "Updating" : "Installing")} {app.Id} {latest.Version.Text} ({latest.PackageFile})");
             var packageFile = Path.Combine(folder, latest.PackageFile);
-            var downloadProgress = new Reporter<double>(fraction => Report(app, new AppProgress("Herunterladen", fraction)));
+            var downloadProgress = new Reporter<double>(fraction => Report(app, new AppProgress(T("Herunterladen", "Downloading"), fraction)));
             if (app.IsPersonal)
             {
                 try
@@ -324,7 +324,7 @@ public static class AppService
                     // the signed address ran out: once more with a fresh one from the store
                     Log.Warning($"The download address of {app.Id} answered {exception.StatusCode}: asking the store once more");
                     var again = await PersonalLatestAsync(app, Channel, forDownload: true, cancellationToken)
-                                ?? throw new FeedException($"Für {app.Name} gibt es im Kanal {ChannelName} noch keinen Build für dieses System.");
+                                ?? throw new FeedException(F("Für {0} gibt es im Kanal {1} noch keinen Build für dieses System.", "There is no build of {0} for this system in the {1} channel yet.", app.Name, ChannelName));
                     if (again.Version.Text != latest.Version.Text || again.Sha256 != latest.Sha256 || again.PackageFile != latest.PackageFile)
                     {
                         throw new FeedException(StoreApi.NotMatching(app.Name));
@@ -358,7 +358,7 @@ public static class AppService
 
             if (!isUpdate && app.CloudApp is not null && CloudService.IsConnected)
             {
-                Report(app, new AppProgress("Anmeldung bei der MatCloud"));
+                Report(app, new AppProgress(T("Anmeldung bei der MatCloud", "Signing in to MatCloud")));
                 cloudAccount = await CloudService.HandOffAsync(app, latest.Version.Text, cancellationToken);
             }
 
@@ -371,8 +371,8 @@ public static class AppService
             {
                 CloudService.ForgetHandoff(app);
                 throw new BusinessException(!OperatingSystem.IsWindows() || setup.WindowsQuiet
-                    ? $"{app.Name} wurde nicht installiert. Details stehen im Protokoll."
-                    : $"{app.Name} wurde nicht installiert – das Setup wurde abgebrochen.");
+                    ? F("{0} wurde nicht installiert. Details stehen im Protokoll.", "{0} was not installed. The details are in the log.", app.Name)
+                    : F("{0} wurde nicht installiert – das Setup wurde abgebrochen.", "{0} was not installed – the setup was canceled.", app.Name));
             }
 
             Log.Info($"{app.Id} is installed: {now.VersionText} in {now.Location}");
@@ -402,12 +402,12 @@ public static class AppService
     private static async Task UninstallOnWorkerAsync(string appId, CancellationToken cancellationToken)
     {
         // every app that is installed can be removed – a personal one also when it is no longer granted or nobody can tell
-        var app = Find(appId) ?? throw new BusinessException("Diese App gibt es nicht.");
+        var app = Find(appId) ?? throw new BusinessException(T("Diese App gibt es nicht.", "This app does not exist."));
         AccessPolicy.EnsureAppChangesAllowed();
         EnsureSupported();
-        var installed = Detect(app) ?? throw new BusinessException($"{app.Name} ist nicht installiert.");
+        var installed = Detect(app) ?? throw new BusinessException(F("{0} ist nicht installiert.", "{0} is not installed.", app.Name));
 
-        Begin(app, AppState.Removing, new AppProgress($"{app.Name} wird entfernt"));
+        Begin(app, AppState.Removing, new AppProgress(F("{0} wird entfernt", "Removing {0}", app.Name)));
         try
         {
             Log.Info($"Removing {app.Id} {installed.VersionText} from {installed.Location}");
@@ -418,7 +418,7 @@ public static class AppService
 
             if (now is not null)
             {
-                throw new BusinessException($"{app.Name} ist noch installiert – die Deinstallation wurde abgebrochen.");
+                throw new BusinessException(F("{0} ist noch installiert – die Deinstallation wurde abgebrochen.", "{0} is still installed – the uninstall was canceled.", app.Name));
             }
 
             Log.Info($"{app.Id} was removed");
@@ -449,17 +449,17 @@ public static class AppService
         EnsureSupported();
         if (status.Installed is null)
         {
-            throw new BusinessException($"{status.App.Name} ist nicht installiert.");
+            throw new BusinessException(F("{0} ist nicht installiert.", "{0} is not installed.", status.App.Name));
         }
 
         if (status.IsBusy)
         {
-            throw new BusinessException($"{status.App.Name} wird gerade geändert – gleich noch einmal versuchen.");
+            throw new BusinessException(F("{0} wird gerade geändert – gleich noch einmal versuchen.", "{0} is being changed right now – try again in a moment.", status.App.Name));
         }
 
         if (status.Installed.Executable is null)
         {
-            throw new BusinessException($"Die Programmdatei von {status.App.Name} wurde nicht gefunden. Eine neue Installation behebt das.");
+            throw new BusinessException(F("Die Programmdatei von {0} wurde nicht gefunden. Eine neue Installation behebt das.", "The program file of {0} was not found. Installing it again fixes this.", status.App.Name));
         }
 
         try
@@ -487,7 +487,7 @@ public static class AppService
         {
             if (_isUpdatingAll)
             {
-                throw new BusinessException("Die Apps werden gerade aktualisiert – bitte warten, bis das fertig ist.");
+                throw new BusinessException(T("Die Apps werden gerade aktualisiert – bitte warten, bis das fertig ist.", "The apps are being updated right now – please wait until that is done."));
             }
 
             _isUpdatingAll = true;
@@ -570,7 +570,7 @@ public static class AppService
             {
                 // one app whose answer the launcher did not expect never ends the refresh of the others (their updates, the notices)
                 Log.Error($"Feed of {app.Id} failed unexpectedly", exception);
-                error = $"Die Angaben zu {app.Name} konnten nicht gelesen werden.";
+                error = F("Die Angaben zu {0} konnten nicht gelesen werden.", "The information about {0} could not be read.", app.Name);
             }
 
             lock (Gate)
@@ -735,7 +735,7 @@ public static class AppService
             if (answer.Ticket is null)
             {
                 throw new FeedException(answer.Problem == PersonalCatalogState.Off
-                    ? $"Für {app.Name} bitte zuerst bei der MatCloud anmelden."
+                    ? F("Für {0} bitte zuerst bei der MatCloud anmelden.", "To get {0}, please sign in to MatCloud first.", app.Name)
                     : StoreApi.Unreachable(app.Name));
             }
 
@@ -780,11 +780,11 @@ public static class AppService
             case AppAccess.Granted:
                 break;
             case AppAccess.NoLongerGranted:
-                throw new BusinessException($"{app.Name} ist für dein Konto nicht mehr freigegeben.");
+                throw new BusinessException(F("{0} ist für dein Konto nicht mehr freigegeben.", "{0} is no longer shared with your account.", app.Name));
             default:
                 throw new BusinessException(CloudService.IsConnected && !AccessPolicy.IsCloudDisabled
                     ? StoreApi.Unreachable(app.Name)
-                    : $"Für {app.Name} bitte zuerst bei der MatCloud anmelden.");
+                    : F("Für {0} bitte zuerst bei der MatCloud anmelden.", "To get {0}, please sign in to MatCloud first.", app.Name));
         }
 
         var channel = Channel;
@@ -957,7 +957,7 @@ public static class AppService
     {
         if (!AppSystem.Current.IsSupported)
         {
-            throw new BusinessException("Auf diesem System kann MatLauncher keine Apps installieren (nur Windows und macOS).");
+            throw new BusinessException(T("Auf diesem System kann MatLauncher keine Apps installieren (nur Windows und macOS).", "MatLauncher cannot install apps on this system (only Windows and macOS)."));
         }
     }
 
@@ -969,7 +969,7 @@ public static class AppService
             var entry = EntryOf(app);
             if (entry.Busy is not null)
             {
-                throw new BusinessException($"{app.Name} wird gerade geändert – bitte warten, bis das fertig ist.");
+                throw new BusinessException(F("{0} wird gerade geändert – bitte warten, bis das fertig ist.", "{0} is being changed right now – please wait until that is done.", app.Name));
             }
 
             entry.Busy = state;

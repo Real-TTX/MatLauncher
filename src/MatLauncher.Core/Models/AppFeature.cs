@@ -35,11 +35,14 @@ public static class AppFeatures
         _ => throw new ArgumentOutOfRangeException(nameof(feature), feature, null),
     };
 
-    /// <summary>One sentence for the tool tip of the chip and the website.</summary>
-    public static string Description(AppFeature feature) => feature switch
+    /// <summary>One sentence for the tool tip of the chip, in the language of the launcher.</summary>
+    public static string Description(AppFeature feature) => Description(feature, IsGerman);
+
+    /// <summary>One sentence in German (the catalog of the website, <see cref="Business.WebCatalog"/>) or English.</summary>
+    public static string Description(AppFeature feature, bool german) => feature switch
     {
-        AppFeature.Cloud => "Synchronisiert über MatCloud auf allen Geräten",
-        AppFeature.Mcp => "KI-Assistenten können die App über das Model Context Protocol nutzen",
+        AppFeature.Cloud => german ? "Synchronisiert über MatCloud auf allen Geräten" : "Syncs through MatCloud on all your devices",
+        AppFeature.Mcp => german ? "KI-Assistenten können die App über das Model Context Protocol nutzen" : "AI assistants can use the app through the Model Context Protocol",
         _ => throw new ArgumentOutOfRangeException(nameof(feature), feature, null),
     };
 

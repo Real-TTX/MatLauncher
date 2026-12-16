@@ -35,6 +35,9 @@ public sealed record AppSettings
 {
     public ThemeChoice Theme { get; init; } = ThemeChoice.System;
 
+    /// <summary>The language of the launcher ("de", "en"; null = the system decides, MatDesign docs/LANGUAGES.md); it takes effect at the next start.</summary>
+    public string? Language { get; init; }
+
     /// <summary>The channel of the apps (not of the launcher itself: that follows its own build).</summary>
     public AppChannel AppChannel { get; init; } = AppChannel.Release;
 

@@ -83,7 +83,7 @@ public static class WebCatalog
             {
                 ["id"] = AppFeatures.Key(feature),
                 ["name"] = AppFeatures.Name(feature),
-                ["description"] = AppFeatures.Description(feature),
+                ["description"] = AppFeatures.Description(feature, german: true), // the website's catalog is German, whatever the launcher speaks
             });
         }
 

@@ -30,26 +30,29 @@ internal static class AppActions
     {
         if (status.IsBusy)
         {
-            return new AppButton(null, "Bitte warten …", "clock");
+            return new AppButton(null, T("Bitte warten …", "Please wait …"), "clock");
         }
 
         var locked = AccessPolicy.AreAppChangesDisabled;
         return status.State switch
         {
-            AppState.UpdateAvailable when !locked => new AppButton(AppAction.Update, "Aktualisieren", "download", $"Auf {status.Latest?.Version.Text} aktualisieren"),
+            AppState.UpdateAvailable when !locked => new AppButton(AppAction.Update, T("Aktualisieren", "Update"), "download",
+                F("Auf {0} aktualisieren", "Update to {0}", status.Latest?.Version.Text)),
             AppState.UpdateAvailable or AppState.Installed => status.CanLaunch
-                ? new AppButton(AppAction.Open, "Öffnen", "play", $"{status.App.Name} starten")
-                : new AppButton(null, "Öffnen", "play", "Die Programmdatei wurde nicht gefunden."),
-            _ when status.Latest is null => new AppButton(null, "Nicht verfügbar", "x-circle", status.FeedError ?? "Für dieses System gibt es noch keinen Build."),
-            _ when locked => new AppButton(null, "Installieren", "download", "Von deiner Organisation festgelegt"),
-            _ => new AppButton(AppAction.Install, "Installieren", "download", status.App.InstallsQuietly ? null : "Das Setup der App öffnet sich und fragt nach den Optionen."),
+                ? new AppButton(AppAction.Open, T("Öffnen", "Open"), "play", F("{0} starten", "Start {0}", status.App.Name))
+                : new AppButton(null, T("Öffnen", "Open"), "play", T("Die Programmdatei wurde nicht gefunden.", "The program file was not found.")),
+            _ when status.Latest is null => new AppButton(null, T("Nicht verfügbar", "Not available"), "x-circle",
+                status.FeedError ?? T("Für dieses System gibt es noch keinen Build.", "There is no build for this system yet.")),
+            _ when locked => new AppButton(null, T("Installieren", "Install"), "download", T("Von deiner Organisation festgelegt", "Set by your organization")),
+            _ => new AppButton(AppAction.Install, T("Installieren", "Install"), "download",
+                status.App.InstallsQuietly ? null : T("Das Setup der App öffnet sich und fragt nach den Optionen.", "The app's setup opens and asks for the options.")),
         };
     }
 
     /// <summary>The second action of an installed app with an update: Öffnen (null: none).</summary>
     public static AppButton? Secondary(AppStatus status) =>
         status is { State: AppState.UpdateAvailable, CanLaunch: true } && !AccessPolicy.AreAppChangesDisabled
-            ? new AppButton(AppAction.Open, "Öffnen", "play", $"{status.App.Name} starten")
+            ? new AppButton(AppAction.Open, T("Öffnen", "Open"), "play", F("{0} starten", "Start {0}", status.App.Name))
             : null;
 
     /// <summary>
@@ -58,10 +61,11 @@ internal static class AppActions
     /// is not installed, busy or its program file is missing.
     /// </summary>
     public static AppButton? Start(AppStatus status) =>
-        status.CanLaunch ? new AppButton(AppAction.Open, "Starten", "play", $"{status.App.Name} starten") : null;
+        status.CanLaunch ? new AppButton(AppAction.Open, T("Starten", "Start"), "play", F("{0} starten", "Start {0}", status.App.Name)) : null;
 
     /// <summary>The words of the star: "Zu Favoriten hinzufügen" or "Aus Favoriten entfernen".</summary>
-    public static string FavoriteTip(bool isFavorite) => isFavorite ? "Aus Favoriten entfernen" : "Zu Favoriten hinzufügen";
+    public static string FavoriteTip(bool isFavorite) =>
+        isFavorite ? T("Aus Favoriten entfernen", "Remove from favorites") : T("Zu Favoriten hinzufügen", "Add to favorites");
 
     /// <summary>Deinstallieren is offered for installed apps that are not busy (disabled under the policy).</summary>
     public static bool CanUninstall(AppStatus status) => status.IsInstalled && !status.IsBusy && !AccessPolicy.AreAppChangesDisabled && AppService.IsSupported;
@@ -112,7 +116,8 @@ internal static class AppActions
             {
                 await AppService.InstallAsync(app.Id, null);
                 await AppService.LaunchAsync(app.Id);
-                return $"{app.Name} wurde auf {AppService.Get(app.Id).Installed?.VersionText} aktualisiert und gestartet.";
+                return F("{0} wurde auf {1} aktualisiert und gestartet.", "{0} was updated to {1} and started.",
+                    app.Name, AppService.Get(app.Id).Installed?.VersionText);
             }
         }
 
@@ -150,23 +155,25 @@ internal static class AppActions
                 var now = AppService.Get(app.Id);
                 if (action == AppAction.Update)
                 {
-                    return $"{app.Name} wurde auf {now.Installed?.VersionText} aktualisiert.";
+                    return F("{0} wurde auf {1} aktualisiert.", "{0} was updated to {1}.", app.Name, now.Installed?.VersionText);
                 }
 
                 return cloudAccount is null
-                    ? $"{app.Name} {now.Installed?.VersionText} ist installiert."
-                    : $"{app.Name} {now.Installed?.VersionText} ist installiert und meldet sich beim ersten Start bei der MatCloud an ({cloudAccount}).";
+                    ? F("{0} {1} ist installiert.", "{0} {1} is installed.", app.Name, now.Installed?.VersionText)
+                    : F("{0} {1} ist installiert und meldet sich beim ersten Start bei der MatCloud an ({2}).",
+                        "{0} {1} is installed and signs in to MatCloud when it first starts ({2}).", app.Name, now.Installed?.VersionText, cloudAccount);
 
             case AppAction.Uninstall:
-                if (!await ConfirmDialog.AskAsync(owner, $"{app.Name} deinstallieren?",
-                        $"{app.Name} wird von diesem Computer entfernt. Deine Daten und Einstellungen der App bleiben erhalten – eine spätere Installation findet sie wieder.",
-                        "Deinstallieren", isDestructive: true))
+                if (!await ConfirmDialog.AskAsync(owner, F("{0} deinstallieren?", "Uninstall {0}?", app.Name),
+                        F("{0} wird von diesem Computer entfernt. Deine Daten und Einstellungen der App bleiben erhalten – eine spätere Installation findet sie wieder.",
+                            "{0} will be removed from this computer. Your data and the app's settings are kept – a later installation finds them again.", app.Name),
+                        T("Deinstallieren", "Uninstall"), isDestructive: true))
                 {
                     return null;
                 }
 
                 await AppService.UninstallAsync(app.Id);
-                return $"{app.Name} wurde entfernt.";
+                return F("{0} wurde entfernt.", "{0} was removed.", app.Name);
 
             default:
                 return null;

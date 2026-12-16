@@ -63,7 +63,7 @@ public sealed class StateBadge : Border
         if (_onPicture)
         {
             _text.Text = status.State == AppState.UpdateAvailable && Ui.ShortVersion(status.Latest?.Version.Text) is { Length: > 0 } latest
-                ? $"Update auf {latest}"
+                ? F("Update auf {0}", "Update to {0}", latest)
                 : Ui.StateTextOnPicture(status);
             Padding = new Thickness(8, 3, 10, 3);
             BorderThickness = new Thickness(1);

@@ -44,7 +44,11 @@ public partial class SettingsPage : UserControl
             }
         });
         TrayRow.Description = Dialogs.InstallOptionsDialog.TrayDescription("MatLauncher");
+        PolicyHint.Text = T(@"Administratoren können MatLauncher per Richtlinie einschränken (LockConfiguration, DisableAppChanges, DisableUpdates, DisableCloud) – unter Windows in HKLM\SOFTWARE\Policies\MatLauncher, unter macOS per Konfigurationsprofil info.schmoldt.matlauncher.",
+            @"Administrators can restrict MatLauncher by policy (LockConfiguration, DisableAppChanges, DisableUpdates, DisableCloud) – on Windows in HKLM\SOFTWARE\Policies\MatLauncher, on macOS with the configuration profile info.schmoldt.matlauncher.");
         TraySwitch.IsCheckedChanged += (_, _) => Apply(() => SettingsService.Update(settings => settings with { MinimizeToTray = TraySwitch.IsChecked == true }));
+        LanguageRow.LanguageChanged += (_, language) => Apply(() => SettingsService.Update(settings => settings with { Language = language }));
+        LanguageRow.RestartRequested += (_, _) => App.Instance.Restart();
         ThemeChoice.SelectionChanged += (_, _) => Apply(() => SettingsService.Update(settings => settings with { Theme = (ThemeChoice)Math.Max(0, ThemeChoice.SelectedIndex) }));
         ChannelChoice.SelectionChanged += (_, _) => Apply(() => SettingsService.Update(settings => settings with { AppChannel = (AppChannel)Math.Max(0, ChannelChoice.SelectedIndex) }));
         AutoUpdateAppsSwitch.IsCheckedChanged += (_, _) => Apply(() => SettingsService.Update(settings => settings with { UpdateAppsAutomatically = AutoUpdateAppsSwitch.IsChecked == true }));
@@ -89,11 +93,12 @@ public partial class SettingsPage : UserControl
             TraySwitch.IsChecked = settings.MinimizeToTray;
             TraySwitch.IsEnabled = !locked;
             ThemeChoice.SelectedIndex = (int)settings.Theme;
+            LanguageRow.Show(settings.Language);
             ChannelChoice.SelectedIndex = (int)settings.AppChannel;
             AutoUpdateAppsSwitch.IsChecked = settings.UpdateAppsAutomatically;
             NotifySwitch.IsChecked = settings.NotifyAboutAppUpdates;
             AskBeforeStartSwitch.IsChecked = settings.AskForUpdateBeforeStart;
-            ThemeChoice.IsEnabled = ChannelChoice.IsEnabled = NotifySwitch.IsEnabled = !locked;
+            ThemeChoice.IsEnabled = LanguageRow.IsEnabled = ChannelChoice.IsEnabled = NotifySwitch.IsEnabled = !locked;
             AutoUpdateAppsSwitch.IsEnabled = AskBeforeStartSwitch.IsEnabled = !locked && !AccessPolicy.AreAppChangesDisabled && AppService.IsSupported;
 
             CheckUpdatesSwitch.IsChecked = settings.CheckForUpdates;
@@ -101,9 +106,9 @@ public partial class SettingsPage : UserControl
             InstalledVersionText.Text = MatVersion.Value(AppInfo.Version, AppInfo.Channel);
             ChannelText.Text = AppInfo.Channel switch
             {
-                "release" => "Release (Branch main)",
-                "nightly" => "Nightly (Branch dev)",
-                _ => "Lokaler Build – keine Updates",
+                "release" => T("Release (Branch main)", "Release (branch main)"),
+                "nightly" => T("Nightly (Branch dev)", "Nightly (branch dev)"),
+                _ => T("Lokaler Build – keine Updates", "Local build – no updates"),
             };
             LastCheckText.Text = UpdateService.LastCheck is { } last ? Ui.FormatDateTime(last) : "–";
             CheckUpdateButton.IsEnabled = UpdateService.CanUpdate;
@@ -187,7 +192,7 @@ public partial class SettingsPage : UserControl
         }
         catch (Exception exception) when (exception is BusinessException or HttpRequestException or IOException)
         {
-            UpdateMessage.Show($"Das Update ist fehlgeschlagen: {exception.Message}", InfoSeverity.Error);
+            UpdateMessage.Show(F("Das Update ist fehlgeschlagen: {0}", "The update failed: {0}", exception.Message), InfoSeverity.Error);
             InstallUpdateButton.IsEnabled = CheckUpdateButton.IsEnabled = true;
             UpdateProgress.IsVisible = false;
         }
@@ -219,7 +224,8 @@ public partial class SettingsPage : UserControl
         LoadPersonalApps();
         if (AccessPolicy.IsCloudDisabled)
         {
-            CloudMessage.Show("Von deiner Organisation festgelegt: die MatCloud ist ausgeschaltet (Richtlinie DisableCloud).", InfoSeverity.Warning);
+            CloudMessage.Show(T("Von deiner Organisation festgelegt: die MatCloud ist ausgeschaltet (Richtlinie DisableCloud).",
+                "Set by your organization: MatCloud is turned off (policy DisableCloud)."), InfoSeverity.Warning);
         }
         else if (status.State == CloudState.SignedOut)
         {
@@ -250,7 +256,7 @@ public partial class SettingsPage : UserControl
         CloudAccountText.Text = cloud.AccountText;
         CloudDeviceText.Text = cloud.DeviceName;
         CloudStateText.Text = status.State == CloudState.Offline
-            ? $"{status.Message} Apps werden trotzdem installiert und melden sich später selbst an."
+            ? F("{0} Apps werden trotzdem installiert und melden sich später selbst an.", "{0} Apps are installed anyway and sign in themselves later.", status.Message)
             : status.Message;
     }
 
@@ -260,7 +266,7 @@ public partial class SettingsPage : UserControl
         var status = CatalogService.Status;
         PersonalAppsText.Text = status.Message;
         PersonalAppsFetchedText.IsVisible = status is { State: PersonalCatalogState.Unavailable, FetchedAt: not null };
-        PersonalAppsFetchedText.Text = status.FetchedAt is { } fetched ? $"Zuletzt abgerufen: {Ui.FormatDateTime(fetched)}" : "";
+        PersonalAppsFetchedText.Text = status.FetchedAt is { } fetched ? F("Zuletzt abgerufen: {0}", "Last fetched: {0}", Ui.FormatDateTime(fetched)) : "";
         FetchPersonalAppsButton.IsVisible = status.State != PersonalCatalogState.Off;
         FetchPersonalAppsButton.IsEnabled = status.State != PersonalCatalogState.Loading;
     }
@@ -382,21 +388,23 @@ public partial class SettingsPage : UserControl
         }
     }
 
-    private static string ConnectedText() => "Verbunden. Apps, die du ab jetzt mit MatLauncher installierst, melden sich mit diesem Konto an.";
+    private static string ConnectedText() => T("Verbunden. Apps, die du ab jetzt mit MatLauncher installierst, melden sich mit diesem Konto an.",
+        "Connected. Apps you install with MatLauncher from now on sign in with this account.");
 
     private void OnOpenCloudClick(object? sender, RoutedEventArgs e) => Ui.OpenExternal(SettingsService.Get().Cloud.ServerUrl);
 
     private async void OnDisconnectClick(object? sender, RoutedEventArgs e)
     {
-        if (!await ConfirmDialog.AskAsync(Ui.WindowOf(this), "Von der MatCloud abmelden?",
-                "MatLauncher wird aus deinem Konto der MatCloud entfernt; neue Apps melden sich dann selbst an. Apps, die schon verbunden sind, bleiben verbunden.",
-                "Abmelden", isDestructive: true))
+        if (!await ConfirmDialog.AskAsync(Ui.WindowOf(this), T("Von der MatCloud abmelden?", "Sign out of MatCloud?"),
+                T("MatLauncher wird aus deinem Konto der MatCloud entfernt; neue Apps melden sich dann selbst an. Apps, die schon verbunden sind, bleiben verbunden.",
+                    "MatLauncher is removed from your MatCloud account; new apps then sign in themselves. Apps that are already connected stay connected."),
+                T("Abmelden", "Sign out"), isDestructive: true))
         {
             return;
         }
 
         await CloudService.DisconnectAsync();
-        CloudMessage.Show("Abgemeldet.", InfoSeverity.Info);
+        CloudMessage.Show(T("Abgemeldet.", "Signed out."), InfoSeverity.Info);
         LoadCloud();
     }
 }

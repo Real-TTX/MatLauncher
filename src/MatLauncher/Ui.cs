@@ -142,7 +142,7 @@ internal static class Ui
     public static Window? WindowOf(Control control) => TopLevel.GetTopLevel(control) as Window;
 
     /// <summary>Ctrl on Windows, Cmd on macOS: the modifier of the app's own shortcuts.</summary>
-    public static KeyModifiersName CommandKey => OperatingSystem.IsMacOS() ? new("⌘", Avalonia.Input.KeyModifiers.Meta) : new("Strg", Avalonia.Input.KeyModifiers.Control);
+    public static KeyModifiersName CommandKey => OperatingSystem.IsMacOS() ? new("⌘", Avalonia.Input.KeyModifiers.Meta) : new(T("Strg", "Ctrl"), Avalonia.Input.KeyModifiers.Control);
 
     /// <summary>Tests and snapshots never open a browser: they get the address instead.</summary>
     internal static Action<string>? OpenExternalForTests { get; set; }
@@ -175,16 +175,20 @@ internal static class Ui
     public static string FormatDateTime(DateTimeOffset value)
     {
         var local = value.ToLocalTime();
+        // German keeps its fixed form; English follows the culture ("Today, 1:47 PM", "11/12/2026, 1:47 PM")
+        var time = IsGerman ? local.ToString("HH:mm") : local.ToString("t", Culture);
         if (local.Date == AppClock.Today)
         {
-            return $"Heute, {local:HH:mm}";
+            return F("Heute, {0}", "Today, {0}", time);
         }
 
-        return local.Date == AppClock.Today.AddDays(-1) ? $"Gestern, {local:HH:mm}" : local.ToString("dd.MM.yyyy, HH:mm");
+        return local.Date == AppClock.Today.AddDays(-1)
+            ? F("Gestern, {0}", "Yesterday, {0}", time)
+            : IsGerman ? local.ToString("dd.MM.yyyy, HH:mm") : $"{local.ToString("d", Culture)}, {time}";
     }
 
-    /// <summary>"12.11.2026".</summary>
-    public static string FormatDate(DateTimeOffset value) => value.ToLocalTime().ToString("dd.MM.yyyy");
+    /// <summary>"12.11.2026" (English: the date of the culture).</summary>
+    public static string FormatDate(DateTimeOffset value) => IsGerman ? value.ToLocalTime().ToString("dd.MM.yyyy") : value.ToLocalTime().ToString("d", Culture);
 
     public static string FormatBytes(long bytes) => bytes switch
     {
@@ -196,14 +200,14 @@ internal static class Ui
     /// <summary>The state of an app in words ("Installiert", "Update verfügbar", "Nicht mehr freigegeben" …).</summary>
     public static string StateText(AppStatus status) => status.State switch
     {
-        AppState.Installing => "Wird installiert …",
-        AppState.Updating => "Wird aktualisiert …",
-        AppState.Removing => "Wird entfernt …",
-        _ when IsNoLongerGranted(status) => "Nicht mehr freigegeben",
-        AppState.UpdateAvailable => "Update verfügbar",
-        AppState.Installed => "Installiert",
-        _ when status.Latest is null => "Nicht verfügbar",
-        _ => "Nicht installiert",
+        AppState.Installing => T("Wird installiert …", "Installing …"),
+        AppState.Updating => T("Wird aktualisiert …", "Updating …"),
+        AppState.Removing => T("Wird entfernt …", "Uninstalling …"),
+        _ when IsNoLongerGranted(status) => T("Nicht mehr freigegeben", "No longer shared"),
+        AppState.UpdateAvailable => T("Update verfügbar", "Update available"),
+        AppState.Installed => T("Installiert", "Installed"),
+        _ when status.Latest is null => T("Nicht verfügbar", "Not available"),
+        _ => T("Nicht installiert", "Not installed"),
     };
 
     /// <summary>A personal app the account no longer has (it stays, without updates): its badge says so everywhere, also in the library.</summary>
@@ -237,10 +241,22 @@ internal static class Ui
     /// </summary>
     public static string BusyLine(AppStatus status) => status.Progress switch
     {
-        { Fraction: { } fraction } progress => $"{progress.Step} · {fraction * 100:0} %",
-        { Step.Length: > 0 } progress when !progress.Step.StartsWith($"{status.App.Name} wird ", StringComparison.Ordinal) => progress.Step,
+        { Fraction: { } fraction } progress => F("{0} · {1:0} %", "{0} · {1:0}%", progress.Step, fraction * 100),
+        { Step.Length: > 0 } progress when !RepeatsState(progress.Step, status.App.Name) => progress.Step,
         _ => ShortVersionLine(status),
     };
+
+    /// <summary>
+    /// Whether a step only repeats the state: "ThixNote wird installiert" / "… aktualisiert" / "… entfernt" – and the English of these steps of the
+    /// core ("ThixNote is being removed", "Installing ThixNote", "Updating ThixNote", "Uninstalling ThixNote", "Removing ThixNote").
+    /// </summary>
+    private static bool RepeatsState(string step, string appName) =>
+        step.StartsWith($"{appName} wird ", StringComparison.Ordinal)
+        || step.StartsWith($"{appName} is being ", StringComparison.Ordinal)
+        || step.StartsWith($"Installing {appName}", StringComparison.Ordinal)
+        || step.StartsWith($"Updating {appName}", StringComparison.Ordinal)
+        || step.StartsWith($"Uninstalling {appName}", StringComparison.Ordinal)
+        || step.StartsWith($"Removing {appName}", StringComparison.Ordinal);
 
     /// <summary>The state on a tile's picture: the words of <see cref="StateText"/> without the trailing "…" (a short pill would read as cut off).</summary>
     public static string StateTextOnPicture(AppStatus status) => StateText(status).TrimEnd('…', ' ');
@@ -255,11 +271,11 @@ internal static class Ui
         var latest = status.Latest?.Version.Text;
         return status.State switch
         {
-            AppState.UpdateAvailable or AppState.Updating when installed is not null && latest is not null => $"Installiert: {installed} · Neu: {latest}",
-            AppState.Installed or AppState.Removing or AppState.Updating => installed is null ? "Installiert" : $"Version {installed}",
+            AppState.UpdateAvailable or AppState.Updating when installed is not null && latest is not null => F("Installiert: {0} · Neu: {1}", "Installed: {0} · New: {1}", installed, latest),
+            AppState.Installed or AppState.Removing or AppState.Updating => installed is null ? T("Installiert", "Installed") : $"Version {installed}",
             _ when latest is not null => $"Version {latest}" + (status.Latest!.Size is { } size ? $" · {FormatBytes(size)}" : ""),
             _ when status.FeedError is not null => status.FeedError,
-            _ => "Für dieses System gibt es noch keinen Build.",
+            _ => T("Für dieses System gibt es noch keinen Build.", "There is no build for this system yet."),
         };
     }
 
@@ -276,7 +292,7 @@ internal static class Ui
         return status.State switch
         {
             AppState.UpdateAvailable or AppState.Updating when installed is not null && latest is not null => $"{installed} → {latest}",
-            AppState.Installed or AppState.Removing or AppState.Updating => installed is null ? "Installiert" : $"Version {installed}",
+            AppState.Installed or AppState.Removing or AppState.Updating => installed is null ? T("Installiert", "Installed") : $"Version {installed}",
             _ when latest is null => VersionLine(status),
             _ => $"Version {latest}" + (status.Latest!.Size is { } size ? $" · {FormatBytes(size)}" : ""),
         };

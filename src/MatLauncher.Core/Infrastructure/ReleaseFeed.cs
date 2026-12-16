@@ -31,7 +31,7 @@ public sealed class StoreAnswerException(string message, int status, string? cod
 /// A downloaded package does not have the checksum its feed named (it was deleted). Damaged – or, in a rolling channel, the package of a
 /// newer build that replaced the one the feed was read for.
 /// </summary>
-public sealed class ChecksumMismatchException() : FeedException("Die heruntergeladene Datei ist beschädigt (Prüfsumme stimmt nicht).");
+public sealed class ChecksumMismatchException() : FeedException(T("Die heruntergeladene Datei ist beschädigt (Prüfsumme stimmt nicht).", "The downloaded file is damaged (the checksum does not match)."));
 
 /// <summary>A download answered with another status than 200 (<see cref="IsExpiredUrl"/>: the signed address of a personal app ran out).</summary>
 public sealed class DownloadException(string message, int statusCode, Exception? inner = null) : FeedException(message, inner)
@@ -105,16 +105,17 @@ internal static class ReleaseFeed
         catch (HttpRequestException exception)
         {
             throw new FeedException(exception.StatusCode == HttpStatusCode.Forbidden
-                ? "GitHub nimmt gerade keine Anfragen mehr an (Limit pro Stunde). Später noch einmal versuchen."
-                : "Keine Verbindung zu GitHub.", exception);
+                ? T("GitHub nimmt gerade keine Anfragen mehr an (Limit pro Stunde). Später noch einmal versuchen.",
+                    "GitHub is not taking any more requests right now (hourly limit). Try again later.")
+                : T("Keine Verbindung zu GitHub.", "No connection to GitHub."), exception);
         }
         catch (OperationCanceledException exception) when (!cancellationToken.IsCancellationRequested)
         {
-            throw new FeedException("GitHub antwortet nicht (Zeitüberschreitung).", exception);
+            throw new FeedException(T("GitHub antwortet nicht (Zeitüberschreitung).", "GitHub is not responding (timeout)."), exception);
         }
         catch (JsonException exception)
         {
-            throw new FeedException("Die Antwort von GitHub ist unerwartet.", exception);
+            throw new FeedException(T("Die Antwort von GitHub ist unerwartet.", "GitHub sent an unexpected answer."), exception);
         }
     }
 
@@ -148,7 +149,8 @@ internal static class ReleaseFeed
             {
                 if (!response.IsSuccessStatusCode)
                 {
-                    throw new DownloadException($"Der Download ist fehlgeschlagen (GitHub antwortet {(int)response.StatusCode}).", (int)response.StatusCode);
+                    throw new DownloadException(F("Der Download ist fehlgeschlagen (GitHub antwortet {0}).", "The download failed (GitHub answers {0}).",
+                        (int)response.StatusCode), (int)response.StatusCode);
                 }
 
                 var total = response.Content.Headers.ContentLength ?? 0;
@@ -182,7 +184,7 @@ internal static class ReleaseFeed
         catch (HttpRequestException exception)
         {
             TryDelete(targetFile);
-            throw new FeedException("Der Download ist fehlgeschlagen – keine Verbindung zu GitHub?", exception);
+            throw new FeedException(T("Der Download ist fehlgeschlagen – keine Verbindung zu GitHub?", "The download failed – no connection to GitHub?"), exception);
         }
         catch (OperationCanceledException)
         {
@@ -289,7 +291,7 @@ internal static class ReleaseFeed
     {
         if (ticket is null)
         {
-            throw new FeedException("Für persönliche Apps bitte bei der MatCloud anmelden.");
+            throw new FeedException(T("Für persönliche Apps bitte bei der MatCloud anmelden.", "Sign in to MatCloud for personal apps."));
         }
 
         if (!app.PackagePatterns.TryGetValue(platformKey, out var pattern))
@@ -306,8 +308,8 @@ internal static class ReleaseFeed
         {
             var message = exception switch
             {
-                { Status: 404, Code: "app_not_available" } => $"{app.Name} ist für dein Konto nicht mehr freigegeben.",
-                { Status: 503, Code: "store_not_configured" } => "Persönliche Apps sind im Store noch nicht eingerichtet.",
+                { Status: 404, Code: "app_not_available" } => F("{0} ist für dein Konto nicht mehr freigegeben.", "{0} is no longer shared with your account.", app.Name),
+                { Status: 503, Code: "store_not_configured" } => StoreApi.NotConfiguredMessage,
                 { Code: "url_not_allowed" } => StoreApi.NotMatching(app.Name),
                 { Status: 400, Code: "bad_platform" } => StoreApi.NoPlatformMessage,
                 _ => StoreApi.Unreachable(app.Name),
@@ -334,7 +336,8 @@ internal static class ReleaseFeed
         if (!ReleaseSignature.Verify(app.Id, channel, release.Version, platformKey, release.FileName, release.Sha256, release.Signature, release.SignatureKey))
         {
             Log.Warning($"The release {release.Version} of {app.Id} ({release.FileName}) is not signed by a trusted release key ({release.SignatureKey})");
-            throw new FeedException($"Das Paket von {app.Name} ist nicht richtig signiert und wird nicht installiert.");
+            throw new FeedException(F("Das Paket von {0} ist nicht richtig signiert und wird nicht installiert.",
+                "The package of {0} is not signed correctly and will not be installed.", app.Name));
         }
 
         // The build number is the one of the signed version text: "buildNumber" of the answer is not signed, and an update never goes back.

@@ -34,7 +34,7 @@
   <Border Background="{DynamicResource Mat.Surface}">
     <ScrollViewer x:Name="Scroller" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
       <StackPanel Margin="28,22,28,28" MaxWidth="920" HorizontalAlignment="Left" Spacing="16">
-        <Button x:Name="BackLink" Theme="{StaticResource MatButton.Link}" Click="OnBackClick" HorizontalAlignment="Left" ToolTip.Tip="Zurück (Esc)">
+        <Button x:Name="BackLink" Theme="{StaticResource MatButton.Link}" Click="OnBackClick" HorizontalAlignment="Left" ToolTip.Tip="{mat:T Zurück (Esc), Back (Esc)}">
           <controls:IconLabel x:Name="BackLinkLabel" Icon="chevron-left" Text="Store" />
         </Button>
 
@@ -44,7 +44,7 @@
             <Grid ColumnDefinitions="Auto,*,Auto">
               <!-- The star of an installed app, top right of the card: "Zu Favoriten" – the title bar and the tray start it –, "Favorit" in the accent's tint once set -->
               <Button Grid.Column="2" x:Name="FavoriteButton" Classes="favorite-toggle" Click="OnFavoriteClick" VerticalAlignment="Top" Margin="16,0,0,0">
-                <controls:IconLabel x:Name="FavoriteLabel" Icon="star" Text="Zu Favoriten" />
+                <controls:IconLabel x:Name="FavoriteLabel" Icon="star" Text="{mat:T Zu Favoriten, Add to favorites}" />
               </Button>
               <controls:AppLogo x:Name="Logo" Size="96" Margin="0,0,22,0" />
               <StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="6">
@@ -55,8 +55,8 @@
                     <controls:FeatureChips x:Name="Features" />
                     <!-- a personal app: granted to the account, not in the public store -->
                     <Border x:Name="PersonalChip" IsVisible="False" VerticalAlignment="Center" Padding="8,2" CornerRadius="999"
-                            Background="{DynamicResource Mat.AccentSoft}" ToolTip.Tip="Für dein Konto freigegeben – nicht im öffentlichen Store">
-                      <TextBlock Text="Persönlich" FontSize="{DynamicResource Mat.FontSizeXs}" FontWeight="SemiBold" Foreground="{DynamicResource Mat.AccentText}" />
+                            Background="{DynamicResource Mat.AccentSoft}" ToolTip.Tip="{mat:T Für dein Konto freigegeben – nicht im öffentlichen Store, Shared with your account – not in the public store}">
+                      <TextBlock Text="{mat:T Persönlich, Personal}" FontSize="{DynamicResource Mat.FontSizeXs}" FontWeight="SemiBold" Foreground="{DynamicResource Mat.AccentText}" />
                     </Border>
                   </StackPanel>
                 </Grid>
@@ -72,23 +72,23 @@
             <!-- One row: positive to negative, Deinstallieren after a gap -->
             <controls:ActionBar>
               <Button x:Name="PrimaryButton" Theme="{StaticResource MatButton.Primary}" Click="OnPrimaryClick">
-                <controls:IconLabel x:Name="PrimaryLabel" Icon="play" Text="Öffnen" />
+                <controls:IconLabel x:Name="PrimaryLabel" Icon="play" Text="{mat:T Öffnen, Open}" />
               </Button>
               <Button x:Name="SecondaryButton" Click="OnSecondaryClick">
-                <controls:IconLabel x:Name="SecondaryLabel" Icon="play" Text="Öffnen" />
+                <controls:IconLabel x:Name="SecondaryLabel" Icon="play" Text="{mat:T Öffnen, Open}" />
               </Button>
               <Button x:Name="ProjectButton" Click="OnProjectClick">
-                <controls:IconLabel Icon="external" Text="Projekt auf GitHub" />
+                <controls:IconLabel Icon="external" Text="{mat:T Projekt auf GitHub, Project on GitHub}" />
               </Button>
               <!-- The link to the app's page on thixapps.de (ShareFlyout) -->
-              <Button x:Name="ShareButton" Click="OnShareClick" ToolTip.Tip="Den Link zur Seite der App auf thixapps.de kopieren oder öffnen">
-                <controls:IconLabel Icon="link" Text="Teilen" />
+              <Button x:Name="ShareButton" Click="OnShareClick" ToolTip.Tip="{mat:T Den Link zur Seite der App auf thixapps.de kopieren oder öffnen, Copy or open the link to the app’s page on thixapps.de}">
+                <controls:IconLabel Icon="link" Text="{mat:T Teilen, Share}" />
               </Button>
               <Button x:Name="BackButton" Click="OnBackClick">
-                <controls:IconLabel Icon="back" Text="Zurück" />
+                <controls:IconLabel Icon="back" Text="{mat:T Zurück, Back}" />
               </Button>
               <Button x:Name="UninstallButton" Theme="{StaticResource MatButton.Danger}" controls:ActionBar.Separated="True" Click="OnUninstallClick">
-                <controls:IconLabel Icon="trash" Text="Deinstallieren" />
+                <controls:IconLabel Icon="trash" Text="{mat:T Deinstallieren, Uninstall}" />
               </Button>
             </controls:ActionBar>
           </StackPanel>
@@ -111,36 +111,36 @@
         </StackPanel>
 
         <TabControl x:Name="Tabs">
-          <TabItem x:Name="OverviewTab" Header="Übersicht">
+          <TabItem x:Name="OverviewTab" Header="{mat:T Übersicht, Overview}">
             <StackPanel Spacing="16">
               <TextBlock x:Name="DescriptionText" TextWrapping="Wrap" LineHeight="21" MaxWidth="760" HorizontalAlignment="Left" />
               <Border Theme="{StaticResource MatCard}" HorizontalAlignment="Left" MinWidth="460">
                 <Grid ColumnDefinitions="Auto,*" RowDefinitions="Auto,Auto,Auto,Auto,Auto,Auto">
-                  <TextBlock Text="Installiert" Theme="{StaticResource MatText.Muted}" Margin="0,4,28,4" />
+                  <TextBlock Text="{mat:T Installiert, Installed}" Theme="{StaticResource MatText.Muted}" Margin="0,4,28,4" />
                   <TextBlock Grid.Column="1" x:Name="InstalledText" Margin="0,4" />
-                  <TextBlock Grid.Row="1" Text="Verfügbar" Theme="{StaticResource MatText.Muted}" Margin="0,4,28,4" />
+                  <TextBlock Grid.Row="1" Text="{mat:T Verfügbar, Available}" Theme="{StaticResource MatText.Muted}" Margin="0,4,28,4" />
                   <TextBlock Grid.Row="1" Grid.Column="1" x:Name="AvailableText" Margin="0,4" TextWrapping="Wrap" />
-                  <TextBlock Grid.Row="2" Text="Kanal" Theme="{StaticResource MatText.Muted}" Margin="0,4,28,4" />
+                  <TextBlock Grid.Row="2" Text="{mat:T Kanal, Channel}" Theme="{StaticResource MatText.Muted}" Margin="0,4,28,4" />
                   <TextBlock Grid.Row="2" Grid.Column="1" x:Name="ChannelText" Margin="0,4" />
-                  <TextBlock Grid.Row="3" Text="Veröffentlicht" Theme="{StaticResource MatText.Muted}" Margin="0,4,28,4" />
+                  <TextBlock Grid.Row="3" Text="{mat:T Veröffentlicht, Published}" Theme="{StaticResource MatText.Muted}" Margin="0,4,28,4" />
                   <TextBlock Grid.Row="3" Grid.Column="1" x:Name="PublishedText" Margin="0,4" />
                   <TextBlock Grid.Row="4" Text="Installation" Theme="{StaticResource MatText.Muted}" Margin="0,4,28,4" />
                   <TextBlock Grid.Row="4" Grid.Column="1" x:Name="SetupText" Margin="0,4" TextWrapping="Wrap" />
-                  <TextBlock Grid.Row="5" Text="Funktionen" Theme="{StaticResource MatText.Muted}" Margin="0,4,28,4" x:Name="FeaturesLabel" />
+                  <TextBlock Grid.Row="5" Text="{mat:T Funktionen, Features}" Theme="{StaticResource MatText.Muted}" Margin="0,4,28,4" x:Name="FeaturesLabel" />
                   <TextBlock Grid.Row="5" Grid.Column="1" x:Name="FeaturesText" Margin="0,4" TextWrapping="Wrap" />
                 </Grid>
               </Border>
             </StackPanel>
           </TabItem>
 
-          <TabItem x:Name="ChangesTab" Header="Änderungen">
+          <TabItem x:Name="ChangesTab" Header="{mat:T Änderungen, Changes}">
             <StackPanel Spacing="12">
               <TextBlock x:Name="ChangesIntro" Theme="{StaticResource MatText.Muted}" TextWrapping="Wrap" />
               <Border Theme="{StaticResource MatCard}" HorizontalAlignment="Stretch" x:Name="ChangesCard">
                 <StackPanel x:Name="ChangesList" Spacing="2" />
               </Border>
               <Button x:Name="AllChangesButton" Theme="{StaticResource MatButton.Link}" Click="OnAllChangesClick" HorizontalAlignment="Left">
-                <controls:IconLabel Icon="external" Text="Alle Änderungen auf GitHub" />
+                <controls:IconLabel Icon="external" Text="{mat:T Alle Änderungen auf GitHub, All changes on GitHub}" />
               </Button>
             </StackPanel>
           </TabItem>
@@ -148,15 +148,15 @@
           <TabItem x:Name="DetailsTab" Header="Details">
             <Border Theme="{StaticResource MatCard}" HorizontalAlignment="Left" MinWidth="460">
               <Grid ColumnDefinitions="Auto,*" RowDefinitions="Auto,Auto,Auto,Auto,Auto">
-                <TextBlock Text="Ort" Theme="{StaticResource MatText.Muted}" Margin="0,4,28,4" />
+                <TextBlock Text="{mat:T Ort, Location}" Theme="{StaticResource MatText.Muted}" Margin="0,4,28,4" />
                 <SelectableTextBlock Grid.Column="1" x:Name="LocationText" Margin="0,4" TextWrapping="Wrap" FontFamily="{DynamicResource Mat.Mono}" FontSize="{DynamicResource Mat.FontSizeSm}" />
-                <TextBlock Grid.Row="1" Text="Paket" Theme="{StaticResource MatText.Muted}" Margin="0,4,28,4" />
+                <TextBlock Grid.Row="1" Text="{mat:T Paket, Package}" Theme="{StaticResource MatText.Muted}" Margin="0,4,28,4" />
                 <SelectableTextBlock Grid.Row="1" Grid.Column="1" x:Name="PackageText" Margin="0,4" TextWrapping="Wrap" FontFamily="{DynamicResource Mat.Mono}" FontSize="{DynamicResource Mat.FontSizeSm}" />
                 <TextBlock Grid.Row="2" Text="SHA-256" Theme="{StaticResource MatText.Muted}" Margin="0,4,28,4" />
                 <SelectableTextBlock Grid.Row="2" Grid.Column="1" x:Name="ChecksumText" Margin="0,4" TextWrapping="Wrap" FontFamily="{DynamicResource Mat.Mono}" FontSize="{DynamicResource Mat.FontSizeSm}" />
-                <TextBlock Grid.Row="3" Text="Quelle" Theme="{StaticResource MatText.Muted}" Margin="0,4,28,4" />
+                <TextBlock Grid.Row="3" Text="{mat:T Quelle, Source}" Theme="{StaticResource MatText.Muted}" Margin="0,4,28,4" />
                 <SelectableTextBlock Grid.Row="3" Grid.Column="1" x:Name="SourceText" Margin="0,4" TextWrapping="Wrap" />
-                <TextBlock Grid.Row="4" Text="Hinweis" Theme="{StaticResource MatText.Muted}" Margin="0,4,28,4" x:Name="FeedErrorLabel" />
+                <TextBlock Grid.Row="4" Text="{mat:T Hinweis, Note}" Theme="{StaticResource MatText.Muted}" Margin="0,4,28,4" x:Name="FeedErrorLabel" />
                 <TextBlock Grid.Row="4" Grid.Column="1" x:Name="FeedErrorText" Margin="0,4" TextWrapping="Wrap" />
               </Grid>
             </Border>

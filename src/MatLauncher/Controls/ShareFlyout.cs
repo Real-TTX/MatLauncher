@@ -36,16 +36,16 @@ public sealed class ShareFlyout : Flyout
         Url = StoreService.WebPageUrl(app) ?? throw new ArgumentException($"{app.Name} has no page on the website.", nameof(app));
         Placement = PlacementMode.BottomEdgeAlignedLeft;
 
-        var title = new TextBlock { Text = $"{app.Name} teilen", FontWeight = FontWeight.SemiBold, FontSize = MatTokens.Type.FsLg };
+        var title = new TextBlock { Text = F("{0} teilen", "Share {0}", app.Name), FontWeight = FontWeight.SemiBold, FontSize = MatTokens.Type.FsLg };
         _address = new TextBox { Text = Url, IsReadOnly = true, Width = ContentWidth };
-        AutomationProperties.SetName(_address, $"Link zur Seite von {app.Name}");
+        AutomationProperties.SetName(_address, F("Link zur Seite von {0}", "Link to the page of {0}", app.Name));
         _hint = new TextBlock { TextWrapping = TextWrapping.Wrap, MaxWidth = ContentWidth, FontSize = MatTokens.Type.FsSm }
             .Use(TextBlock.ForegroundProperty, "Mat.TextMuted");
 
-        _copyLabel = new IconLabel { Icon = "copy", Text = "Link kopieren" };
+        _copyLabel = new IconLabel { Icon = "copy", Text = T("Link kopieren", "Copy link") };
         _copy = new Button { Content = _copyLabel, Theme = Ui.Theme("MatButton.Primary") };
         _copy.Click += async (_, _) => await CopyAsync();
-        _open = new Button { Content = new IconLabel { Icon = "external", Text = "Im Browser öffnen" } };
+        _open = new Button { Content = new IconLabel { Icon = "external", Text = T("Im Browser öffnen", "Open in browser") } };
         _open.Click += (_, _) =>
         {
             Ui.OpenExternal(Url);
@@ -92,9 +92,9 @@ public sealed class ShareFlyout : Flyout
     {
         _checking?.Cancel();
         var checking = _checking = new CancellationTokenSource();
-        _copyLabel.Text = "Link kopieren";
+        _copyLabel.Text = T("Link kopieren", "Copy link");
         _copyLabel.Icon = "copy";
-        _hint.Text = "Wird auf thixapps.de geprüft …";
+        _hint.Text = T("Wird auf thixapps.de geprüft …", "Checking on thixapps.de …");
         var state = await StoreService.CheckWebPageAsync(_app, checking.Token);
         if (checking.IsCancellationRequested)
         {
@@ -113,9 +113,11 @@ public sealed class ShareFlyout : Flyout
         _copy.IsEnabled = _open.IsEnabled = canShare;
         _hint.Text = state switch
         {
-            WebPageState.Public => $"Die Seite von {_app.Name} auf thixapps.de – jeder kann sie öffnen.",
-            WebPageState.NotPublic => $"{_app.Name} hat keine öffentliche Seite: der Store zeigt die App nur den Konten, für die sie freigegeben ist.",
-            _ => "thixapps.de ist gerade nicht erreichbar – der Link gilt, sobald die Seite wieder da ist.",
+            WebPageState.Public => F("Die Seite von {0} auf thixapps.de – jeder kann sie öffnen.", "The page of {0} on thixapps.de – anyone can open it.", _app.Name),
+            WebPageState.NotPublic => F("{0} hat keine öffentliche Seite: der Store zeigt die App nur den Konten, für die sie freigegeben ist.",
+                "{0} has no public page: the store shows the app only to the accounts it is shared with.", _app.Name),
+            _ => T("thixapps.de ist gerade nicht erreichbar – der Link gilt, sobald die Seite wieder da ist.",
+                "thixapps.de can't be reached right now – the link works as soon as the page is back."),
         };
     }
 
@@ -128,7 +130,7 @@ public sealed class ShareFlyout : Flyout
         }
 
         await clipboard.SetTextAsync(Url);
-        _copyLabel.Text = "Kopiert";
+        _copyLabel.Text = T("Kopiert", "Copied");
         _copyLabel.Icon = "check";
     }
 }

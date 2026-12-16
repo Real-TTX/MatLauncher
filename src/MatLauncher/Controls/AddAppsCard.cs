@@ -16,11 +16,11 @@ namespace MatLauncher.Controls;
 public sealed class AddAppsCard : Decorator
 {
     /// <summary>The whole sentence: the line of the row, the tool tip of the tile (whose line is short).</summary>
-    private const string LongLine = "Alle Apps im Store – mit einem Klick installiert";
+    private static string LongLine => T("Alle Apps im Store – mit einem Klick installiert", "All apps in the store – installed with one click");
 
     public AddAppsCard(AppsView view)
     {
-        AutomationProperties.SetName(this, "Apps hinzufügen");
+        AutomationProperties.SetName(this, T("Apps hinzufügen", "Add apps"));
         ToolTip.SetTip(this, LongLine);
         ShowView(view);
     }
@@ -30,10 +30,10 @@ public sealed class AddAppsCard : Decorator
     public void ShowView(AppsView view)
     {
         View = view;
-        var title = new TextBlock { Text = "Apps hinzufügen", FontWeight = FontWeight.SemiBold, FontSize = MatTokens.Type.FsLg, TextTrimming = TextTrimming.CharacterEllipsis };
+        var title = new TextBlock { Text = T("Apps hinzufügen", "Add apps"), FontWeight = FontWeight.SemiBold, FontSize = MatTokens.Type.FsLg, TextTrimming = TextTrimming.CharacterEllipsis };
         if (view == AppsView.Tiles)
         {
-            var line = new TextBlock { Text = "Alle Apps im Store", FontSize = MatTokens.Type.FsSm, TextTrimming = TextTrimming.CharacterEllipsis }
+            var line = new TextBlock { Text = T("Alle Apps im Store", "All apps in the store"), FontSize = MatTokens.Type.FsSm, TextTrimming = TextTrimming.CharacterEllipsis }
                 .Use(TextBlock.ForegroundProperty, "Mat.TextMuted");
             // The plus where an app's logo stands (the picture part of AppCard, the logo a little below its middle).
             var plus = Plus(80, 30);
@@ -58,7 +58,7 @@ public sealed class AddAppsCard : Decorator
             var iconArt = new Panel { Width = 76, Height = 68, HorizontalAlignment = HorizontalAlignment.Center, Children = { iconPlus } };
             var iconName = new TextBlock
             {
-                Text = "Hinzufügen",
+                Text = T("Hinzufügen", "Add"),
                 FontSize = MatTokens.Type.FsSm,
                 FontWeight = FontWeight.Medium,
                 TextAlignment = TextAlignment.Center,

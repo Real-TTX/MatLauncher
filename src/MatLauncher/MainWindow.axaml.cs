@@ -63,10 +63,10 @@ public partial class MainWindow : MatWindow
         };
 
         var command = Ui.CommandKey.Name;
-        _navLibrary = new MatNavItem("apps", "Bibliothek", $"{command}+1") { IsCurrent = true };
+        _navLibrary = new MatNavItem("apps", T("Bibliothek", "Library"), $"{command}+1") { IsCurrent = true };
         _navStore = new MatNavItem("store", "Store", $"{command}+2");
         _navUpdates = new MatNavItem("download", "Updates", $"{command}+3");
-        _navSettings = new MatNavItem("settings", "Einstellungen", $"{command}+,");
+        _navSettings = new MatNavItem("settings", T("Einstellungen", "Settings"), $"{command}+,");
         Sidebar.Items.AddRange([_navLibrary, _navStore, _navUpdates]);
         Sidebar.Settings = _navSettings;
         Sidebar.Version = AppInfo.Version;
@@ -227,7 +227,7 @@ public partial class MainWindow : MatWindow
             _detailFromStore = PageHost.Content == _store;
         }
 
-        Detail.BackText = _detailFromStore ? "Store" : _apps.Filter == AppFilter.Updates ? "Updates" : "Bibliothek";
+        Detail.BackText = _detailFromStore ? "Store" : _apps.Filter == AppFilter.Updates ? "Updates" : T("Bibliothek", "Library");
         Detail.Show(appId);
         PageHost.Content = Detail;
     }
@@ -315,11 +315,11 @@ public partial class MainWindow : MatWindow
         _cloudStatus.IsVisible = !AccessPolicy.IsCloudDisabled;
         (_cloudText.Text, var dot) = status.State switch
         {
-            CloudState.Online => ($"Verbunden · {cloud.UserName}", "Mat.Success"),
-            CloudState.Connecting => ("Verbinde …", "Mat.Accent"),
-            CloudState.Offline => ("Cloud nicht erreichbar", "Mat.Warning"),
-            CloudState.SignedOut => ("Abgemeldet – neu anmelden", "Mat.Danger"),
-            _ => cloud.IsConnected ? ("Cloud verbunden", "Mat.Success") : ("Mit Cloud verbinden", (string?)null),
+            CloudState.Online => (F("Verbunden · {0}", "Connected · {0}", cloud.UserName), "Mat.Success"),
+            CloudState.Connecting => (T("Verbinde …", "Connecting …"), "Mat.Accent"),
+            CloudState.Offline => (T("Cloud nicht erreichbar", "Cloud not reachable"), "Mat.Warning"),
+            CloudState.SignedOut => (T("Abgemeldet – neu anmelden", "Signed out – sign in again"), "Mat.Danger"),
+            _ => cloud.IsConnected ? (T("Cloud verbunden", "Cloud connected"), "Mat.Success") : (T("Mit Cloud verbinden", "Connect to the cloud"), (string?)null),
         };
         _cloudDot.IsVisible = dot is not null;
         if (dot is not null)
@@ -388,8 +388,8 @@ public partial class MainWindow : MatWindow
             Content = new AppLogo { AppId = app.Id, FallbackIcon = app.Icon, Size = 28 },
         };
         button.Classes.Add("favorite-app");
-        ToolTip.SetTip(button, $"{app.Name} starten");
-        AutomationProperties.SetName(button, $"{app.Name} starten");
+        ToolTip.SetTip(button, F("{0} starten", "Start {0}", app.Name));
+        AutomationProperties.SetName(button, F("{0} starten", "Start {0}", app.Name));
         button.Click += async (_, _) =>
         {
             try

@@ -49,8 +49,8 @@ public partial class App : Application
     {
         AvaloniaXamlLoader.Load(this);
 
-        // MatLauncher speaks German, the texts of MatDesktop (title bar, menu, tray, setup) too.
-        MatText.Language = "de";
+        // German or English (the system, or the setting Language): MatDesktop's texts, the windows and the core library follow this one choice.
+        ApplyLanguage(LanguageForTests ?? SettingsService.Get().Language);
         MatTheme.Install(this, new MatThemeOptions(Accent) { Icon = Ui.AppIcon });
         // the menu of the program on macOS (instead of "About Avalonia"): Über MatLauncher = the About page, Einstellungen … = the settings page, beenden (⌘Q) = the same end as the tray's "Beenden"
         MatAppMenu.Install(this, "MatLauncher",
@@ -115,6 +115,21 @@ public partial class App : Application
         ThemeChoice.Dark => MatAppearance.Dark,
         _ => MatAppearance.System,
     });
+
+    /// <summary>The language the tests run in, whatever the system and the settings say (set before the test app starts; else an English runner of CI starts the app in English).</summary>
+    internal static string? LanguageForTests { get; set; }
+
+    /// <summary>Sets the language of the process (null = the system); at the start, and in the tests and the snapshots.</summary>
+    public static string ApplyLanguage(string? setting) => MatLanguage.Apply(setting);
+
+    /// <summary>"Jetzt neu starten" of the setting Language: a new process waits for this one, which ends as Beenden does.</summary>
+    public void Restart()
+    {
+        if (MatRestart.Start())
+        {
+            ExitApplication();
+        }
+    }
 
     /// <summary>"Beenden": ends the application (an app that is being installed goes on by itself: its setup is its own process).</summary>
     public void ExitApplication()
@@ -195,19 +210,20 @@ public partial class App : Application
         AppCoordinator.UpdatesFound += (_, updates) =>
         {
             var names = string.Join(", ", updates.Select(status => $"{status.App.Name} {status.Latest?.Version.Text}"));
-            Notify(updates.Count == 1 ? "Update verfügbar" : "Updates verfügbar", $"{names} – im Launcher installieren.",
+            Notify(updates.Count == 1 ? T("Update verfügbar", "Update available") : T("Updates verfügbar", "Updates available"),
+                F("{0} – im Launcher installieren.", "{0} – install in the launcher.", names),
                 navigate: window => window.ShowApps(AppFilter.Updates));
         };
         AppCoordinator.AppsUpdated += (_, report) =>
         {
             if (report.Updated.Count > 0)
             {
-                Notify("Apps aktualisiert", $"{string.Join(", ", report.Updated)} wurde automatisch aktualisiert.");
+                Notify(T("Apps aktualisiert", "Apps updated"), F("{0} wurde automatisch aktualisiert.", "{0} was updated automatically.", string.Join(", ", report.Updated)));
             }
 
             foreach (var (app, reason) in report.Failed)
             {
-                Notify($"{app} nicht aktualisiert", reason, isWarning: true);
+                Notify(F("{0} nicht aktualisiert", "{0} not updated", app), reason, isWarning: true);
             }
         };
         AppCoordinator.Start();
@@ -218,7 +234,8 @@ public partial class App : Application
             _trayIcon?.SetUpdateAvailable(result.IsUpdateAvailable);
             if (result is { IsUpdateAvailable: true, Manifest: { } manifest } && !SettingsService.Get().InstallUpdatesAutomatically)
             {
-                Notify("MatLauncher-Update verfügbar", $"Version {manifest.Version} kann installiert werden (Einstellungen › Updates).",
+                Notify(T("MatLauncher-Update verfügbar", "MatLauncher update available"),
+                    F("Version {0} kann installiert werden (Einstellungen › Updates).", "Version {0} can be installed (Settings › Updates).", manifest.Version),
                     navigate: window => window.ShowSettings(Pages.SettingsPage.UpdatesTab));
             }
         };
@@ -436,6 +453,7 @@ public partial class App : Application
             return;
         }
 
-        Notify("Unerwarteter Fehler", $"{e.Exception.Message} – Details im Protokoll ({AppPaths.LogDirectory}).", isWarning: true);
+        Notify(T("Unerwarteter Fehler", "Unexpected error"),
+            F("{0} – Details im Protokoll ({1}).", "{0} – details in the log ({1}).", e.Exception.Message, AppPaths.LogDirectory), isWarning: true);
     }
 }

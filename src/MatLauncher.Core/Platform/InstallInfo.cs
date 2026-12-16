@@ -47,13 +47,14 @@ internal static class InstallInfo
     {
         if (!IsOwnBundle(app, newInfo))
         {
-            throw new AppSystemException($"Das Paket von {app.Name} enthält eine andere App (Bundle-ID passt nicht).");
+            throw new AppSystemException(F("Das Paket von {0} enthält eine andere App (Bundle-ID passt nicht).",
+                "The package of {0} holds another app (the bundle ID does not match).", app.Name));
         }
 
         if (existingInfo is not null && !IsOwnBundle(app, existingInfo))
         {
-            throw new AppSystemException($"Am Ziel liegt schon eine andere App namens {app.MacBundleName}. {app.Name} wird nicht installiert, " +
-                                         "damit sie nicht ersetzt wird.");
+            throw new AppSystemException(F("Am Ziel liegt schon eine andere App namens {0}. {1} wird nicht installiert, damit sie nicht ersetzt wird.",
+                "Another app named {0} is already at the target. {1} will not be installed so that it is not replaced.", app.MacBundleName, app.Name));
         }
     }
 

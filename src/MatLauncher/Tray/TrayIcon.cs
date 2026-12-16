@@ -49,7 +49,7 @@ internal sealed class TrayIcon : IDisposable
 
     /// <summary>The state of the tray: running, or updates of apps waiting (amber, TRAY-02) with their number in words.</summary>
     public static MatState StateFor(int updates) => updates > 0
-        ? MatState.Custom(updates == 1 ? "1 Update verfügbar" : $"{updates} Updates verfügbar", "--mat-warning", MatStateMark.Ring)
+        ? MatState.Custom(updates == 1 ? T("1 Update verfügbar", "1 update available") : F("{0} Updates verfügbar", "{0} updates available", updates), "--mat-warning", MatStateMark.Ring)
         : MatState.Running;
 
     /// <summary>The mark the tray icons are drawn from: the logo on Windows, the template image (black on transparent) on macOS.</summary>
@@ -58,7 +58,7 @@ internal sealed class TrayIcon : IDisposable
 
     /// <summary>The start items of the menu: the installed favourites in their order ("ThixClip starten"; off while it cannot start).</summary>
     public static IReadOnlyList<TrayStartItem> StartItems() =>
-        AppService.InstalledFavorites().Select(status => new TrayStartItem(status.App.Id, $"{status.App.Name} starten", status.CanLaunch)).ToList();
+        AppService.InstalledFavorites().Select(status => new TrayStartItem(status.App.Id, F("{0} starten", "Start {0}", status.App.Name), status.CanLaunch)).ToList();
 
     public void SetUpdateAvailable(bool available)
     {
@@ -105,8 +105,8 @@ internal sealed class TrayIcon : IDisposable
         var updates = all.Count(status => status.HasUpdate);
         _menu.State = StateFor(updates);
         _menu.TooltipText = all.Count(status => status.IsInstalled) is var installed && installed > 0
-            ? $"{installed} {(installed == 1 ? "App" : "Apps")} installiert"
-            : "Noch keine App installiert";
+            ? installed == 1 ? T("1 App installiert", "1 app installed") : F("{0} Apps installiert", "{0} apps installed", installed)
+            : T("Noch keine App installiert", "No app installed yet");
         _menu.InstallUpdate = _updateAvailable
             ? () => _app.ShowMainWindow(window => window.ShowSettings(Pages.SettingsPage.UpdatesTab))
             : null;
@@ -124,10 +124,10 @@ internal sealed class TrayIcon : IDisposable
             _menu.AddOwnSeparator();
         }
 
-        _menu.AddOwn("Nach Updates suchen", () => _ = AppCoordinator.RefreshAsync(automatic: false), !AppService.IsRefreshing);
+        _menu.AddOwn(T("Nach Updates suchen", "Check for updates"), () => _ = AppCoordinator.RefreshAsync(automatic: false), !AppService.IsRefreshing);
         if (updates > 0 && !AccessPolicy.AreAppChangesDisabled)
         {
-            _menu.AddOwn(updates == 1 ? "Update installieren (1 App)" : $"Alle Apps aktualisieren ({updates})",
+            _menu.AddOwn(updates == 1 ? T("Update installieren (1 App)", "Install update (1 app)") : F("Alle Apps aktualisieren ({0})", "Update all apps ({0})", updates),
                 () => _app.ShowMainWindow(window => window.UpdateAllApps()), AppService.CanUpdateAll);
         }
     }
@@ -141,12 +141,12 @@ internal sealed class TrayIcon : IDisposable
             var shown = _app.IsMainWindowShown;
             if (await AppActions.StartAsync(AppService.Get(appId), shown ? _app.MainWindow : null) is { } message && !_app.IsMainWindowShown)
             {
-                _app.Notify("App aktualisiert", message);
+                _app.Notify(T("App aktualisiert", "App updated"), message);
             }
         }
         catch (BusinessException exception)
         {
-            _app.Notify("Start nicht möglich", exception.Message, isWarning: true);
+            _app.Notify(T("Start nicht möglich", "Cannot start"), exception.Message, isWarning: true);
         }
     }
 }

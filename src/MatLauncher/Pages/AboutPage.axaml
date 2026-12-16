@@ -7,7 +7,7 @@
   <Border Background="{DynamicResource Mat.Surface}">
     <ScrollViewer VerticalScrollBarVisibility="Auto">
       <StackPanel Margin="28,22" MaxWidth="640" HorizontalAlignment="Left" Spacing="18">
-        <TextBlock Text="Über MatLauncher" Theme="{StaticResource MatText.PageTitle}" />
+        <TextBlock Text="{mat:T 'Über MatLauncher', 'About MatLauncher'}" Theme="{StaticResource MatText.PageTitle}" />
         <Border Theme="{StaticResource MatCard}" Padding="24">
           <StackPanel Spacing="18">
             <StackPanel Orientation="Horizontal" Spacing="18">
@@ -16,7 +16,7 @@
                 <TextBlock FontSize="{DynamicResource Mat.FontSize2xl}" FontWeight="SemiBold">
                   <Run Text="Mat" /><Run Text="Launcher" Foreground="{DynamicResource Mat.AccentText}" />
                 </TextBlock>
-                <TextBlock Text="Die Mat- und Thix-Apps installieren, aktuell halten und starten" Theme="{StaticResource MatText.Muted}" />
+                <TextBlock Text="{mat:T 'Die Mat- und Thix-Apps installieren, aktuell halten und starten', 'Install, update and start the Mat and Thix apps'}" Theme="{StaticResource MatText.Muted}" />
                 <SelectableTextBlock x:Name="VersionText" FontSize="{DynamicResource Mat.FontSizeSm}" />
               </StackPanel>
             </StackPanel>
@@ -29,29 +29,29 @@
                   <TextBlock x:Name="UpdateText" Theme="{StaticResource MatText.Muted}" TextWrapping="Wrap" />
                 </StackPanel>
                 <Button Grid.Column="2" x:Name="UpdateButton" Click="OnUpdateClick" Margin="12,0,0,0" VerticalAlignment="Center">
-                  <controls:IconLabel x:Name="UpdateLabel" Icon="download" Text="Nach Updates suchen …" />
+                  <controls:IconLabel x:Name="UpdateLabel" Icon="download" Text="{mat:T 'Nach Updates suchen …', 'Check for updates …'}" />
                 </Button>
               </Grid>
             </Border>
             <TextBlock TextWrapping="Wrap" LineHeight="21"
-                       Text="MatLauncher installiert die Apps der Thix-Familie mit einem Klick, hält sie aktuell und startet sie – unter Windows und macOS, ohne Administratorrechte. Jede App kommt direkt aus ihrem GitHub-Projekt und wird vor der Installation per SHA-256 geprüft." />
+                       Text="{mat:T 'MatLauncher installiert die Apps der Thix-Familie mit einem Klick, hält sie aktuell und startet sie – unter Windows und macOS, ohne Administratorrechte. Jede App kommt direkt aus ihrem GitHub-Projekt und wird vor der Installation per SHA-256 geprüft.', 'MatLauncher installs the apps of the Thix family with one click, keeps them up to date and starts them – on Windows and macOS, without administrator rights. Every app comes straight from its GitHub project and is checked with SHA-256 before it is installed.'}" />
             <Grid ColumnDefinitions="Auto,*" RowDefinitions="Auto,Auto,Auto">
               <TextBlock Text="Build" Theme="{StaticResource MatText.Muted}" Margin="0,3,24,3" />
               <TextBlock Grid.Column="1" x:Name="BuildText" Margin="0,3" />
               <TextBlock Grid.Row="1" Text="System" Theme="{StaticResource MatText.Muted}" Margin="0,3,24,3" />
               <TextBlock Grid.Row="1" Grid.Column="1" x:Name="SystemText" Margin="0,3" TextWrapping="Wrap" />
-              <TextBlock Grid.Row="2" Text="Daten" Theme="{StaticResource MatText.Muted}" Margin="0,3,24,3" />
+              <TextBlock Grid.Row="2" Text="{mat:T 'Daten', 'Data'}" Theme="{StaticResource MatText.Muted}" Margin="0,3,24,3" />
               <SelectableTextBlock Grid.Row="2" Grid.Column="1" x:Name="DataText" Margin="0,3" TextWrapping="Wrap" />
             </Grid>
-            <TextBlock Text="© Matthias Schmoldt. Gestaltung und Symbole: MatDesign (Symbole: Lucide, ISC-Lizenz)." Theme="{StaticResource MatText.Faint}" TextWrapping="Wrap" />
+            <TextBlock Text="{mat:T '© Matthias Schmoldt. Gestaltung und Symbole: MatDesign (Symbole: Lucide, ISC-Lizenz).', '© Matthias Schmoldt. Design and icons: MatDesign (icons: Lucide, ISC license).'}" Theme="{StaticResource MatText.Faint}" TextWrapping="Wrap" />
           </StackPanel>
         </Border>
         <controls:ActionBar>
           <Button Click="OnGitHubClick">
-            <controls:IconLabel Icon="external" Text="Projekt auf GitHub" />
+            <controls:IconLabel Icon="external" Text="{mat:T 'Projekt auf GitHub', 'Project on GitHub'}" />
           </Button>
           <Button Click="OnBackClick">
-            <controls:IconLabel Icon="apps" Text="Zurück zu den Apps" />
+            <controls:IconLabel Icon="apps" Text="{mat:T 'Zurück zu den Apps', 'Back to the apps'}" />
           </Button>
         </controls:ActionBar>
       </StackPanel>

@@ -174,7 +174,7 @@ public static partial class StoreService
                 return cached.Changes;
             }
 
-            throw new BusinessException("Die Änderungen konnten nicht von GitHub gelesen werden – keine Verbindung?");
+            throw new BusinessException(T("Die Änderungen konnten nicht von GitHub gelesen werden – keine Verbindung?", "The changes could not be read from GitHub – no connection?"));
         }
     }
 

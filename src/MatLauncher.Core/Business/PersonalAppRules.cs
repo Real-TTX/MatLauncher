@@ -31,7 +31,7 @@ internal static partial class PersonalAppRules
     public static readonly IReadOnlyList<string> Platforms = ["win-x64", "osx-arm64", "osx-x64"];
 
     /// <summary>The words when this computer has no platform of the store (<see cref="StorePlatformOf"/> null, or the store says bad_platform).</summary>
-    public const string NoPlatformMessage = StoreApi.NoPlatformMessage;
+    public static string NoPlatformMessage => StoreApi.NoPlatformMessage;
 
     /// <summary>
     /// The platform the launcher names to the store (catalog, releases, the signed statement, the package pattern) for a key of

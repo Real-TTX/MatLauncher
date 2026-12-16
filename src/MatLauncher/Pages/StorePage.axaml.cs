@@ -144,13 +144,14 @@ public partial class StorePage : UserControl
 
         var all = AppService.All();
         var notInstalled = all.Count(status => !status.IsInstalled);
-        SubtitleText.Text = $"{all.Count} Apps · {notInstalled} noch nicht installiert · direkt von GitHub, jedes Paket mit SHA-256 geprüft · Kanal {AppService.ChannelName}";
-        SectionTitle.Text = search.Length > 0 ? $"Suche nach „{search}“" : "Alle Apps";
+        SubtitleText.Text = F("{0} · {1} noch nicht installiert · direkt von GitHub, jedes Paket mit SHA-256 geprüft · Kanal {2}", "{0} · {1} not installed yet · straight from GitHub, every package checked with SHA-256 · Channel {2}",
+            all.Count == 1 ? T("1 App", "1 app") : F("{0} Apps", "{0} apps", all.Count), notInstalled, AppService.ChannelName);
+        SectionTitle.Text = search.Length > 0 ? F("Suche nach „{0}“", "Search for “{0}”", search) : T("Alle Apps", "All apps");
         SectionText.Text = search.Length > 0
-            ? cards.Count == 1 ? "1 App" : $"{cards.Count} Apps"
-            : "Klick auf eine App für Bilder, Änderungen und Details.";
+            ? cards.Count == 1 ? T("1 App", "1 app") : F("{0} Apps", "{0} apps", cards.Count)
+            : T("Klick auf eine App für Bilder, Änderungen und Details.", "Click an app for pictures, changes and details.");
         EmptyState.IsVisible = cards.Count == 0;
-        EmptyText.Text = $"Keine App passt zu „{search}“.";
+        EmptyText.Text = F("Keine App passt zu „{0}“.", "No app matches “{0}”.", search);
 
         Hero.IsVisible = search.Length == 0 && all.Count > 0;
         if (_heroId is not null && !shown.Contains(_heroId))
@@ -173,7 +174,7 @@ public partial class StorePage : UserControl
         var status = AppService.Get(_heroId);
         var app = status.App;
         var all = AppService.All();
-        HeroEyebrow.Text = !status.IsInstalled && status.Latest is not null ? "NEU FÜR DICH" : status.HasUpdate ? "UPDATE VERFÜGBAR" : "AUS DEINER BIBLIOTHEK";
+        HeroEyebrow.Text = !status.IsInstalled && status.Latest is not null ? T("NEU FÜR DICH", "NEW FOR YOU") : status.HasUpdate ? T("UPDATE VERFÜGBAR", "UPDATE AVAILABLE") : T("AUS DEINER BIBLIOTHEK", "FROM YOUR LIBRARY");
         if (!ReferenceEquals(app, _heroApp))
         {
             // another app, or the same with a new value (name, logo): the logo is set anew
@@ -202,7 +203,7 @@ public partial class StorePage : UserControl
         HeroActionLabel.Text = primary.Text;
         HeroAction.IsEnabled = primary.Action is not null;
         ToolTip.SetTip(HeroAction, primary.Tip);
-        ToolTip.SetTip(HeroPictureFrame, $"{app.Name}: Bilder, Änderungen und Details");
+        ToolTip.SetTip(HeroPictureFrame, F("{0}: Bilder, Änderungen und Details", "{0}: pictures, changes and details", app.Name));
     }
 
     /// <summary>The card of an app: the one built for it, or a new one when the app is new or its value changed (a bound logo is not set again).</summary>

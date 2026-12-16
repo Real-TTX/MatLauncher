@@ -106,7 +106,7 @@ public partial class AppDetailPage : UserControl
 
         var picture = status.App.Screenshots[index];
         BigPicture.Show(status.App, picture);
-        CaptionText.Text = $"{picture.Caption}  ·  Bild {index + 1} von {status.App.Screenshots.Count}";
+        CaptionText.Text = F("{0}  ·  Bild {1} von {2}", "{0}  ·  Picture {1} of {2}", picture.Caption, index + 1, status.App.Screenshots.Count);
         foreach (var (button, position) in ThumbnailButtons.Select((button, position) => (button, position)))
         {
             button.Classes.Set("current", position == index);
@@ -128,7 +128,7 @@ public partial class AppDetailPage : UserControl
             var button = new Button { Content = thumbnail, Tag = index };
             button.Classes.Add("thumbnail");
             ToolTip.SetTip(button, picture.Caption);
-            Avalonia.Automation.AutomationProperties.SetName(button, $"Bild {index + 1}: {picture.Caption}");
+            Avalonia.Automation.AutomationProperties.SetName(button, F("Bild {0}: {1}", "Picture {0}: {1}", index + 1, picture.Caption));
             button.Click += (_, _) => ShowPicture((int)button.Tag!);
             Thumbnails.Children.Add(button);
         }
@@ -154,7 +154,8 @@ public partial class AppDetailPage : UserControl
         }
 
         _changesOf = app.Id;
-        ChangesIntro.Text = $"Die neuesten Änderungen im Projekt {app.Repository} auf GitHub (Branch {StoreService.ChangesBranch}, Kanal {AppService.ChannelName}) – werden gelesen …";
+        ChangesIntro.Text = F("Die neuesten Änderungen im Projekt {0} auf GitHub (Branch {1}, Kanal {2}) – werden gelesen …", "The newest changes in the project {0} on GitHub (branch {1}, channel {2}) – reading …",
+            app.Repository, StoreService.ChangesBranch, AppService.ChannelName);
         ChangesCard.IsVisible = ChangesList.Children.Count > 0;
         try
         {
@@ -165,8 +166,9 @@ public partial class AppDetailPage : UserControl
             }
 
             ChangesIntro.Text = changes.Count == 0
-                ? $"Im Projekt {app.Repository} gibt es noch keine Änderungen auf GitHub."
-                : $"Die neuesten Änderungen im Projekt {app.Repository} auf GitHub (Branch {StoreService.ChangesBranch}, Kanal {AppService.ChannelName}).";
+                ? F("Im Projekt {0} gibt es noch keine Änderungen auf GitHub.", "The project {0} has no changes on GitHub yet.", app.Repository)
+                : F("Die neuesten Änderungen im Projekt {0} auf GitHub (Branch {1}, Kanal {2}).", "The newest changes in the project {0} on GitHub (branch {1}, channel {2}).",
+                    app.Repository, StoreService.ChangesBranch, AppService.ChannelName);
             ChangeTitles = changes.Select(change => change.Title).ToList();
             ChangesList.Children.Clear();
             foreach (var change in changes)
@@ -201,7 +203,7 @@ public partial class AppDetailPage : UserControl
             HorizontalContentAlignment = HorizontalAlignment.Stretch,
             Padding = new Thickness(8, 6),
         };
-        ToolTip.SetTip(button, "Auf GitHub öffnen");
+        ToolTip.SetTip(button, T("Auf GitHub öffnen", "Open on GitHub"));
         button.Click += (_, _) => Ui.OpenExternal(change.Url);
         return button;
     }
@@ -243,18 +245,18 @@ public partial class AppDetailPage : UserControl
         Progress.IsIndeterminate = status.Progress?.Fraction is null;
         Progress.Value = status.Progress?.Fraction ?? 0;
 
-        InstalledText.Text = status.Installed is { } installed ? installed.VersionText ?? "ja (Version unbekannt)" : "Nein";
+        InstalledText.Text = status.Installed is { } installed ? installed.VersionText ?? T("ja (Version unbekannt)", "yes (version unknown)") : T("Nein", "No");
         AvailableText.Text = status.Access switch
         {
-            AppAccess.NoLongerGranted => "Keine Updates – nicht mehr freigegeben",
-            AppAccess.Unverified => "Keine Updates, solange sich die Freigabe nicht prüfen lässt",
-            _ => status.Latest?.Version.Text ?? status.FeedError ?? "Für dieses System gibt es noch keinen Build.",
+            AppAccess.NoLongerGranted => T("Keine Updates – nicht mehr freigegeben", "No updates – no longer shared"),
+            AppAccess.Unverified => T("Keine Updates, solange sich die Freigabe nicht prüfen lässt", "No updates while the sharing cannot be checked"),
+            _ => status.Latest?.Version.Text ?? status.FeedError ?? T("Für dieses System gibt es noch keinen Build.", "There is no build for this system yet."),
         };
-        ChannelText.Text = $"{AppService.ChannelName} (für alle Apps, Einstellungen › Apps)";
+        ChannelText.Text = F("{0} (für alle Apps, Einstellungen › Apps)", "{0} (for all apps, Settings › Apps)", AppService.ChannelName);
         PublishedText.Text = status.Latest?.PublishedAt is { } published ? Ui.FormatDate(published) : "–";
         SetupText.Text = app.InstallsQuietly
-            ? "Mit einem Klick, ohne Rückfrage"
-            : "Das Setup der App öffnet sich und fragt nach Ordner und Optionen";
+            ? T("Mit einem Klick, ohne Rückfrage", "With one click, no questions asked")
+            : T("Das Setup der App öffnet sich und fragt nach Ordner und Optionen", "The app’s setup opens and asks for the folder and options");
         FeaturesLabel.IsVisible = FeaturesText.IsVisible = app.Features.Count > 0;
         FeaturesText.Text = string.Join("\n", app.Features.Select(feature => $"{AppFeatures.Name(feature)}: {AppFeatures.Description(feature)}"));
 
@@ -263,7 +265,7 @@ public partial class AppDetailPage : UserControl
             ? latest.Size is { } size ? $"{latest.PackageFile} ({Ui.FormatBytes(size)})" : latest.PackageFile
             : "–";
         ChecksumText.Text = status.Latest?.Sha256?.ToLowerInvariant() ?? "–";
-        SourceText.Text = app.IsPersonal ? "Persönliche App über thixapps.de" : status.Latest?.ReleasePage ?? app.ProjectUrl;
+        SourceText.Text = app.IsPersonal ? T("Persönliche App über thixapps.de", "Personal app through thixapps.de") : status.Latest?.ReleasePage ?? app.ProjectUrl;
         FeedErrorLabel.IsVisible = FeedErrorText.IsVisible = status.FeedError is not null;
         FeedErrorText.Text = status.FeedError;
         ShowAccess(status);
@@ -278,7 +280,7 @@ public partial class AppDetailPage : UserControl
         ShowFavorite(status);
         UninstallButton.IsVisible = status.IsInstalled;
         UninstallButton.IsEnabled = AppActions.CanUninstall(status);
-        ToolTip.SetTip(UninstallButton, AccessPolicy.AreAppChangesDisabled ? "Von deiner Organisation festgelegt" : $"{app.Name} entfernen – deine Daten bleiben");
+        ToolTip.SetTip(UninstallButton, AccessPolicy.AreAppChangesDisabled ? T("Von deiner Organisation festgelegt", "Set by your organization") : F("{0} entfernen – deine Daten bleiben", "Uninstall {0} – your data stays", app.Name));
     }
 
     /// <summary>The note about the access of a personal app: no longer granted, or not to be checked now (signed out, the store not reached).</summary>
@@ -288,14 +290,16 @@ public partial class AppDetailPage : UserControl
         switch (status.Access)
         {
             case AppAccess.NoLongerGranted:
-                AccessMessage.Show($"{name} ist für dein Konto nicht mehr freigegeben. Die App bleibt installiert und lässt sich öffnen und entfernen, bekommt aber keine Updates mehr.",
+                AccessMessage.Show(F("{0} ist für dein Konto nicht mehr freigegeben. Die App bleibt installiert und lässt sich öffnen und entfernen, bekommt aber keine Updates mehr.",
+                        "{0} is no longer shared with your account. The app stays installed and can be opened and uninstalled, but it gets no more updates.", name),
                     InfoSeverity.Warning);
                 break;
             case AppAccess.Unverified when !CloudService.IsConnected || AccessPolicy.IsCloudDisabled:
-                AccessMessage.Show($"Updates für {name} gibt es nach der Anmeldung bei der MatCloud.", InfoSeverity.Info);
+                AccessMessage.Show(F("Updates für {0} gibt es nach der Anmeldung bei der MatCloud.", "Updates for {0} come once you sign in to MatCloud.", name), InfoSeverity.Info);
                 break;
             case AppAccess.Unverified:
-                AccessMessage.Show($"Ob {name} für dein Konto freigegeben ist, lässt sich gerade nicht prüfen. Updates gibt es, sobald der Store wieder erreichbar ist.",
+                AccessMessage.Show(F("Ob {0} für dein Konto freigegeben ist, lässt sich gerade nicht prüfen. Updates gibt es, sobald der Store wieder erreichbar ist.",
+                        "Whether {0} is shared with your account cannot be checked right now. Updates come as soon as the store can be reached again.", name),
                     InfoSeverity.Info);
                 break;
             default:
@@ -310,10 +314,12 @@ public partial class AppDetailPage : UserControl
         var isFavorite = SettingsService.IsFavorite(status.App.Id);
         FavoriteButton.IsVisible = status.IsInstalled;
         FavoriteButton.Classes.Set("on", isFavorite);
-        FavoriteLabel.Text = isFavorite ? "Favorit" : "Zu Favoriten";
+        FavoriteLabel.Text = isFavorite ? T("Favorit", "Favorite") : T("Zu Favoriten", "Add to favorites");
         FavoriteLabel.IsIconFilled = isFavorite;
         var tip = AppActions.FavoriteTip(isFavorite);
-        ToolTip.SetTip(FavoriteButton, isFavorite ? $"{tip} – nicht mehr in der Titelleiste und im Tray" : $"{tip} – in der Titelleiste und im Tray mit einem Klick starten");
+        ToolTip.SetTip(FavoriteButton, isFavorite
+            ? F("{0} – nicht mehr in der Titelleiste und im Tray", "{0} – no longer in the title bar and the tray", tip)
+            : F("{0} – in der Titelleiste und im Tray mit einem Klick starten", "{0} – start it with one click in the title bar and the tray", tip));
         Avalonia.Automation.AutomationProperties.SetName(FavoriteButton, $"{tip}: {status.App.Name}");
     }
 

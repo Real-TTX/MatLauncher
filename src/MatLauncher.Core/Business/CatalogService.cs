@@ -319,7 +319,7 @@ public static class CatalogService
         {
             Log.Warning($"The store's list of issuers: {exception.Message} ({exception.Status} {exception.Code})");
             return new StoreTicketAnswer(null, PersonalCatalogState.Unavailable,
-                exception.Code == "store_not_configured" ? "Persönliche Apps sind im Store noch nicht eingerichtet." : null);
+                exception.Code == "store_not_configured" ? T("Persönliche Apps sind im Store noch nicht eingerichtet.", "Personal apps are not set up in the store yet.") : null);
         }
 
         if (!hashes.Contains(Sha256(ticket.Issuer.TrimEnd('/'))))
@@ -497,7 +497,7 @@ public static class CatalogService
                 ForgetIssuers();
                 return (PersonalCatalogState.IssuerUntrusted, null);
             case { Status: 503, Code: "store_not_configured" }:
-                return (PersonalCatalogState.Unavailable, "Persönliche Apps sind im Store noch nicht eingerichtet.");
+                return (PersonalCatalogState.Unavailable, T("Persönliche Apps sind im Store noch nicht eingerichtet.", "Personal apps are not set up in the store yet."));
             case { Status: 413 }:
                 Log.Warning("The store found the request of the catalog too large – a fault of the launcher");
                 return (PersonalCatalogState.Unavailable, null);
@@ -679,14 +679,14 @@ public static class CatalogService
 
     private static string MessageOf(PersonalCatalogState state, int count) => state switch
     {
-        PersonalCatalogState.Off => "Melde dich an, um Apps zu sehen, die für dein Konto freigegeben sind.",
-        PersonalCatalogState.Loading => "Persönliche Apps werden abgerufen …",
-        PersonalCatalogState.Ready when count == 1 => "1 persönliche App für dein Konto freigegeben.",
-        PersonalCatalogState.Ready when count > 1 => $"{count} persönliche Apps für dein Konto freigegeben.",
-        PersonalCatalogState.Ready => "Für dein Konto sind noch keine persönlichen Apps freigegeben.",
-        PersonalCatalogState.NotSupported => "Diese MatCloud kennt persönliche Apps noch nicht.",
-        PersonalCatalogState.IssuerUntrusted => "Diese MatCloud ist für persönliche Apps nicht freigeschaltet.",
-        _ => _outcomeMessage ?? "Der Store ist gerade nicht erreichbar.",
+        PersonalCatalogState.Off => T("Melde dich an, um Apps zu sehen, die für dein Konto freigegeben sind.", "Sign in to see the apps shared with your account."),
+        PersonalCatalogState.Loading => T("Persönliche Apps werden abgerufen …", "Fetching personal apps …"),
+        PersonalCatalogState.Ready when count == 1 => T("1 persönliche App für dein Konto freigegeben.", "1 personal app shared with your account."),
+        PersonalCatalogState.Ready when count > 1 => F("{0} persönliche Apps für dein Konto freigegeben.", "{0} personal apps shared with your account.", count),
+        PersonalCatalogState.Ready => T("Für dein Konto sind noch keine persönlichen Apps freigegeben.", "No personal apps are shared with your account yet."),
+        PersonalCatalogState.NotSupported => T("Diese MatCloud kennt persönliche Apps noch nicht.", "This MatCloud does not support personal apps yet."),
+        PersonalCatalogState.IssuerUntrusted => T("Diese MatCloud ist für persönliche Apps nicht freigeschaltet.", "This MatCloud is not enabled for personal apps."),
+        _ => _outcomeMessage ?? T("Der Store ist gerade nicht erreichbar.", "The store cannot be reached right now."),
     };
 
     /// <summary>

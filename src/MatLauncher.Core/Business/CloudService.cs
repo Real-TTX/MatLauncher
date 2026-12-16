@@ -37,7 +37,7 @@ public sealed record CloudStatus(CloudState State, string Message)
 /// </summary>
 public static class CloudService
 {
-    private const string NotConnected = "Nicht verbunden";
+    private static string NotConnected => T("Nicht verbunden", "Not connected");
     private static readonly TimeSpan HandoffTimeout = TimeSpan.FromSeconds(8);
     private static readonly TimeSpan TicketTimeout = TimeSpan.FromSeconds(8);
 
@@ -78,7 +78,7 @@ public static class CloudService
             await DisconnectAsync();
         }
 
-        SetStatus(new CloudStatus(CloudState.Connecting, "Warte auf die Bestätigung im Browser …"));
+        SetStatus(new CloudStatus(CloudState.Connecting, T("Warte auf die Bestätigung im Browser …", "Waiting for the confirmation in the browser …")));
         DeviceLoginResponse login;
         try
         {
@@ -110,12 +110,12 @@ public static class CloudService
         var url = NormalizeServerUrl(serverUrl);
         if (string.IsNullOrWhiteSpace(userName))
         {
-            throw new BusinessException("Bitte den Benutzernamen angeben.", nameof(CloudSettings.UserName));
+            throw new BusinessException(T("Bitte den Benutzernamen angeben.", "Please enter the user name."), nameof(CloudSettings.UserName));
         }
 
         if (string.IsNullOrEmpty(password))
         {
-            throw new BusinessException("Bitte das Passwort angeben.", "Password");
+            throw new BusinessException(T("Bitte das Passwort angeben.", "Please enter the password."), "Password");
         }
 
         deviceName = CheckDeviceName(deviceName);
@@ -124,7 +124,7 @@ public static class CloudService
             await DisconnectAsync();
         }
 
-        SetStatus(new CloudStatus(CloudState.Connecting, "Verbinde …"));
+        SetStatus(new CloudStatus(CloudState.Connecting, T("Verbinde …", "Connecting …")));
         DeviceLoginResponse login;
         try
         {
@@ -135,7 +135,7 @@ public static class CloudService
         catch (CloudException exception) when (exception.IsUnauthorized)
         {
             SetStatus(new CloudStatus(CloudState.Off, NotConnected));
-            throw new BusinessException("Benutzername oder Passwort stimmen nicht.", "Password");
+            throw new BusinessException(T("Benutzername oder Passwort stimmen nicht.", "The user name or password is wrong."), "Password");
         }
         catch (Exception exception) when (IsCloudProblem(exception) || exception is UriFormatException)
         {
@@ -182,7 +182,7 @@ public static class CloudService
 
         if (ReadToken(cloud) is not { } token)
         {
-            SignedOut(cloud, "Der Zugang zur MatCloud fehlt – bitte neu anmelden.");
+            SignedOut(cloud, T("Der Zugang zur MatCloud fehlt – bitte neu anmelden.", "The access to MatCloud is missing – please sign in again."));
             return;
         }
 
@@ -195,16 +195,16 @@ public static class CloudService
                 SettingsService.UpdateCloud(current => current with { DisplayName = account.DisplayName, DeviceName = account.DeviceName });
             }
 
-            SetStatus(new CloudStatus(CloudState.Online, "Verbunden"));
+            SetStatus(new CloudStatus(CloudState.Online, T("Verbunden", "Connected")));
         }
         catch (CloudException exception) when (exception.IsUnauthorized)
         {
-            SignedOut(cloud, "Dieser Computer wurde in der MatCloud abgemeldet – bitte neu anmelden.");
+            SignedOut(cloud, T("Dieser Computer wurde in der MatCloud abgemeldet – bitte neu anmelden.", "This computer was signed out in MatCloud – please sign in again."));
         }
         catch (Exception exception) when (IsCloudProblem(exception))
         {
             Log.Warning($"The cloud did not answer ({exception.Message})");
-            SetStatus(new CloudStatus(CloudState.Offline, "Die MatCloud ist gerade nicht erreichbar."));
+            SetStatus(new CloudStatus(CloudState.Offline, T("Die MatCloud ist gerade nicht erreichbar.", "MatCloud cannot be reached right now.")));
         }
     }
 
@@ -233,12 +233,12 @@ public static class CloudService
             CloudHandoff.Write(cloudApp, new DeviceHandoff(cloud.ServerUrl, start.PollToken, cloud.UserName,
                 DateTimeOffset.UtcNow.AddSeconds(start.ExpiresInSeconds)));
             Log.Info($"Left a sign-in of the cloud for {app.Id}");
-            SetStatus(new CloudStatus(CloudState.Online, "Verbunden"));
+            SetStatus(new CloudStatus(CloudState.Online, T("Verbunden", "Connected")));
             return cloud.AccountText;
         }
         catch (CloudException exception) when (exception.IsUnauthorized)
         {
-            SignedOut(cloud, "Dieser Computer wurde in der MatCloud abgemeldet – bitte neu anmelden.");
+            SignedOut(cloud, T("Dieser Computer wurde in der MatCloud abgemeldet – bitte neu anmelden.", "This computer was signed out in MatCloud – please sign in again."));
         }
         catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
         {
@@ -249,7 +249,7 @@ public static class CloudService
             Log.Warning($"No sign-in of the cloud for {app.Id} ({exception.Message}); it signs in by itself");
             if (exception is not CloudException)
             {
-                SetStatus(new CloudStatus(CloudState.Offline, "Die MatCloud ist gerade nicht erreichbar."));
+                SetStatus(new CloudStatus(CloudState.Offline, T("Die MatCloud ist gerade nicht erreichbar.", "MatCloud cannot be reached right now.")));
             }
         }
 
@@ -301,7 +301,7 @@ public static class CloudService
 
         if (ReadToken(cloud) is not { } token)
         {
-            SignedOut(cloud, "Der Zugang zur MatCloud fehlt – bitte neu anmelden.");
+            SignedOut(cloud, T("Der Zugang zur MatCloud fehlt – bitte neu anmelden.", "The access to MatCloud is missing – please sign in again."));
             return new StoreTicketAnswer(null, PersonalCatalogState.Off);
         }
 
@@ -326,7 +326,7 @@ public static class CloudService
         }
         catch (CloudException exception) when (exception.IsUnauthorized)
         {
-            SignedOut(cloud, "Dieser Computer wurde in der MatCloud abgemeldet – bitte neu anmelden.");
+            SignedOut(cloud, T("Dieser Computer wurde in der MatCloud abgemeldet – bitte neu anmelden.", "This computer was signed out in MatCloud – please sign in again."));
             return new StoreTicketAnswer(null, PersonalCatalogState.Off);
         }
         catch (CloudException exception)
@@ -341,7 +341,7 @@ public static class CloudService
         catch (Exception exception) when (IsCloudProblem(exception) || exception is OperationCanceledException)
         {
             Log.Warning($"No store ticket: the cloud did not answer ({exception.Message})");
-            SetStatus(new CloudStatus(CloudState.Offline, "Die MatCloud ist gerade nicht erreichbar."));
+            SetStatus(new CloudStatus(CloudState.Offline, T("Die MatCloud ist gerade nicht erreichbar.", "MatCloud cannot be reached right now.")));
             return new StoreTicketAnswer(null, PersonalCatalogState.Unavailable);
         }
     }
@@ -380,7 +380,7 @@ public static class CloudService
     {
         if (string.IsNullOrWhiteSpace(serverUrl))
         {
-            throw new BusinessException("Bitte die Adresse der Cloud angeben.", nameof(CloudSettings.ServerUrl));
+            throw new BusinessException(T("Bitte die Adresse der Cloud angeben.", "Please enter the address of the cloud."), nameof(CloudSettings.ServerUrl));
         }
 
         try
@@ -389,7 +389,7 @@ public static class CloudService
         }
         catch (UriFormatException)
         {
-            throw new BusinessException("Das ist keine gültige Adresse (z. B. https://cloud.example.com).", nameof(CloudSettings.ServerUrl));
+            throw new BusinessException(T("Das ist keine gültige Adresse (z. B. https://cloud.example.com).", "This is not a valid address (e.g. https://cloud.example.com)."), nameof(CloudSettings.ServerUrl));
         }
     }
 
@@ -404,10 +404,10 @@ public static class CloudService
     {
         if (AccessPolicy.IsCloudDisabled)
         {
-            return new CloudStatus(CloudState.Off, "Durch Richtlinie ausgeschaltet");
+            return new CloudStatus(CloudState.Off, T("Durch Richtlinie ausgeschaltet", "Turned off by policy"));
         }
 
-        return SettingsService.Get().Cloud.IsConnected ? new CloudStatus(CloudState.Online, "Verbunden") : new CloudStatus(CloudState.Off, NotConnected);
+        return SettingsService.Get().Cloud.IsConnected ? new CloudStatus(CloudState.Online, T("Verbunden", "Connected")) : new CloudStatus(CloudState.Off, NotConnected);
     }
 
     private static void Complete(string url, DeviceLoginResponse login)
@@ -423,7 +423,7 @@ public static class CloudService
             ProtectedToken = protectedToken,
         });
         Log.Info($"Connected to {url} as device {login.DeviceId}");
-        SetStatus(new CloudStatus(CloudState.Online, "Verbunden"));
+        SetStatus(new CloudStatus(CloudState.Online, T("Verbunden", "Connected")));
     }
 
     private static void SignedOut(CloudSettings cloud, string message)
@@ -449,7 +449,7 @@ public static class CloudService
         deviceName = string.IsNullOrWhiteSpace(deviceName) ? AppInfo.MachineName : deviceName.Trim();
         if (deviceName.Length > CloudContract.MaxDeviceNameLength)
         {
-            throw new BusinessException($"Der Gerätename ist zu lang (höchstens {CloudContract.MaxDeviceNameLength} Zeichen).", nameof(CloudSettings.DeviceName));
+            throw new BusinessException(F("Der Gerätename ist zu lang (höchstens {0} Zeichen).", "The device name is too long (at most {0} characters).", CloudContract.MaxDeviceNameLength), nameof(CloudSettings.DeviceName));
         }
 
         return deviceName;
@@ -458,7 +458,7 @@ public static class CloudService
     /// <summary>A failed sign-in for the person: the message of MatCloud at its field, or "not reachable" at the address.</summary>
     private static BusinessException SignInFailed(Exception exception, string url) => exception is CloudException cloudException
         ? new BusinessException(cloudException.Message, FieldOf(cloudException.Field))
-        : new BusinessException($"Die MatCloud ist unter {url} nicht erreichbar.", nameof(CloudSettings.ServerUrl));
+        : new BusinessException(F("Die MatCloud ist unter {0} nicht erreichbar.", "MatCloud cannot be reached at {0}.", url), nameof(CloudSettings.ServerUrl));
 
     /// <summary>A field MatCloud names ("deviceName") as the form here names it ("DeviceName"); the app itself has no field.</summary>
     private static string? FieldOf(string? field) =>

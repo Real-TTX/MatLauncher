@@ -57,8 +57,8 @@ public partial class AppsPage : UserControl
         }
 
         ShowView(View, remember: false);
-        ToolTip.SetTip(RefreshButton, $"Nach Updates suchen ({Ui.CommandKey.Name}+R)");
-        ToolTip.SetTip(UpdateAllButton, $"Jede installierte App mit Update auf den neuesten Stand bringen ({Ui.CommandKey.Name}+U)");
+        ToolTip.SetTip(RefreshButton, F("Nach Updates suchen ({0}+R)", "Check for updates ({0}+R)", Ui.CommandKey.Name));
+        ToolTip.SetTip(UpdateAllButton, F("Jede installierte App mit Update auf den neuesten Stand bringen ({0}+U)", "Bring every installed app with an update up to date ({0}+U)", Ui.CommandKey.Name));
         SizeChanged += (_, e) => ArrangeHeader(e.NewSize.Width);
 
         _isLoading = true;
@@ -211,9 +211,9 @@ public partial class AppsPage : UserControl
             {
                 PageMessage.Show(updates switch
                 {
-                    0 => "Alle installierten Apps sind aktuell.",
-                    1 => "Für eine App gibt es ein Update.",
-                    _ => $"Für {updates} Apps gibt es Updates.",
+                    0 => T("Alle installierten Apps sind aktuell.", "All installed apps are up to date."),
+                    1 => T("Für eine App gibt es ein Update.", "There is an update for one app."),
+                    _ => F("Für {0} Apps gibt es Updates.", "There are updates for {0} apps.", updates),
                 }, updates > 0 ? InfoSeverity.Success : InfoSeverity.Info);
             }
         }
@@ -243,7 +243,7 @@ public partial class AppsPage : UserControl
                 var lines = report.Failed.Select(failed => $"{failed.App}: {failed.Reason}").ToList();
                 if (report.Updated.Count > 0)
                 {
-                    lines.Insert(0, $"Aktualisiert: {string.Join(", ", report.Updated)}.");
+                    lines.Insert(0, F("Aktualisiert: {0}.", "Updated: {0}.", string.Join(", ", report.Updated)));
                 }
 
                 PageMessage.Show(string.Join(Environment.NewLine, lines), InfoSeverity.Warning);
@@ -251,12 +251,12 @@ public partial class AppsPage : UserControl
             else if (report.Updated.Count > 0)
             {
                 PageMessage.Show(report.Updated.Count == 1
-                    ? $"{report.Updated[0]} wurde aktualisiert."
-                    : $"{report.Updated.Count} Apps wurden aktualisiert: {string.Join(", ", report.Updated)}.", InfoSeverity.Success);
+                    ? F("{0} wurde aktualisiert.", "{0} was updated.", report.Updated[0])
+                    : F("{0} Apps wurden aktualisiert: {1}.", "{0} apps were updated: {1}.", report.Updated.Count, string.Join(", ", report.Updated)), InfoSeverity.Success);
             }
             else
             {
-                PageMessage.Show("Alle installierten Apps sind aktuell.", InfoSeverity.Info);
+                PageMessage.Show(T("Alle installierten Apps sind aktuell.", "All installed apps are up to date."), InfoSeverity.Info);
             }
         }
         catch (BusinessException exception)
@@ -300,9 +300,9 @@ public partial class AppsPage : UserControl
 
         EmptyState.IsVisible = rows.Count == 0;
         EmptyText.Text = search.Length > 0
-            ? $"Keine installierte App passt zu „{search}“ – im Store gibt es alle Apps."
-            : !AppService.HasDetected ? "Die installierten Apps werden gesucht …"
-            : Filter == AppFilter.Updates ? "Alles aktuell – keine Updates." : "Noch keine App installiert.";
+            ? F("Keine installierte App passt zu „{0}“ – im Store gibt es alle Apps.", "No installed app matches “{0}” – the store has every app.", search)
+            : !AppService.HasDetected ? T("Die installierten Apps werden gesucht …", "Looking for the installed apps …")
+            : Filter == AppFilter.Updates ? T("Alles aktuell – keine Updates.", "All up to date – no updates.") : T("Noch keine App installiert.", "No app installed yet.");
         RefreshSubtitle();
         RefreshUpdates();
         RefreshActions();
@@ -315,13 +315,13 @@ public partial class AppsPage : UserControl
         var updates = AppService.All().Count(status => status.HasUpdate);
         UpdateAllButton.IsVisible = updates > 0 && !AccessPolicy.AreAppChangesDisabled && AppService.IsSupported;
         UpdateAllButton.IsEnabled = AppService.CanUpdateAll;
-        UpdateAllLabel.Text = AppService.IsUpdatingAll ? "Wird aktualisiert …" : $"Alle aktualisieren ({updates})";
+        UpdateAllLabel.Text = AppService.IsUpdatingAll ? T("Wird aktualisiert …", "Updating …") : F("Alle aktualisieren ({0})", "Update all ({0})", updates);
 
         var launcher = UpdateService.LastResult is { IsUpdateAvailable: true, Manifest: { } manifest } ? manifest : null;
         LauncherUpdate.IsVisible = Filter == AppFilter.Updates && launcher is not null;
         if (launcher is not null)
         {
-            LauncherUpdateText.Text = $"MatLauncher {launcher.Version} ist verfügbar (installiert: {AppInfo.Version}).";
+            LauncherUpdateText.Text = F("MatLauncher {0} ist verfügbar (installiert: {1}).", "MatLauncher {0} is available (installed: {1}).", launcher.Version, AppInfo.Version);
         }
     }
 
@@ -378,17 +378,17 @@ public partial class AppsPage : UserControl
         var all = AppService.All();
         var installed = all.Count(status => status.IsInstalled);
         var updates = all.Count(status => status.HasUpdate);
-        var parts = new List<string> { installed == 1 ? "1 App installiert" : $"{installed} Apps installiert" };
+        var parts = new List<string> { installed == 1 ? T("1 App installiert", "1 app installed") : F("{0} Apps installiert", "{0} apps installed", installed) };
         if (updates > 0)
         {
-            parts.Add(updates == 1 ? "1 Update" : $"{updates} Updates");
+            parts.Add(updates == 1 ? T("1 Update", "1 update") : F("{0} Updates", "{0} updates", updates));
         }
 
-        parts.Add($"Kanal {AppService.ChannelName}");
-        parts.Add(AppService.IsRefreshing ? "wird geprüft …"
-            : AppService.LastRefresh is { } last ? $"geprüft {Ui.FormatDateTime(last)}" : "noch nicht geprüft");
+        parts.Add(F("Kanal {0}", "Channel {0}", AppService.ChannelName));
+        parts.Add(AppService.IsRefreshing ? T("wird geprüft …", "checking …")
+            : AppService.LastRefresh is { } last ? F("geprüft {0}", "checked {0}", Ui.FormatDateTime(last)) : T("noch nicht geprüft", "not checked yet"));
         SubtitleText.Text = string.Join(" · ", parts);
-        TitleText.Text = Filter == AppFilter.Updates ? "Updates" : "Bibliothek";
+        TitleText.Text = Filter == AppFilter.Updates ? "Updates" : T("Bibliothek", "Library");
     }
 
     /// <summary>The actions below the list follow the chosen app.</summary>
@@ -417,7 +417,7 @@ public partial class AppsPage : UserControl
 
         UninstallButton.IsVisible = status.IsInstalled;
         UninstallButton.IsEnabled = AppActions.CanUninstall(status);
-        ToolTip.SetTip(UninstallButton, AccessPolicy.AreAppChangesDisabled ? "Von deiner Organisation festgelegt" : $"{status.App.Name} entfernen – deine Daten bleiben");
+        ToolTip.SetTip(UninstallButton, AccessPolicy.AreAppChangesDisabled ? T("Von deiner Organisation festgelegt", "Set by your organization") : F("{0} entfernen – deine Daten bleiben", "Uninstall {0} – your data stays", status.App.Name));
     }
 
     private async Task RunAsync(AppAction action, AppStatus status, bool askForUpdate = true)

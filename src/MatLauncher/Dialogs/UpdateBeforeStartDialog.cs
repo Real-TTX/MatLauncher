@@ -37,7 +37,7 @@ public sealed class UpdateBeforeStartDialog : MatWindow
     private UpdateBeforeStartDialog(AppStatus status)
     {
         var app = status.App;
-        Title = $"Update für {app.Name}";
+        Title = F("Update für {0}", "Update for {0}", app.Name);
         Width = 630; // the three buttons in one row
         SizeToContent = SizeToContent.Height;
         CanResize = false;
@@ -47,32 +47,34 @@ public sealed class UpdateBeforeStartDialog : MatWindow
 
         var latest = Ui.ShortVersion(status.Latest?.Version.Text) is { Length: > 0 } version ? version : status.Latest?.Version.Text;
         var installed = Ui.ShortVersion(status.Installed?.VersionText) is { Length: > 0 } current ? current : status.Installed?.VersionText;
-        MessageText = $"{app.Name} {latest} ist bereit, installiert ist {installed}. Möchtest du vor dem Start aktualisieren?"
-                      + (app.InstallsQuietly ? "" : " Dabei öffnet sich das Setup der App.");
+        MessageText = F("{0} {1} ist bereit, installiert ist {2}. Möchtest du vor dem Start aktualisieren?",
+                          "{0} {1} is ready, {2} is installed. Do you want to update before starting?", app.Name, latest, installed)
+                      + (app.InstallsQuietly ? "" : T(" Dabei öffnet sich das Setup der App.", " The app's setup opens while it updates."));
 
         _update = new Button
         {
-            Content = new IconLabel { Icon = "download", Text = "Aktualisieren und starten" },
+            Content = new IconLabel { Icon = "download", Text = T("Aktualisieren und starten", "Update and start") },
             IsDefault = true,
             Theme = Ui.Theme("MatButton.Primary"),
         };
         _update.Click += (_, _) => Choose(UpdateBeforeStartChoice.UpdateAndStart);
-        _startNow = new Button { Content = new IconLabel { Icon = "play", Text = "Ohne Update starten" } };
+        _startNow = new Button { Content = new IconLabel { Icon = "play", Text = T("Ohne Update starten", "Start without update") } };
         _startNow.Click += (_, _) => Choose(UpdateBeforeStartChoice.StartWithoutUpdate);
-        var cancel = new Button { Content = new IconLabel { Icon = "x", Text = "Abbrechen" }, IsCancel = true };
+        var cancel = new Button { Content = new IconLabel { Icon = "x", Text = T("Abbrechen", "Cancel") }, IsCancel = true };
         cancel.Click += (_, _) => Choose(UpdateBeforeStartChoice.Cancel);
 
         _dontAskAgain = new CheckBox
         {
-            Content = "Nicht mehr fragen",
+            Content = T("Nicht mehr fragen", "Don't ask again"),
             IsVisible = !AccessPolicy.IsConfigurationLocked,
             Margin = new Thickness(0, 0, 0, 18),
         };
-        ToolTip.SetTip(_dontAskAgain, "Wieder einschalten: Einstellungen › Apps › Vor dem Start nach Updates fragen");
+        ToolTip.SetTip(_dontAskAgain, T("Wieder einschalten: Einstellungen › Apps › Vor dem Start nach Updates fragen",
+            "Turn it back on: Settings › Apps › Ask about updates before starting"));
 
         var heading = new TextBlock
         {
-            Text = $"Update für {app.Name} verfügbar",
+            Text = F("Update für {0} verfügbar", "Update for {0} available", app.Name),
             FontSize = MatTokens.Type.FsLg,
             FontWeight = FontWeight.SemiBold,
             TextWrapping = TextWrapping.Wrap,

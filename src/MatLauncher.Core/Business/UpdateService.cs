@@ -46,7 +46,7 @@ public static class UpdateService
         AccessPolicy.EnsureUpdatesAllowed();
         if (AppInfo.IsLocalBuild)
         {
-            return Remember(new UpdateCheckResult(false, "Lokaler Build – keine automatischen Updates."));
+            return Remember(new UpdateCheckResult(false, T("Lokaler Build – keine automatischen Updates.", "Local build – no automatic updates.")));
         }
 
         try
@@ -54,22 +54,22 @@ public static class UpdateService
             var manifest = await ReleaseFeed.ReadManifestAsync(AppInfo.Repository, AppInfo.Channel, ManifestFileName, cancellationToken);
             if (manifest is null)
             {
-                return Remember(new UpdateCheckResult(false, "Im Kanal gibt es noch keine Version."));
+                return Remember(new UpdateCheckResult(false, T("Im Kanal gibt es noch keine Version.", "There is no version in the channel yet.")));
             }
 
             if (!IsNewer(manifest, AppInfo.Channel, AppInfo.BuildNumber))
             {
-                return Remember(new UpdateCheckResult(false, "MatLauncher ist aktuell."));
+                return Remember(new UpdateCheckResult(false, T("MatLauncher ist aktuell.", "MatLauncher is up to date.")));
             }
 
             return Remember(manifest.PackageFor(PlatformKey) is null
-                ? new UpdateCheckResult(false, $"Version {manifest.Version} gibt es noch nicht für dieses System ({PlatformKey}).")
-                : new UpdateCheckResult(true, $"Version {manifest.Version} ist verfügbar.", manifest));
+                ? new UpdateCheckResult(false, F("Version {0} gibt es noch nicht für dieses System ({1}).", "Version {0} is not available for this system yet ({1}).", manifest.Version, PlatformKey))
+                : new UpdateCheckResult(true, F("Version {0} ist verfügbar.", "Version {0} is available.", manifest.Version), manifest));
         }
         catch (Exception exception) when (exception is HttpRequestException or TaskCanceledException or System.Text.Json.JsonException)
         {
             Log.Warning($"Update check failed: {exception.Message}");
-            return Remember(new UpdateCheckResult(false, "Update-Prüfung fehlgeschlagen – keine Verbindung zu GitHub?"));
+            return Remember(new UpdateCheckResult(false, T("Update-Prüfung fehlgeschlagen – keine Verbindung zu GitHub?", "Update check failed – no connection to GitHub?")));
         }
     }
 
@@ -154,7 +154,7 @@ public static class UpdateService
         var package = manifest.PackageFor(PlatformKey);
         if (package is null || !ReleaseFeed.IsSafeFileName(package.File) || package.Sha256.Length != 64)
         {
-            throw new BusinessException("Die Update-Information ist ungültig.");
+            throw new BusinessException(T("Die Update-Information ist ungültig.", "The update information is invalid."));
         }
 
         var packagePath = Path.Combine(AppPaths.UpdateDirectory, package.File);

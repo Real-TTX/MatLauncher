@@ -70,7 +70,7 @@ internal sealed class SampleAppSystem : IAppSystem
 
     public async Task InstallAsync(ThixApp app, string packageFile, InstalledApp? installed, AppSetupCommand setup, IProgress<string> progress, CancellationToken cancellationToken)
     {
-        progress.Report(installed is null ? $"{app.Name} wird installiert" : $"{app.Name} wird aktualisiert");
+        progress.Report(installed is null ? F("{0} wird installiert", "Installing {0}", app.Name) : F("{0} wird aktualisiert", "Updating {0}", app.Name));
 
         // like macOS: a first install never replaces a bundle of the same name that is another app (the sample package is the app's own)
         lock (Installed)
@@ -85,7 +85,7 @@ internal sealed class SampleAppSystem : IAppSystem
 
         if (RefuseOptions is { } reason && setup.WindowsArguments.Any(argument => argument.Contains('=', StringComparison.Ordinal)))
         {
-            throw new AppSystemException($"Das Setup von {app.Name} lehnt die Optionen ab: {reason}");
+            throw new AppSystemException(F("Das Setup von {0} lehnt die Optionen ab: {1}", "The setup of {0} refuses the options: {1}", app.Name, reason));
         }
 
         if (Hold is { } hold)
@@ -112,7 +112,7 @@ internal sealed class SampleAppSystem : IAppSystem
 
     public Task UninstallAsync(ThixApp app, InstalledApp installed, IProgress<string> progress, CancellationToken cancellationToken)
     {
-        progress.Report($"{app.Name} wird entfernt");
+        progress.Report(F("{0} wird entfernt", "Removing {0}", app.Name));
         lock (Installed)
         {
             Installed.Remove(app.Id);

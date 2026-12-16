@@ -28,47 +28,47 @@
     <Grid RowDefinitions="Auto,Auto,*,Auto" Margin="28,20,28,20">
       <!-- Title and toolbar in one row (the toolbar under the title on a narrow page: ArrangeHeader) -->
       <Grid x:Name="Header" ColumnDefinitions="*,Auto" RowDefinitions="Auto,Auto,Auto">
-        <TextBlock x:Name="TitleText" Text="Bibliothek" Theme="{StaticResource MatText.PageTitle}" TextWrapping="NoWrap"
+        <TextBlock x:Name="TitleText" Text="{mat:T Bibliothek, Library}" Theme="{StaticResource MatText.PageTitle}" TextWrapping="NoWrap"
                    TextTrimming="CharacterEllipsis" VerticalAlignment="Center" Margin="0,0,16,0" />
         <TextBlock Grid.Row="1" Grid.ColumnSpan="2" x:Name="SubtitleText" Theme="{StaticResource MatText.Muted}" Margin="0,2,0,0"
                    TextTrimming="CharacterEllipsis" TextWrapping="NoWrap" />
 
         <WrapPanel Grid.Column="1" x:Name="Toolbar" VerticalAlignment="Center" ItemSpacing="8" LineSpacing="8">
           <TextBox x:Name="SearchBox" Theme="{StaticResource MatSearchBox}" Width="210"
-                   Watermark="Suchen" AutomationProperties.Name="Bibliothek durchsuchen" ToolTip.Tip="Bibliothek durchsuchen" />
+                   Watermark="{mat:T Suchen, Search}" AutomationProperties.Name="{mat:T Bibliothek durchsuchen, Search library}" ToolTip.Tip="{mat:T Bibliothek durchsuchen, Search library}" />
           <ComboBox x:Name="FilterChoice" Width="150" VerticalAlignment="Center"
                     AutomationProperties.Name="Filter" ToolTip.Tip="Filter">
-            <ComboBoxItem Content="Alle installierten" />
-            <ComboBoxItem Content="Mit Update" />
+            <ComboBoxItem Content="{mat:T Alle installierten, All installed}" />
+            <ComboBoxItem Content="{mat:T Mit Update, With update}" />
           </ComboBox>
           <ComboBox x:Name="SortChoice" Width="132" VerticalAlignment="Center"
-                    AutomationProperties.Name="Sortierung" ToolTip.Tip="Sortierung">
-            <ComboBoxItem Content="Nach Name" />
-            <ComboBoxItem Content="Nach Status" />
+                    AutomationProperties.Name="{mat:T Sortierung, Sort}" ToolTip.Tip="{mat:T Sortierung, Sort}">
+            <ComboBoxItem Content="{mat:T Nach Name, By name}" />
+            <ComboBoxItem Content="{mat:T Nach Status, By status}" />
           </ComboBox>
           <Button x:Name="RefreshButton" Padding="0" Width="{DynamicResource Mat.ControlHeight}" VerticalAlignment="Center"
-                  Click="OnRefreshClick" AutomationProperties.Name="Nach Updates suchen">
+                  Click="OnRefreshClick" AutomationProperties.Name="{mat:T Nach Updates suchen, Check for updates}">
             <mat:MatIcon Icon="refresh" Size="16" />
           </Button>
           <!-- Every update at once (only while an installed app has one) -->
           <Button x:Name="UpdateAllButton" Theme="{StaticResource MatButton.Primary}" VerticalAlignment="Center" IsVisible="False"
-                  Click="OnUpdateAllClick" AutomationProperties.Name="Alle aktualisieren">
-            <controls:IconLabel x:Name="UpdateAllLabel" Icon="download" Text="Alle aktualisieren" />
+                  Click="OnUpdateAllClick" AutomationProperties.Name="{mat:T Alle aktualisieren, Update all}">
+            <controls:IconLabel x:Name="UpdateAllLabel" Icon="download" Text="{mat:T Alle aktualisieren, Update all}" />
           </Button>
           <!-- Big tiles, small tiles or list -->
           <Border BorderBrush="{DynamicResource Mat.BorderStrong}" BorderThickness="1" CornerRadius="{DynamicResource Mat.Radius}"
                   Padding="2" VerticalAlignment="Center">
             <StackPanel Orientation="Horizontal" Spacing="2">
               <Button x:Name="TilesButton" Theme="{StaticResource MatButton.Icon}" Classes="view-choice" Click="OnTilesClick"
-                      AutomationProperties.Name="Große Kacheln" ToolTip.Tip="Große Kacheln">
+                      AutomationProperties.Name="{mat:T Große Kacheln, Large tiles}" ToolTip.Tip="{mat:T Große Kacheln, Large tiles}">
                 <mat:MatIcon Icon="grid" Size="16" />
               </Button>
               <Button x:Name="SmallTilesButton" Theme="{StaticResource MatButton.Icon}" Classes="view-choice" Click="OnSmallTilesClick"
-                      AutomationProperties.Name="Kleine Kacheln" ToolTip.Tip="Kleine Kacheln">
+                      AutomationProperties.Name="{mat:T Kleine Kacheln, Small tiles}" ToolTip.Tip="{mat:T Kleine Kacheln, Small tiles}">
                 <mat:MatIcon Icon="grid-small" Size="16" />
               </Button>
               <Button x:Name="ListButton" Theme="{StaticResource MatButton.Icon}" Classes="view-choice" Click="OnListClick"
-                      AutomationProperties.Name="Liste" ToolTip.Tip="Liste">
+                      AutomationProperties.Name="{mat:T Liste, List}" ToolTip.Tip="{mat:T Liste, List}">
                 <mat:MatIcon Icon="list" Size="16" />
               </Button>
             </StackPanel>
@@ -84,7 +84,7 @@
           <DockPanel>
             <Button DockPanel.Dock="Right" x:Name="LauncherUpdateButton" Click="OnLauncherUpdateClick" VerticalAlignment="Center"
                     Margin="12,0,0,0">
-              <controls:IconLabel Icon="download" Text="MatLauncher aktualisieren" />
+              <controls:IconLabel Icon="download" Text="{mat:T MatLauncher aktualisieren, Update MatLauncher}" />
             </Button>
             <mat:MatIcon Icon="info" Size="18" VerticalAlignment="Center" Margin="0,0,10,0" Foreground="{DynamicResource Mat.AccentText}" />
             <TextBlock x:Name="LauncherUpdateText" VerticalAlignment="Center" TextWrapping="Wrap" Foreground="{DynamicResource Mat.Text}" />
@@ -94,7 +94,7 @@
 
       <Panel Grid.Row="2" Margin="0,18,0,0">
         <ListBox x:Name="AppList" Theme="{StaticResource MatList}" ItemContainerTheme="{StaticResource MatCardRow}" SelectionMode="Single"
-                 AutomationProperties.Name="Bibliothek" />
+                 AutomationProperties.Name="{mat:T Bibliothek, Library}" />
         <StackPanel x:Name="EmptyState" IsVisible="False" HorizontalAlignment="Center" VerticalAlignment="Center" Spacing="10">
           <mat:MatIcon Icon="search" Size="32" HorizontalAlignment="Center" Foreground="{DynamicResource Mat.TextFaint}" />
           <TextBlock x:Name="EmptyText" Theme="{StaticResource MatText.Muted}" HorizontalAlignment="Center" TextAlignment="Center" />
@@ -104,16 +104,16 @@
       <!-- The actions of the chosen app: below the apps, left-aligned, positive to negative, delete after a gap -->
       <controls:ActionBar Grid.Row="3" x:Name="Actions" Margin="0,8,0,0">
         <Button x:Name="PrimaryButton" Theme="{StaticResource MatButton.Primary}" Click="OnPrimaryClick">
-          <controls:IconLabel x:Name="PrimaryLabel" Icon="play" Text="Öffnen" />
+          <controls:IconLabel x:Name="PrimaryLabel" Icon="play" Text="{mat:T Öffnen, Open}" />
         </Button>
         <Button x:Name="SecondaryButton" Click="OnSecondaryClick">
-          <controls:IconLabel x:Name="SecondaryLabel" Icon="play" Text="Öffnen" />
+          <controls:IconLabel x:Name="SecondaryLabel" Icon="play" Text="{mat:T Öffnen, Open}" />
         </Button>
         <Button x:Name="DetailsButton" Click="OnDetailsClick" ToolTip.Tip="Details (Enter)">
           <controls:IconLabel Icon="info" Text="Details" />
         </Button>
         <Button x:Name="UninstallButton" Theme="{StaticResource MatButton.Danger}" controls:ActionBar.Separated="True" Click="OnUninstallClick">
-          <controls:IconLabel Icon="trash" Text="Deinstallieren" />
+          <controls:IconLabel Icon="trash" Text="{mat:T Deinstallieren, Uninstall}" />
         </Button>
       </controls:ActionBar>
     </Grid>

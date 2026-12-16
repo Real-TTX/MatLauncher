@@ -52,7 +52,8 @@ internal static class WindowsInstaller
 
             if (result != 0)
             {
-                throw new IOException($"Windows Installer konnte die installierten Produkte nicht lesen (Fehler {result}).");
+                throw new IOException(F("Windows Installer konnte die installierten Produkte nicht lesen (Fehler {0}).",
+                    "Windows Installer could not read the installed products (error {0}).", result));
             }
 
             var product = productCode.ToString();
@@ -81,7 +82,7 @@ internal static class WindowsInstaller
     {
         if (!path.EndsWith(".msi", StringComparison.OrdinalIgnoreCase))
         {
-            throw new AppSystemException($"Für {app.Name} wird ein MSI-Paket erwartet.");
+            throw new AppSystemException(F("Für {0} wird ein MSI-Paket erwartet.", "An MSI package is expected for {0}.", app.Name));
         }
 
         uint database = 0, view = 0, record = 0;
@@ -96,7 +97,7 @@ internal static class WindowsInstaller
             Check(MsiRecordGetStringW(record, 1, upgradeCode, ref length));
             if (!Guid.TryParse(upgradeCode.ToString(), out var actual) || actual != expectedFamily)
             {
-                throw new AppSystemException($"Das MSI-Paket gehört nicht zu {app.Name}.");
+                throw new AppSystemException(F("Das MSI-Paket gehört nicht zu {0}.", "The MSI package does not belong to {0}.", app.Name));
             }
         }
         finally
@@ -110,7 +111,7 @@ internal static class WindowsInstaller
         {
             if (code != 0)
             {
-                throw new AppSystemException($"Das MSI-Paket für {app.Name} konnte nicht gelesen werden (Fehler {code}).");
+                throw new AppSystemException(F("Das MSI-Paket für {0} konnte nicht gelesen werden (Fehler {1}).", "The MSI package for {0} could not be read (error {1}).", app.Name, code));
             }
         }
     }

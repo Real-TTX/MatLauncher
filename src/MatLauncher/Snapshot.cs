@@ -27,6 +27,9 @@ internal static class Snapshot
 {
     public const string Argument = "--snapshot";
 
+    /// <summary>"--language en" draws the pictures in English (German without it).</summary>
+    public const string LanguageArgument = "--language";
+
     public const string Version = "1.0.0";
 
     public const string Channel = "release";
@@ -68,11 +71,14 @@ internal static class Snapshot
         }
 
         var folder = Path.GetFullPath(args[index + 1]);
+        // the pictures are German (docs/images) unless "--language en" asks for the English ones, whatever the language of the machine
+        var language = Array.IndexOf(args, LanguageArgument) is var at and >= 0 && at + 1 < args.Length ? MatDesktop.MatLanguage.Normalize(args[at + 1]) ?? MatDesktop.MatLanguage.German : MatDesktop.MatLanguage.German;
         AppBuilder.Configure<App>()
             .UseSkia()
             .UseHeadless(new AvaloniaHeadlessPlatformOptions { UseHeadlessDrawing = false })
             .SetupWithoutStarting();
         AvaloniaSynchronizationContext.InstallIfNeeded();
+        App.ApplyLanguage(language);
 
         int exitCode;
         try
@@ -158,6 +164,8 @@ internal static class Snapshot
         StoreApi.HandlerForTests = new SampleStore(_cloud!);
         CatalogService.ResetForTests();
         TryDelete(Path.Combine(AppPaths.DataDirectory, CatalogService.CacheFileName));
+        // the setting Language is the one the pictures are drawn in (the row shows it chosen, without "Jetzt neu starten")
+        SettingsService.Update(settings => settings with { Language = MatDesktop.MatLanguage.Setting });
         SettingsService.SetFavorite("thixfred", false);
         SettingsService.SetFavorite("thixclip", true);
         AppService.ResetForTests();
@@ -252,10 +260,10 @@ internal static class Snapshot
                 return;
             }
 
-            run.Progress.Report(new MatSetupReport($"Installiere MatLauncher nach {ProgramFolder}", MatSetupStepState.Done));
-            run.Progress.Report(new MatSetupReport("Programmdatei kopiert", MatSetupStepState.Done));
-            run.Progress.Report(new MatSetupReport("Startmenü-Eintrag angelegt", MatSetupStepState.Done));
-            run.Progress.Report(new MatSetupReport("Autostart bei der Windows-Anmeldung eingerichtet", MatSetupStepState.Running, 65));
+            run.Progress.Report(new MatSetupReport(F("Installiere MatLauncher nach {0}", "Installing MatLauncher to {0}", ProgramFolder), MatSetupStepState.Done));
+            run.Progress.Report(new MatSetupReport(T("Programmdatei kopiert", "Program file copied"), MatSetupStepState.Done));
+            run.Progress.Report(new MatSetupReport(T("Startmenü-Eintrag angelegt", "Start menu entry created"), MatSetupStepState.Done));
+            run.Progress.Report(new MatSetupReport(T("Autostart bei der Windows-Anmeldung eingerichtet", "Set up to start at Windows sign-in"), MatSetupStepState.Running, 65));
             await hold.Task;
         });
         window.Show();
@@ -466,7 +474,7 @@ internal static class Snapshot
 
     private static void RenderToast(string folder, string theme, SnapshotReport report)
     {
-        var toast = MatNotification.Show("Update verfügbar", "ThixClip 0.1.12-20261115 – im Launcher installieren.");
+        var toast = MatNotification.Show(T("Update verfügbar", "Update available"), F("{0} – im Launcher installieren.", "{0} – install in the launcher.", "ThixClip 0.1.12-20261115"));
         Settle(toast);
         Save(toast, folder, $"toast-{theme}.png", report);
         toast.Close();

@@ -39,7 +39,7 @@ public static class SettingsService
         {
             // settings.json held by another program (a sync tool, a virus scanner): the settings stay as they were, the page says so
             Log.Warning($"Settings not saved: {exception.Message}");
-            throw new BusinessException("Die Einstellung konnte nicht gespeichert werden.");
+            throw new BusinessException(T("Die Einstellung konnte nicht gespeichert werden.", "The setting could not be saved."));
         }
     }
 
@@ -82,7 +82,7 @@ public static class SettingsService
     public static AppSettings SetFavorite(string appId, bool isFavorite)
     {
         var app = AppService.Find(appId)
-                  ?? throw new BusinessException("Diese App gibt es im Katalog nicht.", nameof(AppSettings.FavoriteApps));
+                  ?? throw new BusinessException(T("Diese App gibt es im Katalog nicht.", "This app is not in the catalog."), nameof(AppSettings.FavoriteApps));
         if (IsFavorite(app.Id) == isFavorite)
         {
             return Get();
@@ -105,7 +105,7 @@ public static class SettingsService
         {
             // settings.json held by another program (a sync tool, a virus scanner): the star stays as it was, the page says so
             Log.Warning($"Favourite of {app.Id} not saved: {exception.Message}");
-            throw new BusinessException("Der Favorit konnte nicht gespeichert werden.", nameof(AppSettings.FavoriteApps));
+            throw new BusinessException(T("Der Favorit konnte nicht gespeichert werden.", "The favorite could not be saved."), nameof(AppSettings.FavoriteApps));
         }
     }
 
@@ -140,22 +140,22 @@ public static class SettingsService
     {
         if (!Enum.IsDefined(settings.Theme))
         {
-            throw new BusinessException("Dieses Erscheinungsbild gibt es nicht.", nameof(AppSettings.Theme));
+            throw new BusinessException(T("Dieses Erscheinungsbild gibt es nicht.", "This appearance does not exist."), nameof(AppSettings.Theme));
         }
 
         if (!Enum.IsDefined(settings.AppChannel))
         {
-            throw new BusinessException("Diesen Kanal gibt es nicht.", nameof(AppSettings.AppChannel));
+            throw new BusinessException(T("Diesen Kanal gibt es nicht.", "This channel does not exist."), nameof(AppSettings.AppChannel));
         }
 
         if (settings.InstallUpdatesAutomatically && !current.InstallUpdatesAutomatically && AccessPolicy.AreUpdatesDisabled)
         {
-            throw new BusinessException("Updates wurden von einem Administrator deaktiviert (Richtlinie DisableUpdates).", nameof(AppSettings.InstallUpdatesAutomatically));
+            throw new BusinessException(T("Updates wurden von einem Administrator deaktiviert (Richtlinie DisableUpdates).", "Updates were turned off by an administrator (policy DisableUpdates)."), nameof(AppSettings.InstallUpdatesAutomatically));
         }
 
         if (settings.UpdateAppsAutomatically && !current.UpdateAppsAutomatically && AccessPolicy.AreAppChangesDisabled)
         {
-            throw new BusinessException("Apps dürfen auf diesem Computer nicht geändert werden (Richtlinie DisableAppChanges).", nameof(AppSettings.UpdateAppsAutomatically));
+            throw new BusinessException(T("Apps dürfen auf diesem Computer nicht geändert werden (Richtlinie DisableAppChanges).", "Apps may not be changed on this computer (policy DisableAppChanges)."), nameof(AppSettings.UpdateAppsAutomatically));
         }
     }
 }

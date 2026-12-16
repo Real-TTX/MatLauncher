@@ -48,7 +48,7 @@ public static class AccessPolicy
     {
         if (IsConfigurationLocked)
         {
-            throw new BusinessException("Die Einstellungen wurden von einem Administrator gesperrt (Richtlinie LockConfiguration).");
+            throw new BusinessException(T("Die Einstellungen wurden von einem Administrator gesperrt (Richtlinie LockConfiguration).", "The settings were locked by an administrator (policy LockConfiguration)."));
         }
     }
 
@@ -56,7 +56,7 @@ public static class AccessPolicy
     {
         if (AreAppChangesDisabled)
         {
-            throw new BusinessException("Apps dürfen auf diesem Computer nicht installiert, aktualisiert oder entfernt werden (Richtlinie DisableAppChanges).");
+            throw new BusinessException(T("Apps dürfen auf diesem Computer nicht installiert, aktualisiert oder entfernt werden (Richtlinie DisableAppChanges).", "Apps may not be installed, updated or removed on this computer (policy DisableAppChanges)."));
         }
     }
 
@@ -64,7 +64,7 @@ public static class AccessPolicy
     {
         if (AreUpdatesDisabled)
         {
-            throw new BusinessException("Updates wurden von einem Administrator deaktiviert (Richtlinie DisableUpdates).");
+            throw new BusinessException(T("Updates wurden von einem Administrator deaktiviert (Richtlinie DisableUpdates).", "Updates were turned off by an administrator (policy DisableUpdates)."));
         }
     }
 
@@ -72,7 +72,7 @@ public static class AccessPolicy
     {
         if (IsCloudDisabled)
         {
-            throw new BusinessException("Die MatCloud wurde von einem Administrator ausgeschaltet (Richtlinie DisableCloud).");
+            throw new BusinessException(T("Die MatCloud wurde von einem Administrator ausgeschaltet (Richtlinie DisableCloud).", "MatCloud was turned off by an administrator (policy DisableCloud)."));
         }
     }
 

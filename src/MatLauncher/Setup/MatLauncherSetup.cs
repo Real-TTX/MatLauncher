@@ -47,7 +47,7 @@ internal static class MatLauncherSetup
                                                   or System.Runtime.InteropServices.COMException or System.Security.SecurityException)
             {
                 Log.Error(isUninstall ? "Uninstall failed" : "Setup failed", exception);
-                throw new InvalidOperationException($"{exception.Message}\n\nDetails stehen im Protokoll ({AppPaths.LogDirectory}).", exception);
+                throw new InvalidOperationException(F("{0}\n\nDetails stehen im Protokoll ({1}).", "{0}\n\nThe details are in the log ({1}).", exception.Message, AppPaths.LogDirectory), exception);
             }
         });
 
@@ -76,34 +76,39 @@ internal static class MatLauncherSetup
         {
             MatSetupMode.Uninstall =>
             [
-                MatSetupStep.Uninstall("Programm, Startmenü-Eintrag, Desktop-Verknüpfung und Autostart werden entfernt. Die installierten Apps (ThixClip, ThixNote …) bleiben – sie haben ihre eigenen Einträge unter „Installierte Apps“."),
+                MatSetupStep.Uninstall(T("Programm, Startmenü-Eintrag, Desktop-Verknüpfung und Autostart werden entfernt. Die installierten Apps (ThixClip, ThixNote …) bleiben – sie haben ihre eigenen Einträge unter „Installierte Apps“.",
+                    "The program, the Start menu entry, the desktop shortcut and the autostart are removed. The installed apps (ThixClip, ThixNote …) stay – they have their own entries under “Installed apps”.")),
             ],
             MatSetupMode.Update =>
             [
-                MatSetupStep.Welcome(string.Empty, Note("Ein laufender MatLauncher wird beendet und danach wieder gestartet. Deine Apps und Einstellungen bleiben.")),
+                MatSetupStep.Welcome(string.Empty, Note(T("Ein laufender MatLauncher wird beendet und danach wieder gestartet. Deine Apps und Einstellungen bleiben.",
+                    "A running MatLauncher is closed and then started again. Your apps and settings stay."))),
             ],
             _ =>
             [
                 // SETUP-03: for the user, without administrator rights, and where to (the folder on a line of its own).
                 MatSetupStep.Welcome(
-                    "MatLauncher installiert die Mat- und Thix-Apps mit einem Klick, hält sie aktuell und startet sie. Er läuft im Infobereich der Taskleiste.",
-                    Note($"Wird für dein Benutzerkonto installiert – ohne Administratorrechte – nach\n{programFolder}")),
+                    T("MatLauncher installiert die Mat- und Thix-Apps mit einem Klick, hält sie aktuell und startet sie. Er läuft im Infobereich der Taskleiste.",
+                        "MatLauncher installs the Mat and Thix apps with one click, keeps them up to date and starts them. It runs in the notification area of the taskbar."),
+                    Note(F("Wird für dein Benutzerkonto installiert – ohne Administratorrechte – nach\n{0}", "Installed for your user account – without administrator rights – to\n{0}", programFolder))),
                 MatSetupStep.WithOptions(null, [.. Options()]),
             ],
         };
 
         var finish = isUninstall
             ? MatSetupStep.Finish(UninstalledText(deleteData: false), offersStart: false)
-            : MatSetupStep.Finish($"MatLauncher {AppInfo.Version} ist installiert. Du findest ihn im Startmenü und im Infobereich der Taskleiste.");
+            : MatSetupStep.Finish(F("MatLauncher {0} ist installiert. Du findest ihn im Startmenü und im Infobereich der Taskleiste.",
+                "MatLauncher {0} is installed. You find it in the Start menu and in the notification area of the taskbar.", AppInfo.Version));
         var version = isUninstall ? installedVersion ?? AppInfo.Version : AppInfo.Version;
         return new MatSetupWindow(new MatSetup(AppInfo.ProductName, version, AppInfo.Channel, mode, steps, work)
         {
             Logo = Ui.Logo,
             WordMark = WordMark(),
-            InstalledVersion = installedVersion ?? "eine ältere Version",
+            InstalledVersion = installedVersion ?? T("eine ältere Version", "an older version"),
             Finish = finish,
-            DeleteDataText = "Auch meine Einstellungen löschen",
-            DeleteDataDescription = "Einstellungen und Protokolle von MatLauncher auf diesem Computer. Die Apps und ihre Daten bleiben in jedem Fall.",
+            DeleteDataText = T("Auch meine Einstellungen löschen", "Also delete my settings"),
+            DeleteDataDescription = T("Einstellungen und Protokolle von MatLauncher auf diesem Computer. Die Apps und ihre Daten bleiben in jedem Fall.",
+                "The settings and logs of MatLauncher on this computer. The apps and their data stay in any case."),
         });
     }
 
@@ -116,7 +121,7 @@ internal static class MatLauncherSetup
         var config = InstallerOptions.Config;
         if (config.Autostart is { } autostart)
         {
-            yield return MatSetupOption.Autostart("Im Infobereich, ohne Fenster – hält die Apps aktuell") with { IsOn = autostart.Default };
+            yield return MatSetupOption.Autostart(T("Im Infobereich, ohne Fenster – hält die Apps aktuell", "In the notification area, without a window – keeps the apps up to date")) with { IsOn = autostart.Default };
         }
 
         if (config.MinimizeToTray is { } tray)
@@ -127,12 +132,12 @@ internal static class MatLauncherSetup
 
         if (config.DesktopShortcut is { } shortcut)
         {
-            yield return MatSetupOption.DesktopShortcut("Ein Startmenü-Eintrag wird immer angelegt") with { IsOn = shortcut.Default };
+            yield return MatSetupOption.DesktopShortcut(T("Ein Startmenü-Eintrag wird immer angelegt", "A Start menu entry is always created")) with { IsOn = shortcut.Default };
         }
 
         if (config.AutomaticUpdates is { } updates)
         {
-            yield return MatSetupOption.AutomaticUpdates("Neue Versionen von MatLauncher ohne Rückfrage, er startet danach neu") with { IsOn = updates.Default };
+            yield return MatSetupOption.AutomaticUpdates(T("Neue Versionen von MatLauncher ohne Rückfrage, er startet danach neu", "New versions of MatLauncher without asking, it restarts afterwards")) with { IsOn = updates.Default };
         }
     }
 
@@ -162,5 +167,7 @@ internal static class MatLauncherSetup
     }
 
     private static string UninstalledText(bool deleteData) =>
-        deleteData ? "MatLauncher und seine Einstellungen wurden entfernt. Die Apps bleiben installiert." : "MatLauncher wurde entfernt. Die Apps bleiben installiert.";
+        deleteData
+            ? T("MatLauncher und seine Einstellungen wurden entfernt. Die Apps bleiben installiert.", "MatLauncher and its settings were removed. The apps stay installed.")
+            : T("MatLauncher wurde entfernt. Die Apps bleiben installiert.", "MatLauncher was removed. The apps stay installed.");
 }

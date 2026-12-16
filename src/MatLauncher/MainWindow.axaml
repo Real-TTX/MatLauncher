@@ -41,7 +41,7 @@
         <StackPanel x:Name="FavoritesStrip" Orientation="Horizontal" VerticalAlignment="Center" IsVisible="False">
           <Border Width="1" Height="24" Background="{DynamicResource Mat.Border}" VerticalAlignment="Center" Margin="0,0,16,0" />
           <mat:MatIcon Icon="star" Size="13" IsFilled="True" Foreground="{DynamicResource Mat.TextFaint}" VerticalAlignment="Center" Margin="0,0,6,0" />
-          <TextBlock x:Name="FavoritesLabel" Text="Favoriten" Theme="{StaticResource MatText.Muted}" FontSize="{DynamicResource Mat.FontSizeSm}"
+          <TextBlock x:Name="FavoritesLabel" Text="{mat:T 'Favoriten', 'Favorites'}" Theme="{StaticResource MatText.Muted}" FontSize="{DynamicResource Mat.FontSizeSm}"
                      VerticalAlignment="Center" Margin="0,0,8,0" />
           <StackPanel x:Name="Favorites" Orientation="Horizontal" Spacing="2" VerticalAlignment="Center" />
         </StackPanel>

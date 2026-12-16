@@ -78,14 +78,14 @@ internal sealed class WindowsAppSystem : IAppSystem
         if (app.WindowsMsiUpgradeCode is { } family)
         {
             WindowsInstaller.VerifyPackage(app, packageFile, family);
-            progress.Report(installed is null ? $"{app.Name} wird installiert" : $"{app.Name} wird aktualisiert");
+            progress.Report(installed is null ? F("{0} wird installiert", "Installing {0}", app.Name) : F("{0} wird aktualisiert", "Updating {0}", app.Name));
             await RunMsiAsync(app, "/i", Path.GetFullPath(packageFile), progress, cancellationToken);
             return;
         }
 
         if (!packageFile.EndsWith(".exe", StringComparison.OrdinalIgnoreCase))
         {
-            throw new AppSystemException($"Das Paket von {app.Name} ist kein Windows-Setup.");
+            throw new AppSystemException(F("Das Paket von {0} ist kein Windows-Setup.", "The package of {0} is no Windows setup.", app.Name));
         }
 
         var quiet = setup.WindowsQuiet;
@@ -103,20 +103,20 @@ internal sealed class WindowsAppSystem : IAppSystem
         }
 
         progress.Report(!quiet
-            ? $"Das Setup von {app.Name} ist geöffnet – bitte dort abschließen"
-            : installed is null ? $"{app.Name} wird installiert" : $"{app.Name} wird aktualisiert");
+            ? F("Das Setup von {0} ist geöffnet – bitte dort abschließen", "The setup of {0} is open – please finish it there", app.Name)
+            : installed is null ? F("{0} wird installiert", "Installing {0}", app.Name) : F("{0} wird aktualisiert", "Updating {0}", app.Name));
         Log.Info($"{Path.GetFileName(packageFile)} {string.Join(' ', setup.WindowsArguments)}");
         var (exitCode, errors) = await RunAsync(startInfo, quiet ? QuietTimeout : null, app, cancellationToken);
         if (exitCode == SetupRefusedExitCode && errors.Length > 0)
         {
-            throw new AppSystemException($"Das Setup von {app.Name} lehnt die Optionen ab: {errors}");
+            throw new AppSystemException(F("Das Setup von {0} lehnt die Optionen ab: {1}", "The setup of {0} refuses the options: {1}", app.Name, errors));
         }
 
         if (exitCode != 0)
         {
             throw new AppSystemException(errors.Length > 0
-                ? $"Das Setup von {app.Name} endete mit dem Fehler {exitCode}: {errors}"
-                : $"Das Setup von {app.Name} endete mit dem Fehler {exitCode}.");
+                ? F("Das Setup von {0} endete mit dem Fehler {1}: {2}", "The setup of {0} ended with error {1}: {2}", app.Name, exitCode, errors)
+                : F("Das Setup von {0} endete mit dem Fehler {1}.", "The setup of {0} ended with error {1}.", app.Name, exitCode));
         }
     }
 
@@ -127,7 +127,7 @@ internal sealed class WindowsAppSystem : IAppSystem
             // Resolve the family again: a major upgrade can replace its ProductCode while the store is open.
             if (WindowsInstaller.FindProduct(family) is { } product)
             {
-                progress.Report($"{app.Name} wird entfernt");
+                progress.Report(F("{0} wird entfernt", "Removing {0}", app.Name));
                 await RunMsiAsync(app, "/x", product, progress, cancellationToken);
             }
             return;
@@ -135,24 +135,27 @@ internal sealed class WindowsAppSystem : IAppSystem
 
         var isQuiet = installed.QuietUninstallCommand is { Length: > 0 };
         var command = CommandLine.Split(isQuiet ? installed.QuietUninstallCommand : installed.UninstallCommand)
-                      ?? throw new AppSystemException($"{app.Name} hat kein Deinstallationsprogramm eingetragen – bitte unter „Installierte Apps“ entfernen.");
+                      ?? throw new AppSystemException(F("{0} hat kein Deinstallationsprogramm eingetragen – bitte unter „Installierte Apps“ entfernen.",
+                          "{0} has no uninstaller registered – please remove it under “Installed apps”.", app.Name));
         var startInfo = new ProcessStartInfo(command.Program) { UseShellExecute = false, CreateNoWindow = isQuiet };
         foreach (var argument in command.Arguments)
         {
             startInfo.ArgumentList.Add(argument);
         }
 
-        progress.Report(isQuiet ? $"{app.Name} wird entfernt" : $"Die Deinstallation von {app.Name} ist geöffnet – bitte dort bestätigen");
+        progress.Report(isQuiet
+            ? F("{0} wird entfernt", "Removing {0}", app.Name)
+            : F("Die Deinstallation von {0} ist geöffnet – bitte dort bestätigen", "The uninstaller of {0} is open – please confirm there", app.Name));
         var (exitCode, _) = await RunAsync(startInfo, isQuiet ? QuietTimeout : null, app, cancellationToken);
         if (exitCode != 0)
         {
-            throw new AppSystemException($"Die Deinstallation von {app.Name} endete mit dem Fehler {exitCode}.");
+            throw new AppSystemException(F("Die Deinstallation von {0} endete mit dem Fehler {1}.", "Uninstalling {0} ended with error {1}.", app.Name, exitCode));
         }
     }
 
     public void Launch(ThixApp app, InstalledApp installed)
     {
-        var executable = installed.Executable ?? throw new AppSystemException($"Die Programmdatei von {app.Name} wurde nicht gefunden.");
+        var executable = installed.Executable ?? throw new AppSystemException(F("Die Programmdatei von {0} wurde nicht gefunden.", "The program file of {0} was not found.", app.Name));
         try
         {
             Process.Start(new ProcessStartInfo(executable)
@@ -163,7 +166,7 @@ internal sealed class WindowsAppSystem : IAppSystem
         }
         catch (Win32Exception exception)
         {
-            throw new AppSystemException($"{app.Name} konnte nicht gestartet werden: {exception.Message}", exception);
+            throw new AppSystemException(F("{0} konnte nicht gestartet werden: {1}", "{0} could not be started: {1}", app.Name, exception.Message), exception);
         }
     }
 
@@ -173,12 +176,13 @@ internal sealed class WindowsAppSystem : IAppSystem
         var (exitCode, _) = await RunAsync(startInfo, QuietTimeout, app, cancellationToken);
         if (!WindowsInstaller.Succeeded(exitCode))
         {
-            throw new AppSystemException($"Windows Installer konnte den Vorgang für {app.Name} nicht abschließen (Fehler {exitCode}).");
+            throw new AppSystemException(F("Windows Installer konnte den Vorgang für {0} nicht abschließen (Fehler {1}).",
+                "Windows Installer could not finish the operation for {0} (error {1}).", app.Name, exitCode));
         }
 
         if (exitCode != 0)
         {
-            progress.Report("Windows Installer meldet einen erforderlichen Neustart.");
+            progress.Report(T("Windows Installer meldet einen erforderlichen Neustart.", "Windows Installer reports that a restart is required."));
         }
     }
 
@@ -193,11 +197,12 @@ internal sealed class WindowsAppSystem : IAppSystem
         try
         {
             process = await Task.Run(() => Process.Start(startInfo), cancellationToken)
-                      ?? throw new AppSystemException($"Das Programm von {app.Name} konnte nicht gestartet werden.");
+                      ?? throw new AppSystemException(F("Das Programm von {0} konnte nicht gestartet werden.", "The program of {0} could not be started.", app.Name));
         }
         catch (Win32Exception exception)
         {
-            throw new AppSystemException($"Das Programm von {app.Name} konnte nicht gestartet werden: {exception.Message}", exception);
+            throw new AppSystemException(F("Das Programm von {0} konnte nicht gestartet werden: {1}", "The program of {0} could not be started: {1}",
+                app.Name, exception.Message), exception);
         }
 
         using (process)
@@ -216,7 +221,7 @@ internal sealed class WindowsAppSystem : IAppSystem
             catch (OperationCanceledException) when (!cancellationToken.IsCancellationRequested)
             {
                 Log.Warning($"{Path.GetFileName(startInfo.FileName)} of {app.Id} did not end within {timeout}");
-                throw new AppSystemException($"Das Programm von {app.Name} reagiert nicht mehr.");
+                throw new AppSystemException(F("Das Programm von {0} reagiert nicht mehr.", "The program of {0} is not responding.", app.Name));
             }
 
             var text = errors is null ? "" : await errors.CollectAsync();

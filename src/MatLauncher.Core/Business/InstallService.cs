@@ -77,25 +77,25 @@ public static class InstallService
         // the first install over an old ThixLauncher keeps what it had (its autostart, its desktop shortcut, the adopted automatic updates)
         var fallback = isUpdate ? InstallerOptions.Current() : LegacyLauncher.ChoicesOfOldInstallation()?.Over(InstallerOptions.Defaults) ?? InstallerOptions.Defaults;
         var wanted = (choices ?? new InstallChoices()).Over(fallback);
-        log(isUpdate ? $"Aktualisiere MatLauncher in {ProgramFolder}" : $"Installiere MatLauncher nach {ProgramFolder}");
+        log(isUpdate ? F("Aktualisiere MatLauncher in {0}", "Updating MatLauncher in {0}", ProgramFolder) : F("Installiere MatLauncher nach {0}", "Installing MatLauncher to {0}", ProgramFolder));
         StopRunningInstances(log);
 
         Directory.CreateDirectory(ProgramFolder);
         if (!IsInstalledExecutable(sourceExecutable))
         {
             CopyWithRetry(sourceExecutable, InstalledExecutable);
-            log("Programmdatei kopiert");
+            log(T("Programmdatei kopiert", "Program file copied"));
         }
 
-        CreateShortcut(StartMenuShortcut, "Mat- und Thix-Apps installieren und starten");
-        log("Startmenü-Eintrag angelegt");
+        CreateShortcut(StartMenuShortcut, T("Mat- und Thix-Apps installieren und starten", "Install and start the Mat and Thix apps"));
+        log(T("Startmenü-Eintrag angelegt", "Start menu entry created"));
 
         // also an update writes them again: the autostart points at the installed file
         InstallerOptions.Apply(wanted, InstalledExecutable, log);
 
         WriteUninstallEntry();
-        log("Eintrag unter „Installierte Apps“ geschrieben");
-        log(isUpdate ? "Update abgeschlossen" : "Installation abgeschlossen");
+        log(T("Eintrag unter „Installierte Apps“ geschrieben", "Entry under “Installed apps” written"));
+        log(isUpdate ? T("Update abgeschlossen", "Update complete") : T("Installation abgeschlossen", "Installation complete"));
     }
 
     /// <summary>
@@ -105,36 +105,36 @@ public static class InstallService
     /// </summary>
     public static bool Uninstall(bool deleteUserData, Action<string> log)
     {
-        log("Entferne MatLauncher");
+        log(T("Entferne MatLauncher", "Removing MatLauncher"));
         StopRunningInstances(log);
 
         if (_testLocations is null)
         {
             AutostartService.RemoveEntry();
-            log("Autostart entfernt");
+            log(T("Autostart entfernt", "Autostart removed"));
         }
 
         DeleteFile(StartMenuShortcut);
         DeleteFile(DesktopShortcut);
-        log("Verknüpfungen entfernt");
+        log(T("Verknüpfungen entfernt", "Shortcuts removed"));
         Registry.CurrentUser.DeleteSubKeyTree(UninstallKeyPath, throwOnMissingSubKey: false);
-        log("Eintrag unter „Installierte Apps“ entfernt");
+        log(T("Eintrag unter „Installierte Apps“ entfernt", "Entry under “Installed apps” removed"));
 
         if (deleteUserData)
         {
             DeleteFolder(AppPaths.DataDirectory);
-            log("Einstellungen und Protokolle gelöscht");
+            log(T("Einstellungen und Protokolle gelöscht", "Settings and logs deleted"));
         }
 
         var runsFromProgramFolder = (Environment.ProcessPath ?? "").StartsWith(ProgramFolder + Path.DirectorySeparatorChar, StringComparison.OrdinalIgnoreCase);
         if (runsFromProgramFolder)
         {
-            log("Programmordner wird nach dem Schließen gelöscht");
+            log(T("Programmordner wird nach dem Schließen gelöscht", "The program folder is deleted after closing"));
             return true;
         }
 
         DeleteFolder(ProgramFolder);
-        log("Programmordner gelöscht");
+        log(T("Programmordner gelöscht", "Program folder deleted"));
         return false;
     }
 
@@ -165,7 +165,7 @@ public static class InstallService
             return;
         }
 
-        log("Beende das laufende MatLauncher");
+        log(T("Beende das laufende MatLauncher", "Quitting the running MatLauncher"));
         if (_testLocations is null && EventWaitHandle.TryOpenExisting(ExitSignalName, out var exitSignal))
         {
             exitSignal.Set();
@@ -227,7 +227,7 @@ public static class InstallService
     {
         if (wanted)
         {
-            CreateShortcut(DesktopShortcut, "Mat- und Thix-Apps installieren und starten");
+            CreateShortcut(DesktopShortcut, T("Mat- und Thix-Apps installieren und starten", "Install and start the Mat and Thix apps"));
         }
         else
         {
