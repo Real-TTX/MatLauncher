@@ -1823,9 +1823,14 @@ public sealed class UiTests
         Settle(window);
     }
 
+    /// <summary>
+    /// Two clicks as ONE double click: the double-tap time passes first, else a click just before at the same point (a fast
+    /// machine gets there in time) makes these the 2nd and 3rd click of one series, and no double tap is seen.
+    /// </summary>
     private static void DoubleClick(Window window, Control control, Point? at = null)
     {
         var point = PointOn(window, control, at);
+        Thread.Sleep(window.PlatformSettings?.GetDoubleTapTime(PointerType.Mouse) ?? TimeSpan.FromMilliseconds(500));
         for (var click = 0; click < 2; click++)
         {
             window.MouseDown(point, MouseButton.Left);
