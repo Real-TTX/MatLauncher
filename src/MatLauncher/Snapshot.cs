@@ -172,7 +172,7 @@ internal static class Snapshot
     /// </summary>
     private static void RenderSmallTiles(MainWindow window, string folder, string theme, SnapshotReport report, SampleAppSystem system)
     {
-        string[] more = ["thixnote", "thixcalendar", "thixsync", "thixpdf", "thixshot", "thixtunnel", "thixcleaner", "matgate", "thixscribe", "thixdock"];
+        string[] more = ["matnote", "thixcalendar", "thixsync", "thixpdf", "thixshot", "thixtunnel", "thixcleaner", "matgate", "thixscribe", "thixdock"];
         foreach (var id in more)
         {
             var latest = AppService.Get(id).Latest?.Version.Text ?? "1.0.0-20261116";
@@ -318,8 +318,8 @@ internal static class Snapshot
         SettlePictures(window);
         Save(window, folder, $"main-store-{theme}.png", report);
 
-        // The install options of ThixNote (SETUP-08) before its first install; closed again without installing.
-        var asking = AppActions.RunAsync(AppAction.Install, AppService.Get("thixnote"), window);
+        // The install options of MatNote (SETUP-08) before its first install; closed again without installing.
+        var asking = AppActions.RunAsync(AppAction.Install, AppService.Get("matnote"), window);
         Settle(window);
         var options = window.OwnedWindows.OfType<Dialogs.InstallOptionsDialog>().Single();
         Settle(options, waitLonger: true);
@@ -328,19 +328,20 @@ internal static class Snapshot
         Wait(asking);
         Settle(window);
 
-        // ThixNote while it installs, big in the store: its download held at a fixed share (a moving bar would be caught anywhere).
+        // MatNote while it installs, big in the store: its download held at a fixed share (a moving bar would be caught anywhere).
         var github = (SampleGitHub)ReleaseFeed.HandlerForTests!;
         github.HoldDownloads = new TaskCompletionSource();
-        var installing = AppService.InstallAsync("thixnote");
-        SettleUntil(window, () => AppService.Get("thixnote").Progress?.Fraction > 0);
-        window.Store.ShowHero("thixnote");
+        var installing = AppService.InstallAsync("matnote");
+        SettleUntil(window, () => AppService.Get("matnote").Progress?.Fraction > 0);
+        window.Store.ShowHero("matnote");
         SettlePictures(window);
         Save(window, folder, $"main-installing-{theme}.png", report);
 
-        // The tiles of the store further down: ThixNote installing on its tile, ThixFred chosen with Info and its star.
-        window.Store.Select("thixnote");
+        // The tiles of the store further down: MatNote installing on its tile, MatPaper beside it chosen with its link chip, Info and its
+        // install button (the Mat apps stand together at the top: ThixFred is too far away to share the picture).
+        window.Store.Select("matnote");
         Settle(window, waitLonger: true);
-        window.Store.Select("thixfred");
+        window.Store.Select("matpaper");
         SettlePictures(window);
         Save(window, folder, $"main-store-tiles-{theme}.png", report);
 

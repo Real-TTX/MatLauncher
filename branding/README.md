@@ -23,4 +23,4 @@ die Kachel ein; `scripts/package-macos.sh` baut daraus das `.icns`. Den Punkt de
 MatDesktop zur Laufzeit (grün: läuft, amber: Updates verfügbar).
 
 Die Logos der Apps im Katalog (`src/MatLauncher/Assets/apps/<id>.png`, 256 px) stammen aus deren Repositories
-(ThixClip `branding/png/thixclip-256.png`, ThixNote `assets/icons/thixnote-256.png`).
+(ThixClip `branding/png/thixclip-256.png`, MatNote `assets/icons/matnote-256.png`).

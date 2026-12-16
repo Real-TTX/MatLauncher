@@ -164,13 +164,13 @@ public sealed class HangReportTests
         Assert.Equal(["Keine Aktion an den Apps."], AppService.DescribeActivity());
 
         data.System.Hold = new TaskCompletionSource();
-        var installing = AppService.InstallAsync("thixnote");
-        for (var round = 0; round < 500 && AppService.Get("thixnote").State != AppState.Installing; round++)
+        var installing = AppService.InstallAsync("matnote");
+        for (var round = 0; round < 500 && AppService.Get("matnote").State != AppState.Installing; round++)
         {
             await Task.Delay(10);
         }
 
-        Assert.Contains(AppService.DescribeActivity(), line => line.StartsWith("thixnote: Installing", StringComparison.Ordinal));
+        Assert.Contains(AppService.DescribeActivity(), line => line.StartsWith("matnote: Installing", StringComparison.Ordinal));
         data.System.Hold.TrySetResult();
         await installing;
 

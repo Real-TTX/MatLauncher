@@ -57,7 +57,7 @@ internal static class InstallInfo
         }
     }
 
-    /// <summary>The DisplayIcon of an uninstall entry ("C:\…\ThixClip.exe,0" or "\"C:\…\ThixNote.exe\"") → the path of the file.</summary>
+    /// <summary>The DisplayIcon of an uninstall entry ("C:\…\ThixClip.exe,0" or "\"C:\…\MatNote.exe\"") → the path of the file.</summary>
     public static string? DisplayIconPath(string? displayIcon)
     {
         var value = displayIcon?.Trim();

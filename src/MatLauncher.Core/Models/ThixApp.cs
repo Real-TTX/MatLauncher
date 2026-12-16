@@ -10,7 +10,7 @@ public enum FeedKind
     ChannelManifest,
 
     /// <summary>
-    /// One release per build: "v&lt;version&gt;" for release, a pre-release "nightly-…" for nightly (ThixNote). The package of a
+    /// One release per build: "v&lt;version&gt;" for release, a pre-release "nightly-…" for nightly (MatNote). The package of a
     /// platform is found by the pattern of its file name; GitHub's digest of the file is its SHA-256.
     /// </summary>
     GitHubReleases,

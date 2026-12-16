@@ -76,7 +76,7 @@ internal static class MatLauncherSetup
         {
             MatSetupMode.Uninstall =>
             [
-                MatSetupStep.Uninstall("Programm, Startmenü-Eintrag, Desktop-Verknüpfung und Autostart werden entfernt. Die installierten Apps (ThixClip, ThixNote …) bleiben – sie haben ihre eigenen Einträge unter „Installierte Apps“."),
+                MatSetupStep.Uninstall("Programm, Startmenü-Eintrag, Desktop-Verknüpfung und Autostart werden entfernt. Die installierten Apps (ThixClip, MatNote …) bleiben – sie haben ihre eigenen Einträge unter „Installierte Apps“."),
             ],
             MatSetupMode.Update =>
             [

@@ -59,13 +59,13 @@ internal static class SelfTest
         await Check("settings (JSON)", () =>
         {
             SettingsService.Update(settings => settings with { AppChannel = AppChannel.Nightly, Theme = ThemeChoice.Dark });
-            SettingsService.SetFavorite("thixnote", true);
+            SettingsService.SetFavorite("matnote", true);
             SettingsService.SetFavorite("thixclip", true);
             SettingsStore.Reset();
             var read = SettingsService.Get();
             Ensure(read is { AppChannel: AppChannel.Nightly, Theme: ThemeChoice.Dark }, "settings did not survive a save");
-            Ensure(SettingsService.Favorites().SequenceEqual(["thixnote", "thixclip"]), "the favourites did not survive a save");
-            SettingsService.SetFavorite("thixnote", false);
+            Ensure(SettingsService.Favorites().SequenceEqual(["matnote", "thixclip"]), "the favourites did not survive a save");
+            SettingsService.SetFavorite("matnote", false);
             SettingsService.Update(settings => settings with { AppChannel = AppChannel.Release, Theme = ThemeChoice.System });
             return Task.FromResult("");
         });
@@ -88,10 +88,10 @@ internal static class SelfTest
 
         await Check("install options of an app (manifest block, setup arguments)", async () =>
         {
-            const string json = """{"version":"1.1.1-20261116","channel":"release","buildNumber":1,"setup":"ThixNoteSetup.exe","sha256":"AB","installer":{"autostart":{"default":false},"fileTypes":[{"extension":".md","name":"Markdown-Notiz","default":true}]}}""";
+            const string json = """{"version":"1.1.1-20261116","channel":"release","buildNumber":1,"setup":"MatNoteSetup.exe","sha256":"AB","installer":{"autostart":{"default":false},"fileTypes":[{"extension":".md","name":"Markdown-Notiz","default":true}]}}""";
             var manifest = await new StringContent(json, Encoding.UTF8, "application/json").ReadFromJsonAsync<UpdateManifest>();
             Ensure(manifest?.Installer is { Autostart.Default: false, FileTypes: [{ Extension: ".md", Default: true }] }, "the block \"installer\" was not read");
-            var setup = AppInstallOptions.SetupFor(AppCatalog.Find("thixnote")!, manifest!.Installer, new InstallChoices(Autostart: true), isUpdate: false);
+            var setup = AppInstallOptions.SetupFor(AppCatalog.Find("matnote")!, manifest!.Installer, new InstallChoices(Autostart: true), isUpdate: false);
             Ensure(setup.WindowsArguments.SequenceEqual(["--quiet", "--autostart=yes", "--file-types=.md", "--start"]), string.Join(' ', setup.WindowsArguments));
             return "";
         });
@@ -108,21 +108,21 @@ internal static class SelfTest
         {
             await AppService.RefreshAsync();
             var clip = AppService.Get("thixclip");
-            var note = AppService.Get("thixnote");
+            var note = AppService.Get("matnote");
             Ensure(clip.Latest?.Version.Text == "0.1.12-20261115" && clip.Latest.Sha256?.Length == 64, $"ThixClip: {clip.Latest?.Version.Text} {clip.FeedError}");
-            Ensure(note.Latest?.Version.Text == "1.1.1-20261116" && note.Latest.Sha256?.Length == 64, $"ThixNote: {note.Latest?.Version.Text} {note.FeedError}");
+            Ensure(note.Latest?.Version.Text == "1.1.1-20261116" && note.Latest.Sha256?.Length == 64, $"MatNote: {note.Latest?.Version.Text} {note.FeedError}");
             return $"{github.Requests.Count} requests";
         });
 
         await Check("install, start, remove (download, SHA-256)", async () =>
         {
-            await AppService.InstallAsync("thixnote");
-            Ensure(AppService.Get("thixnote").Installed?.VersionText == "1.1.1-20261116", "not installed");
+            await AppService.InstallAsync("matnote");
+            Ensure(AppService.Get("matnote").Installed?.VersionText == "1.1.1-20261116", "not installed");
             Ensure(system.Setups[^1].Setup.WindowsArguments is ["--quiet", ..], "the install options of the manifest were not passed");
-            await AppService.LaunchAsync("thixnote");
-            Ensure(system.Launched.SequenceEqual(["thixnote"]), "not started");
-            await AppService.UninstallAsync("thixnote");
-            Ensure(!AppService.Get("thixnote").IsInstalled, "not removed");
+            await AppService.LaunchAsync("matnote");
+            Ensure(system.Launched.SequenceEqual(["matnote"]), "not started");
+            await AppService.UninstallAsync("matnote");
+            Ensure(!AppService.Get("matnote").IsInstalled, "not removed");
             return "";
         });
 

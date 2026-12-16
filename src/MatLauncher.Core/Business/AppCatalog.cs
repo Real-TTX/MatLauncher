@@ -646,31 +646,32 @@ public static class AppCatalog
         },
         new ThixApp
         {
-            Id = "thixnote",
+            Id = "matnote",
             ShortName = "note",
             CloudApp = CloudApps.Note,
             Features = [AppFeature.Cloud],
-            Name = "ThixNote",
+            Name = "MatNote",
             Tagline = "Notizen als Dateien",
-            Description = "Eine bewusst einfache Notiz-App: Markdown, Text und kennwortgeschützte Notizen als normale Dateien, mit Tabs " +
-                          "wie in einem Editor. Breit eine kleine Notizbibliothek, schmal ein Editor wie Notepad.",
+            Description = "MatNote für Windows und macOS: eine bewusst einfache Notiz-App – Markdown, Text und kennwortgeschützte Notizen als " +
+                          "normale Dateien, mit Tabs wie in einem Editor. Bibliotheken auf diesem Computer, auf dem eigenen MatNote-Server oder " +
+                          "in der MatCloud, mit Freigaben, Links zwischen Notizen und Platzhaltern. Bis 1.1 hieß sie ThixNote.",
             Icon = "file-text",
-            Repository = "Real-TTX/ThixNote",
+            Repository = "Real-TTX/MatNoteDesktop",
             Feed = FeedKind.ChannelManifest,
-            ManifestFileName = "thixnote-update.json",
-            WindowsExecutable = "ThixNote.exe",
-            WindowsUninstallKey = "ThixNote",
-            // ThixNoteSetup.exe --update installs or updates without a window; a running ThixNote saves its notes and ends,
+            ManifestFileName = "matnote-update.json",
+            WindowsExecutable = "MatNote.exe",
+            WindowsUninstallKey = "MatNote",
+            // MatNoteSetup.exe --update installs or updates without a window; a running MatNote saves its notes and ends,
             // it is not started again (that would take "--restart").
             WindowsQuietInstallArguments = "--update",
-            MacBundleName = "ThixNote.app",
-            MacBundleId = "info.schmoldt.thixnote",
+            MacBundleName = "MatNote.app",
+            MacBundleId = "info.schmoldt.matnote.desktop",
             Screenshots =
             [
                 new AppScreenshot("main-notes-light.png", "Notizen als Dateien"),
                 new AppScreenshot("main-preview-light.png", "Markdown mit Vorschau"),
                 new AppScreenshot("main-compact-light.png", "Kompakt neben der Arbeit"),
-                new AppScreenshot("main-settings-cloud-light.png", "Mit der MatCloud auf allen Computern"),
+                new AppScreenshot("main-settings-connections-light.png", "Bibliotheken auf dem Server oder in der MatCloud"),
             ],
         },
         new ThixApp

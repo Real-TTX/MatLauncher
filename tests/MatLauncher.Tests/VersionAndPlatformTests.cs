@@ -40,7 +40,7 @@ public sealed class VersionAndPlatformTests
     [InlineData("nightly-14-20261116", "0.1.9-20261110", false)]
     [InlineData("0.1.12-20261115", "nightly-10-20261115", false)]
     [InlineData("local-20261116", "local-20261115", false)]
-    [InlineData("1.1.1-20261116", "1.0.5-20261114", true)] // ThixNote: a new workflow started its build numbers over
+    [InlineData("1.1.1-20261116", "1.0.5-20261114", true)] // MatNote: a new workflow started its build numbers over
     [InlineData("1.0.5-20261114", "1.1.1-20261116", false)]
     [InlineData("1.1.2-20261117", "1.1.1-20261116", true)]
     public void Only_a_higher_build_of_the_same_channel_is_newer(string latest, string installed, bool newer) =>
@@ -64,8 +64,8 @@ public sealed class VersionAndPlatformTests
 
     [Theory]
     [InlineData(@"C:\Programs\ThixClip\ThixClip.exe,0", @"C:\Programs\ThixClip\ThixClip.exe")]
-    [InlineData("\"C:\\Programs\\ThixNote\\ThixNote.exe\"", @"C:\Programs\ThixNote\ThixNote.exe")]
-    [InlineData(@"C:\Programs\Thix, Note\ThixNote.exe", @"C:\Programs\Thix, Note\ThixNote.exe")]
+    [InlineData("\"C:\\Programs\\MatNote\\MatNote.exe\"", @"C:\Programs\MatNote\MatNote.exe")]
+    [InlineData(@"C:\Programs\Mat, Note\MatNote.exe", @"C:\Programs\Mat, Note\MatNote.exe")]
     [InlineData("", null)]
     public void The_display_icon_names_the_program_file(string icon, string? path) =>
         Assert.Equal(path, InstallInfo.DisplayIconPath(icon));
@@ -74,7 +74,7 @@ public sealed class VersionAndPlatformTests
     public void A_mac_bundle_shows_its_full_version_when_it_has_one()
     {
         var clip = AppCatalog.Find("thixclip")!;
-        var note = AppCatalog.Find("thixnote")!;
+        var note = AppCatalog.Find("matnote")!;
         Assert.Equal("0.1.9-20261115", InstallInfo.BundleVersion(clip, new Dictionary<string, string>
         {
             ["CFBundleGetInfoString"] = "ThixClip 0.1.9-20261115",
@@ -96,7 +96,7 @@ public sealed class VersionAndPlatformTests
     [Fact]
     public void Every_app_of_the_catalog_is_complete()
     {
-        Assert.Equal(["kommaskorrektus", "thixbar", "matbill", "thixcalc", "thixcalendar", "thixcleaner", "thixclip", "thixcontacts", "thixdata", "matdesk", "matdo", "matdrive", "thixdock", "thixflash", "thixfred", "matgate", "thixgit", "thixglide", "thixmail", "thixnote", "matpaper", "thixpdf", "matphoto", "thixscribe", "thixsense", "thixshot", "thixshow", "thixspace", "thixsync", "thixtunnel", "thixwrite"], AppCatalog.Apps.Select(app => app.Id));
+        Assert.Equal(["kommaskorrektus", "thixbar", "matbill", "thixcalc", "thixcalendar", "thixcleaner", "thixclip", "thixcontacts", "thixdata", "matdesk", "matdo", "matdrive", "thixdock", "thixflash", "thixfred", "matgate", "thixgit", "thixglide", "thixmail", "matnote", "matpaper", "thixpdf", "matphoto", "thixscribe", "thixsense", "thixshot", "thixshow", "thixspace", "thixsync", "thixtunnel", "thixwrite"], AppCatalog.Apps.Select(app => app.Id));
         foreach (var app in AppCatalog.Apps)
         {
             Assert.Matches("^Real-TTX/", app.Repository);   // the owner's repositories (ThixClip …, KommasKorrektus)
@@ -130,7 +130,7 @@ public sealed class VersionAndPlatformTests
             Assert.Equal(AppFeatures.All.Where(app.Features.Contains), app.Features);
         }
 
-        Assert.Equal(["kommaskorrektus", "thixbar", "matbill", "thixcalc", "thixcalendar", "thixcleaner", "thixclip", "thixcontacts", "matdesk", "matdo", "matdrive", "thixdock", "thixflash", "thixfred", "matgate", "thixgit", "thixglide", "thixmail", "thixnote", "matpaper", "thixpdf", "matphoto", "thixscribe", "thixsense", "thixshow", "thixspace", "thixsync", "thixwrite"],
+        Assert.Equal(["kommaskorrektus", "thixbar", "matbill", "thixcalc", "thixcalendar", "thixcleaner", "thixclip", "thixcontacts", "matdesk", "matdo", "matdrive", "thixdock", "thixflash", "thixfred", "matgate", "thixgit", "thixglide", "thixmail", "matnote", "matpaper", "thixpdf", "matphoto", "thixscribe", "thixsense", "thixshow", "thixspace", "thixsync", "thixwrite"],
             AppCatalog.Apps.Where(app => app.Features.Contains(AppFeature.Cloud)).Select(app => app.Id));
 
         // no app speaks MCP yet

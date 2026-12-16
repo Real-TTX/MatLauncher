@@ -9,7 +9,7 @@ namespace MatLauncher.Core.Models;
 ///   nightly  nightly-&lt;build&gt;-&lt;date&gt;            nightly-43-20261116
 ///   local    local-&lt;date&gt;                      local-20261116
 /// The build number is the run number of the app's CI and grows within a channel: it is what the update check compares. A
-/// release compares major and minor first: an app whose CI started over (a new workflow, ThixNote 1.1.1 after 1.0.5) is
+/// release compares major and minor first: an app whose CI started over (a new workflow, MatNote 1.1.1 after 1.0.5) is
 /// still newer than the builds before.
 /// </summary>
 public sealed partial record AppVersion(string Text, string Channel, int BuildNumber, int Major = 0, int Minor = 0)

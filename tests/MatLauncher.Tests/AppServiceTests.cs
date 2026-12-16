@@ -23,9 +23,9 @@ public sealed class AppServiceTests
         Assert.Equal(64, clip.Latest.Sha256!.Length);
         Assert.Contains("/releases/download/release-channel/", clip.Latest.DownloadUrl);
 
-        var note = AppService.Get("thixnote");
+        var note = AppService.Get("matnote");
         Assert.Equal("1.1.1-20261116", note.Latest!.Version.Text);
-        Assert.Matches(@"^ThixNote(Setup\.exe|-macOS-(arm64|x64)\.zip)$", note.Latest.PackageFile);
+        Assert.Matches(@"^MatNote(Setup\.exe|-macOS-(arm64|x64)\.zip)$", note.Latest.PackageFile);
         Assert.Contains("/releases/download/release-channel/", note.Latest.DownloadUrl);
         Assert.Equal(64, note.Latest.Sha256!.Length);
         Assert.Equal(AppState.NotInstalled, note.State);
@@ -40,7 +40,7 @@ public sealed class AppServiceTests
         await AppService.RefreshAsync();
 
         Assert.Equal("nightly-14-20261116", AppService.Get("thixclip").Latest!.Version.Text);
-        Assert.Equal("nightly-5-20261116", AppService.Get("thixnote").Latest!.Version.Text);
+        Assert.Equal("nightly-5-20261116", AppService.Get("matnote").Latest!.Version.Text);
         Assert.Contains(data.GitHub.Requests, url => url.Contains("/nightly-channel/thixclip-update.json"));
     }
 
@@ -92,7 +92,7 @@ public sealed class AppServiceTests
         data.GitHub.FailWith = HttpStatusCode.Forbidden;
         await AppService.RefreshAsync();
 
-        var note = AppService.Get("thixnote");
+        var note = AppService.Get("matnote");
         Assert.Equal("1.1.1-20261116", note.Latest!.Version.Text);
         Assert.Contains("Limit", note.FeedError);
     }
@@ -101,13 +101,13 @@ public sealed class AppServiceTests
     public async Task A_channel_without_builds_offers_nothing_to_install()
     {
         using var data = new TestData();
-        data.GitHub.Versions.Remove(("thixnote", AppVersion.Release));
+        data.GitHub.Versions.Remove(("matnote", AppVersion.Release));
         await AppService.RefreshAsync();
 
-        var note = AppService.Get("thixnote");
+        var note = AppService.Get("matnote");
         Assert.Null(note.Latest);
         Assert.Null(note.FeedError);
-        var refused = await Assert.ThrowsAsync<BusinessException>(() => AppService.InstallAsync("thixnote"));
+        var refused = await Assert.ThrowsAsync<BusinessException>(() => AppService.InstallAsync("matnote"));
         Assert.Contains("noch keinen Build", refused.Message);
     }
 
@@ -141,16 +141,16 @@ public sealed class AppServiceTests
     public async Task An_installed_app_with_a_newer_build_is_updated()
     {
         using var data = new TestData();
-        data.System.Add(AppCatalog.Find("thixnote")!, "1.0.1-20261115");
+        data.System.Add(AppCatalog.Find("matnote")!, "1.0.1-20261115");
         await AppService.RefreshAsync();
-        Assert.Equal(AppState.UpdateAvailable, AppService.Get("thixnote").State);
+        Assert.Equal(AppState.UpdateAvailable, AppService.Get("matnote").State);
         Assert.Equal(1, AppService.Count(AppFilter.Updates));
 
-        await AppService.InstallAsync("thixnote");
-        Assert.Equal("1.1.1-20261116", AppService.Get("thixnote").Installed!.VersionText);
+        await AppService.InstallAsync("matnote");
+        Assert.Equal("1.1.1-20261116", AppService.Get("matnote").Installed!.VersionText);
         Assert.Equal(0, AppService.Count(AppFilter.Updates));
 
-        var refused = await Assert.ThrowsAsync<BusinessException>(() => AppService.InstallAsync("thixnote"));
+        var refused = await Assert.ThrowsAsync<BusinessException>(() => AppService.InstallAsync("matnote"));
         Assert.Contains("schon aktuell", refused.Message);
     }
 
@@ -186,19 +186,19 @@ public sealed class AppServiceTests
 
         // nothing runs: paused; every new action is refused with a sentence the user sees, the apps stay as they are
         Assert.True(AppService.TryPauseActions());
-        var install = await Assert.ThrowsAsync<BusinessException>(() => AppService.InstallAsync("thixnote"));
+        var install = await Assert.ThrowsAsync<BusinessException>(() => AppService.InstallAsync("matnote"));
         Assert.Equal("MatLauncher wird gerade aktualisiert und startet gleich neu – bitte danach noch einmal.", install.Message);
         await Assert.ThrowsAsync<BusinessException>(() => AppService.UninstallAsync("thixfred"));
         await Assert.ThrowsAsync<BusinessException>(() => AppService.UpdateAllAsync(quietOnly: false));
         Assert.Throws<BusinessException>(AppService.EnsureActionsAllowed);
-        Assert.False(AppService.Get("thixnote").IsInstalled);
+        Assert.False(AppService.Get("matnote").IsInstalled);
         Assert.True(AppService.Get("thixfred").IsInstalled);
         Assert.Equal("0.1.9-20261110", AppService.Get("thixclip").Installed!.VersionText);
 
         // the update did not start: the apps can be changed again
         AppService.ResumeActions();
-        await AppService.InstallAsync("thixnote");
-        Assert.True(AppService.Get("thixnote").IsInstalled);
+        await AppService.InstallAsync("matnote");
+        Assert.True(AppService.Get("matnote").IsInstalled);
     }
 
     [Fact]
@@ -259,7 +259,7 @@ public sealed class AppServiceTests
         data.GitHub.OmitDigests = true;
         await AppService.RefreshAsync();
 
-        var refused = await Assert.ThrowsAsync<BusinessException>(() => AppService.InstallAsync("thixnote"));
+        var refused = await Assert.ThrowsAsync<BusinessException>(() => AppService.InstallAsync("matnote"));
         Assert.Contains("keine Prüfsumme", refused.Message);
         Assert.DoesNotContain(data.GitHub.Requests, url => !url.EndsWith(".json", StringComparison.Ordinal) && url.Contains("/releases/download/", StringComparison.Ordinal));
     }
@@ -307,7 +307,7 @@ public sealed class AppServiceTests
         data.Policies.Add("DisableAppChanges");
         await AppService.RefreshAsync();
 
-        Assert.Contains("DisableAppChanges", (await Assert.ThrowsAsync<BusinessException>(() => AppService.InstallAsync("thixnote"))).Message);
+        Assert.Contains("DisableAppChanges", (await Assert.ThrowsAsync<BusinessException>(() => AppService.InstallAsync("matnote"))).Message);
         Assert.Contains("DisableAppChanges", (await Assert.ThrowsAsync<BusinessException>(() => AppService.InstallAsync("thixclip"))).Message);
         Assert.Contains("DisableAppChanges", (await Assert.ThrowsAsync<BusinessException>(() => AppService.UninstallAsync("thixclip"))).Message);
         Assert.Contains("DisableAppChanges", (await Assert.ThrowsAsync<BusinessException>(() => AppService.UpdateAllAsync(quietOnly: true))).Message);
@@ -321,12 +321,12 @@ public sealed class AppServiceTests
     {
         using var data = new TestData();
         data.System.Add(AppCatalog.Find("thixclip")!, "0.1.9-20261110");
-        data.System.Add(AppCatalog.Find("thixnote")!, "1.0.1-20261115");
+        data.System.Add(AppCatalog.Find("matnote")!, "1.0.1-20261115");
         await AppService.RefreshAsync();
 
         var report = await AppService.UpdateAllAsync(quietOnly: true);
         Assert.Contains("ThixClip", report.Updated);
-        Assert.Equal(AppCatalog.Find("thixnote")!.InstallsQuietly, report.Updated.Contains("ThixNote"));
+        Assert.Equal(AppCatalog.Find("matnote")!.InstallsQuietly, report.Updated.Contains("MatNote"));
         Assert.Empty(report.Failed);
         Assert.Equal("0.1.12-20261115", AppService.Get("thixclip").Installed!.VersionText);
     }
@@ -335,13 +335,13 @@ public sealed class AppServiceTests
     public async Task The_list_searches_filters_and_sorts()
     {
         using var data = new TestData();
-        data.System.Add(AppCatalog.Find("thixnote")!, "1.0.1-20261115");
+        data.System.Add(AppCatalog.Find("matnote")!, "1.0.1-20261115");
         await AppService.RefreshAsync();
 
-        Assert.Equal(["KommasKorrektus", "MatBill", "MatDesk", "MatDo", "MatDrive", "MatGate", "MatPaper", "MatPhoto", "ThixBar", "ThixCalc", "ThixCalendar", "ThixCleaner", "ThixClip", "ThixContacts", "ThixData", "ThixDock", "ThixFlash", "ThixFred", "ThixGit", "ThixGlide", "ThixMail", "ThixNote", "ThixPdf", "ThixScribe", "ThixSense", "ThixShot", "ThixShow", "ThixSpace", "ThixSync", "ThixTunnel", "ThixWrite"], Names(new AppQuery()));
-        Assert.Equal(["ThixNote", "KommasKorrektus", "MatBill", "MatDesk", "MatDo", "MatDrive", "MatGate", "MatPaper", "MatPhoto", "ThixBar", "ThixCalc", "ThixCalendar", "ThixCleaner", "ThixClip", "ThixContacts", "ThixData", "ThixDock", "ThixFlash", "ThixFred", "ThixGit", "ThixGlide", "ThixMail", "ThixPdf", "ThixScribe", "ThixSense", "ThixShot", "ThixShow", "ThixSpace", "ThixSync", "ThixTunnel", "ThixWrite"], Names(new AppQuery(Sort: AppSort.State)));
-        Assert.Equal(["ThixNote"], Names(new AppQuery(Filter: AppFilter.Installed)));
-        Assert.Equal(["ThixNote"], Names(new AppQuery(Filter: AppFilter.Updates)));
+        Assert.Equal(["KommasKorrektus", "MatBill", "MatDesk", "MatDo", "MatDrive", "MatGate", "MatNote", "MatPaper", "MatPhoto", "ThixBar", "ThixCalc", "ThixCalendar", "ThixCleaner", "ThixClip", "ThixContacts", "ThixData", "ThixDock", "ThixFlash", "ThixFred", "ThixGit", "ThixGlide", "ThixMail", "ThixPdf", "ThixScribe", "ThixSense", "ThixShot", "ThixShow", "ThixSpace", "ThixSync", "ThixTunnel", "ThixWrite"], Names(new AppQuery()));
+        Assert.Equal(["MatNote", "KommasKorrektus", "MatBill", "MatDesk", "MatDo", "MatDrive", "MatGate", "MatPaper", "MatPhoto", "ThixBar", "ThixCalc", "ThixCalendar", "ThixCleaner", "ThixClip", "ThixContacts", "ThixData", "ThixDock", "ThixFlash", "ThixFred", "ThixGit", "ThixGlide", "ThixMail", "ThixPdf", "ThixScribe", "ThixSense", "ThixShot", "ThixShow", "ThixSpace", "ThixSync", "ThixTunnel", "ThixWrite"], Names(new AppQuery(Sort: AppSort.State)));
+        Assert.Equal(["MatNote"], Names(new AppQuery(Filter: AppFilter.Installed)));
+        Assert.Equal(["MatNote"], Names(new AppQuery(Filter: AppFilter.Updates)));
         Assert.Equal(["KommasKorrektus", "MatBill", "MatDesk", "MatDo", "MatDrive", "MatGate", "MatPaper", "MatPhoto", "ThixBar", "ThixCalc", "ThixCalendar", "ThixCleaner", "ThixClip", "ThixContacts", "ThixData", "ThixDock", "ThixFlash", "ThixFred", "ThixGit", "ThixGlide", "ThixMail", "ThixPdf", "ThixScribe", "ThixSense", "ThixShot", "ThixShow", "ThixSpace", "ThixSync", "ThixTunnel", "ThixWrite"], Names(new AppQuery(Filter: AppFilter.NotInstalled)));
         // ThixDock opens a terminal in a container
         Assert.Equal(["MatGate", "ThixDock", "ThixFred"], Names(new AppQuery("terminal")));
@@ -351,7 +351,7 @@ public sealed class AppServiceTests
         Assert.Equal(["MatGate"], Names(new AppQuery("remote desktop")));
         // MatGate shares the clipboard with a remote desktop, ThixGlide takes it to the computer the mouse glides to
         Assert.Equal(["MatGate", "ThixClip", "ThixGlide"], Names(new AppQuery("zwischenablage")));
-        Assert.Equal(["ThixNote"], Names(new AppQuery("markdown")));
+        Assert.Equal(["MatNote"], Names(new AppQuery("markdown")));
         Assert.Equal(["ThixDock"], Names(new AppQuery("docker")));
         Assert.Equal(["ThixDock"], Names(new AppQuery("compose")));
         Assert.Equal(["ThixScribe"], Names(new AppQuery("roman")));

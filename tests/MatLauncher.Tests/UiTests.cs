@@ -54,7 +54,7 @@ public sealed class UiTests
         window.ShowStore();
         Settle(window);
         var rows = window.Store.Cards;
-        Assert.Equal(["KommasKorrektus", "MatBill", "MatDesk", "MatDo", "MatDrive", "MatGate", "MatPaper", "MatPhoto", "ThixBar", "ThixCalc", "ThixCalendar", "ThixCleaner", "ThixClip", "ThixContacts", "ThixData", "ThixDock", "ThixFlash", "ThixFred", "ThixGit", "ThixGlide", "ThixMail", "ThixNote", "ThixPdf", "ThixScribe", "ThixSense", "ThixShot", "ThixShow", "ThixSpace", "ThixSync", "ThixTunnel", "ThixWrite"], rows.Select(row => row.App.Name));
+        Assert.Equal(["KommasKorrektus", "MatBill", "MatDesk", "MatDo", "MatDrive", "MatGate", "MatNote", "MatPaper", "MatPhoto", "ThixBar", "ThixCalc", "ThixCalendar", "ThixCleaner", "ThixClip", "ThixContacts", "ThixData", "ThixDock", "ThixFlash", "ThixFred", "ThixGit", "ThixGlide", "ThixMail", "ThixPdf", "ThixScribe", "ThixSense", "ThixShot", "ThixShow", "ThixSpace", "ThixSync", "ThixTunnel", "ThixWrite"], rows.Select(row => row.App.Name));
         var clip = rows.Single(row => row.App.Name == "ThixClip");
         Assert.Equal("Aktualisieren", clip.ActionText);
         Assert.Equal("Update auf 0.1.12", clip.Badge.Text); // a tile names the waiting version on its badge
@@ -88,22 +88,22 @@ public sealed class UiTests
         await AppService.RefreshAsync();
         var window = Open();
         Assert.Empty(window.Apps.Cards);
-        var note = window.Store.Cards.Single(row => row.App.Id == "thixnote");
+        var note = window.Store.Cards.Single(row => row.App.Id == "matnote");
 
-        // ThixNote offers install options (SETUP-08): they are asked first, set to its defaults
+        // MatNote offers install options (SETUP-08): they are asked first, set to its defaults
         var install = AppActions.RunAsync(AppAction.Install, note.Status!, window);
         Settle(window);
         var options = window.OwnedWindows.OfType<Dialogs.InstallOptionsDialog>().Single();
         Assert.True(options.Switches["type:.md"].IsChecked);
         Assert.False(options.Switches["type:.txt"].IsChecked);
         Assert.False(options.Switches["autostart"].IsChecked);
-        Assert.False(options.Switches["tray"].IsChecked); // the sample ThixNote closes like a program: not into the tray
+        Assert.False(options.Switches["tray"].IsChecked); // the sample MatNote closes like a program: not into the tray
         options.Switches["autostart"].IsChecked = true;
         options.Switches["type:.txt"].IsChecked = true;
         options.InstallButton.RaiseEvent(new Avalonia.Interactivity.RoutedEventArgs(Button.ClickEvent));
 
         await WaitUntil(window, () => install.IsCompleted);
-        Assert.Equal("ThixNote 1.1.1-20261116 ist installiert.", await install);
+        Assert.Equal("MatNote 1.1.1-20261116 ist installiert.", await install);
         Settle(window);
         Assert.Contains("--autostart=yes", data.System.Setups.Single().Setup.WindowsArguments);
         Assert.Contains("--file-types=.md,.txt", data.System.Setups.Single().Setup.WindowsArguments);
@@ -111,7 +111,7 @@ public sealed class UiTests
         Assert.Equal("Öffnen", note.ActionText);
         Assert.Equal("Installiert", note.Badge.Text);
         Assert.Empty(window.FavoriteButtons); // a new app is no favourite by itself
-        Assert.Equal(["ThixNote"], window.Apps.Cards.Select(card => card.App.Name));
+        Assert.Equal(["MatNote"], window.Apps.Cards.Select(card => card.App.Name));
         window.Close();
     }
 
@@ -123,8 +123,8 @@ public sealed class UiTests
         var window = Open();
         try
         {
-            // ThixNote's install options are open: the update waits for the answer
-            var asking = AppActions.RunAsync(AppAction.Install, AppService.Get("thixnote"), window);
+            // MatNote's install options are open: the update waits for the answer
+            var asking = AppActions.RunAsync(AppAction.Install, AppService.Get("matnote"), window);
             Settle(window);
             var options = window.OwnedWindows.OfType<Dialogs.InstallOptionsDialog>().Single();
             var pausing = UpdateCoordinator.PauseAppActionsAsync();
@@ -132,15 +132,15 @@ public sealed class UiTests
             Settle(window);
             Assert.False(pausing.IsCompleted);
 
-            // answered, ThixNote installs: the update still waits – until it is installed
+            // answered, MatNote installs: the update still waits – until it is installed
             data.System.Hold = new TaskCompletionSource();
             options.InstallButton.RaiseEvent(new Avalonia.Interactivity.RoutedEventArgs(Button.ClickEvent));
-            await WaitUntil(window, () => AppService.Get("thixnote").IsBusy);
+            await WaitUntil(window, () => AppService.Get("matnote").IsBusy);
             await Task.Delay(1500);
             Settle(window);
             Assert.False(pausing.IsCompleted);
             data.System.Hold.TrySetResult();
-            Assert.Equal("ThixNote 1.1.1-20261116 ist installiert.", await asking);
+            Assert.Equal("MatNote 1.1.1-20261116 ist installiert.", await asking);
             await WaitUntil(window, () => pausing.IsCompleted);
 
             // paused: a new install says so at once, before any question
@@ -277,13 +277,13 @@ public sealed class UiTests
         await AppService.RefreshAsync();
         var window = Open();
 
-        var cancelled = AppActions.RunAsync(AppAction.Install, AppService.Get("thixnote"), window);
+        var cancelled = AppActions.RunAsync(AppAction.Install, AppService.Get("matnote"), window);
         Settle(window);
         var options = window.OwnedWindows.OfType<Dialogs.InstallOptionsDialog>().Single();
         Assert.Equal(OperatingSystem.IsWindows(), options.Switches.ContainsKey("shortcut"));
         options.Close();
         Assert.Null(await cancelled);
-        Assert.False(AppService.Get("thixnote").IsInstalled);
+        Assert.False(AppService.Get("matnote").IsInstalled);
         Assert.Empty(data.System.Setups);
 
         // ThixClip's build has no install options: it installs straight away, the old way
@@ -299,7 +299,7 @@ public sealed class UiTests
     {
         using var data = new TestData();
         data.System.Add(AppCatalog.Find("thixclip")!, "0.1.9-20261110");
-        data.System.Add(AppCatalog.Find("thixnote")!, "1.0.1-20261115");
+        data.System.Add(AppCatalog.Find("matnote")!, "1.0.1-20261115");
         await AppService.RefreshAsync();
         var window = Open();
 
@@ -311,7 +311,7 @@ public sealed class UiTests
         Assert.True(button.IsEnabled);
         Assert.Equal($"Alle aktualisieren ({waiting})", window.Apps.UpdateAllLabel.Text);
 
-        // Ctrl/Cmd+U: the page "Updates", every update one after the other – no dialog, also not for ThixNote's options
+        // Ctrl/Cmd+U: the page "Updates", every update one after the other – no dialog, also not for MatNote's options
         window.KeyPressQwerty(PhysicalKey.U, RawCommand);
         Settle(window);
         Assert.Equal(AppFilter.Updates, window.Apps.Filter);
@@ -319,11 +319,11 @@ public sealed class UiTests
         Settle(window);
         Assert.Empty(window.OwnedWindows.OfType<Dialogs.InstallOptionsDialog>());
         Assert.Equal("0.1.12-20261115", AppService.Get("thixclip").Installed!.VersionText);
-        Assert.Equal("1.1.1-20261116", AppService.Get("thixnote").Installed!.VersionText);
+        Assert.Equal("1.1.1-20261116", AppService.Get("matnote").Installed!.VersionText);
         Assert.Equal(2, data.System.Setups.Count);
         Assert.Contains("Apps wurden aktualisiert: ", window.Apps.PageMessage.Text);
         Assert.Contains("ThixClip", window.Apps.PageMessage.Text);
-        Assert.Contains("ThixNote", window.Apps.PageMessage.Text);
+        Assert.Contains("MatNote", window.Apps.PageMessage.Text);
 
         // nothing left to update: the button goes away, the page says so
         Assert.False(button.IsVisible);
@@ -336,7 +336,7 @@ public sealed class UiTests
     public async Task Keyboard_goes_through_library_store_and_updates_opens_pages_and_goes_back()
     {
         using var data = new TestData();
-        data.System.Add(AppCatalog.Find("thixnote")!, "1.1.1-20261116");
+        data.System.Add(AppCatalog.Find("matnote")!, "1.1.1-20261116");
         await AppService.RefreshAsync();
         var window = Open();
 
@@ -344,17 +344,17 @@ public sealed class UiTests
         window.KeyPressQwerty(PhysicalKey.Digit1, RawCommand);
         Settle(window);
         Assert.Equal(AppFilter.Installed, window.Apps.Filter);
-        Assert.Equal(["ThixNote"], window.Apps.Cards.Select(row => row.App.Name));
+        Assert.Equal(["MatNote"], window.Apps.Cards.Select(row => row.App.Name));
         Assert.Equal("Bibliothek", window.Apps.TitleText.Text);
 
         // Enter on the library: the page of the chosen app ("Bibliothek" back); Esc: back with the app still chosen
-        window.Apps.Select("thixnote");
+        window.Apps.Select("matnote");
         window.Apps.FocusList();
         window.KeyPressQwerty(PhysicalKey.Enter, RawInputModifiers.None);
         Settle(window);
         var detail = Assert.IsType<AppDetailPage>(window.PageHost.Content);
-        Assert.Equal("thixnote", detail.AppId);
-        Assert.Equal("ThixNote", detail.NameText.Text);
+        Assert.Equal("matnote", detail.AppId);
+        Assert.Equal("MatNote", detail.NameText.Text);
         Assert.Equal("Bibliothek", detail.BackText);
         Assert.Equal("1.1.1-20261116", detail.InstalledText.Text);
         Assert.True(detail.UninstallButton.IsVisible);
@@ -362,7 +362,7 @@ public sealed class UiTests
         window.KeyPressQwerty(PhysicalKey.Escape, RawInputModifiers.None);
         Settle(window);
         Assert.Same(window.Apps, window.PageHost.Content);
-        Assert.Equal("thixnote", window.Apps.Selected?.App.Id);
+        Assert.Equal("matnote", window.Apps.Selected?.App.Id);
 
         // Ctrl/Cmd+3: the updates – none
         window.KeyPressQwerty(PhysicalKey.Digit3, RawCommand);
@@ -574,7 +574,7 @@ public sealed class UiTests
         Assert.Equal("0.1.9 → 0.1.12", Ui.ShortVersionLine(updating));
         Assert.Equal(Ui.VersionLine(clip), Ui.VersionLine(updating));
         Assert.Equal("Version 0.1.9", Ui.ShortVersionLine(clip with { State = AppState.Removing, Progress = new AppProgress("ThixClip wird entfernt") }));
-        var note = AppService.Get("thixnote");
+        var note = AppService.Get("matnote");
         var installing = note with { State = AppState.Installing, Progress = new AppProgress("Herunterladen", 0.4) };
         Assert.Equal(Ui.ShortVersionLine(note), Ui.ShortVersionLine(installing));
         Assert.Equal(Ui.VersionLine(note), Ui.VersionLine(installing));
@@ -674,7 +674,7 @@ public sealed class UiTests
         }
 
         // the store's cards have none: their buttons say it all
-        Assert.Null(new Controls.AppCard(AppCatalog.Find("thixnote")!, AppsView.Tiles, Controls.AppCardMode.Store).ContextMenu);
+        Assert.Null(new Controls.AppCard(AppCatalog.Find("matnote")!, AppsView.Tiles, Controls.AppCardMode.Store).ContextMenu);
 
         // the rest on the small tiles
         window.Apps.ShowView(AppsView.SmallTiles, remember: false);
@@ -761,7 +761,7 @@ public sealed class UiTests
 
             // the store's big app has it too
             window.ShowStore();
-            window.Store.ShowHero("thixnote");
+            window.Store.ShowHero("matnote");
             Settle(window);
             Assert.True(window.Store.HeroShare.IsVisible);
             window.Store.HeroShare.RaiseEvent(new Avalonia.Interactivity.RoutedEventArgs(Button.ClickEvent));
@@ -770,11 +770,11 @@ public sealed class UiTests
             window.Store.Share.Hide();
 
             // every store tile has the round link chip beside Info (first in the Tab order of its buttons); a library tile has none
-            var noteTile = window.Store.Cards.Single(card => card.App.Id == "thixnote");
+            var noteTile = window.Store.Cards.Single(card => card.App.Id == "matnote");
             Assert.True(noteTile.HasShareButton);
-            Assert.Equal("Teilen: ThixNote", Avalonia.Automation.AutomationProperties.GetName(noteTile.ShareButton));
+            Assert.Equal("Teilen: MatNote", Avalonia.Automation.AutomationProperties.GetName(noteTile.ShareButton));
             Assert.All(window.Store.Cards, card => Assert.True(card.HasShareButton));
-            Assert.True(window.Store.Select("thixfred")); // ThixNote's tile not chosen: the chip's click chooses it, so its chips stay
+            Assert.True(window.Store.Select("thixfred")); // MatNote's tile not chosen: the chip's click chooses it, so its chips stay
             Settle(window);
             noteTile.ShareButton.RaiseEvent(new Avalonia.Interactivity.RoutedEventArgs(Button.ClickEvent));
             Settle(window);
@@ -783,7 +783,7 @@ public sealed class UiTests
             Assert.True(noteTile.ShareButton.IsEffectivelyVisible);
             Assert.Equal("https://thixapps.de/apps/note", noteTile.Share.Url);
             noteTile.Share.Hide();
-            Assert.True(window.Store.Select("thixnote"));
+            Assert.True(window.Store.Select("matnote"));
             Settle(window);
             var noteItem = noteTile.FindAncestorOfType<ListBoxItem>()!;
             Assert.True(noteTile.MoveFocus(noteItem, noteItem, back: false));
@@ -1011,7 +1011,7 @@ public sealed class UiTests
         Assert.False(fredAgain.IsFavorite);
 
         // an app that is not installed has no star on its page
-        again.ShowDetails("thixnote");
+        again.ShowDetails("matnote");
         Settle(again);
         Assert.False(again.Detail.FavoriteButton.IsVisible);
         again.Close();
@@ -1062,8 +1062,8 @@ public sealed class UiTests
         // the store: an app not installed has Teilen, Info and its install button, no star; an installed one Teilen, Info and the star
         window.ShowStore();
         Settle(window);
-        var note = window.Store.Cards.Single(card => card.App.Id == "thixnote");
-        Assert.True(window.Store.Select("thixnote"));
+        var note = window.Store.Cards.Single(card => card.App.Id == "matnote");
+        Assert.True(window.Store.Select("matnote"));
         window.Store.FocusList();
         Settle(window);
         window.KeyPressQwerty(PhysicalKey.Tab, RawInputModifiers.None);
@@ -1171,7 +1171,7 @@ public sealed class UiTests
 
         // the order they were starred in; a favourite that is not installed is skipped
         SettingsService.SetFavorite("thixfred", true);
-        SettingsService.SetFavorite("thixnote", true);
+        SettingsService.SetFavorite("matnote", true);
         SettingsService.SetFavorite("thixclip", true);
         Settle(window);
         Assert.True(window.ShowsFavorites);
@@ -1238,13 +1238,13 @@ public sealed class UiTests
         Assert.True(fred.HasFavoriteButton);
         var clip = store.Single(card => card.App.Id == "thixclip");
         Assert.False(clip.HasInstallButton); // its update is "Aktualisieren" on its page and in the library
-        var note = store.Single(card => card.App.Id == "thixnote");
+        var note = store.Single(card => card.App.Id == "matnote");
         Assert.False(note.ShowsBadge);
         Assert.Equal("Nicht installiert", note.Badge.Text);
         Assert.True(note.HasInstallButton);
         Assert.False(note.HasFavoriteButton);
         Assert.False(note.CanStart);
-        Assert.Equal("Installieren: ThixNote", Avalonia.Automation.AutomationProperties.GetName(note.InstallButton));
+        Assert.Equal("Installieren: MatNote", Avalonia.Automation.AutomationProperties.GetName(note.InstallButton));
 
         // an app whose setup asks says so on the install button
         foreach (var card in store.Where(card => card.MainAction.Action == AppAction.Install))
@@ -1283,7 +1283,7 @@ public sealed class UiTests
         Assert.Same(window.Store, window.PageHost.Content);
         note.InfoButton.RaiseEvent(new Avalonia.Interactivity.RoutedEventArgs(Button.ClickEvent));
         Settle(window);
-        Assert.Equal("thixnote", Assert.IsType<AppDetailPage>(window.PageHost.Content).AppId);
+        Assert.Equal("matnote", Assert.IsType<AppDetailPage>(window.PageHost.Content).AppId);
         window.ShowStore();
         Settle(window);
 
@@ -1527,7 +1527,7 @@ public sealed class UiTests
 
         var rows = window.Store.Cards;
         Assert.Equal("Öffnen", rows.Single(row => row.App.Id == "thixclip").ActionText);
-        Assert.Null(rows.Single(row => row.App.Id == "thixnote").MainAction.Action);
+        Assert.Null(rows.Single(row => row.App.Id == "matnote").MainAction.Action);
         window.Apps.Select("thixclip");
         Settle(window);
         Assert.False(window.Apps.UninstallButton.IsEnabled);
@@ -1540,7 +1540,7 @@ public sealed class UiTests
         Click(window, clip.PictureArea);
         await WaitUntil(window, () => data.System.Launched.Count == 1);
         Assert.Empty(window.OwnedWindows.OfType<Dialogs.UpdateBeforeStartDialog>());
-        Assert.False(window.Store.Cards.Single(card => card.App.Id == "thixnote").HasInstallButton);
+        Assert.False(window.Store.Cards.Single(card => card.App.Id == "matnote").HasInstallButton);
         window.Close();
     }
 

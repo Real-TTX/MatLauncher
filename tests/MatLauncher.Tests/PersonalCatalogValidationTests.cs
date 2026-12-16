@@ -212,7 +212,7 @@ public sealed class PersonalCatalogValidationTests
         Assert.Equal("id", PersonalAppRules.CollisionWith(lab with { Id = "thixclip" }, AppCatalog.Apps));
         Assert.Equal("shortName", PersonalAppRules.CollisionWith(lab with { ShortName = "clip" }, AppCatalog.Apps));
         Assert.Equal("windowsUninstallKey", PersonalAppRules.CollisionWith(lab with { WindowsUninstallKey = "thixclip" }, AppCatalog.Apps));
-        Assert.Equal("windowsExecutable", PersonalAppRules.CollisionWith(lab with { WindowsExecutable = "ThixNote.exe" }, AppCatalog.Apps));
+        Assert.Equal("windowsExecutable", PersonalAppRules.CollisionWith(lab with { WindowsExecutable = "MatNote.exe" }, AppCatalog.Apps));
         Assert.Equal("macBundleName", PersonalAppRules.CollisionWith(lab with { MacBundleName = "ThixFred.app" }, AppCatalog.Apps));
         Assert.Equal("macBundleId", PersonalAppRules.CollisionWith(lab with { MacBundleId = "info.schmoldt.thixclip" }, AppCatalog.Apps));
     }

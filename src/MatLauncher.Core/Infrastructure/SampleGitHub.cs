@@ -84,7 +84,7 @@ internal sealed class SampleGitHub(IReadOnlyList<ThixApp>? apps = null) : HttpMe
     /// <summary>The block "installer" of an app's manifests (SETUP-08); an app without one publishes manifests without it (an older build).</summary>
     public Dictionary<string, InstallerConfig> Installers { get; } = new(StringComparer.OrdinalIgnoreCase);
 
-    /// <summary>The install options of the sample ThixNote: no desktop shortcut, no autostart, automatic updates, not into the tray, Markdown on, text off.</summary>
+    /// <summary>The install options of the sample MatNote: no desktop shortcut, no autostart, automatic updates, not into the tray, Markdown on, text off.</summary>
     public static InstallerConfig SampleNoteInstaller { get; } = new()
     {
         DesktopShortcut = new InstallerSwitch { Default = false },
@@ -99,13 +99,13 @@ internal sealed class SampleGitHub(IReadOnlyList<ThixApp>? apps = null) : HttpMe
     };
 
     /// <summary>
-    /// The sample state of the snapshots: KommasKorrektus 1.0.31, ThixBar 0.1.25, MatBill 0.1.9, ThixCalc 0.1.1, ThixCleaner 0.1.7, ThixClip 0.1.12 in release (installed: 0.1.9), ThixContacts 0.1.1, ThixData 0.1.1, MatDesk 0.1.1, ThixDock 0.1.7, ThixFlash 0.1.12, ThixFred 0.1.1, MatGate 0.3.5, ThixGlide 0.1.1, ThixMail 0.1.1, ThixNote 1.1.1, ThixPdf 0.1.1, MatPhoto 0.1.1, ThixScribe 0.1.3, ThixSense 0.1.3, ThixShot 0.2.7, ThixShow 0.1.1, ThixSpace 0.1.1, ThixSync 0.1.1, ThixTunnel 0.2.8, ThixWrite 0.1.1, nightlies of all;
-    /// ThixNote with install options (<see cref="SampleNoteInstaller"/>), the others as builds without them.
+    /// The sample state of the snapshots: KommasKorrektus 1.0.31, ThixBar 0.1.25, MatBill 0.1.9, ThixCalc 0.1.1, ThixCleaner 0.1.7, ThixClip 0.1.12 in release (installed: 0.1.9), ThixContacts 0.1.1, ThixData 0.1.1, MatDesk 0.1.1, ThixDock 0.1.7, ThixFlash 0.1.12, ThixFred 0.1.1, MatGate 0.3.5, ThixGlide 0.1.1, ThixMail 0.1.1, MatNote 1.1.1, ThixPdf 0.1.1, MatPhoto 0.1.1, ThixScribe 0.1.3, ThixSense 0.1.3, ThixShot 0.2.7, ThixShow 0.1.1, ThixSpace 0.1.1, ThixSync 0.1.1, ThixTunnel 0.2.8, ThixWrite 0.1.1, nightlies of all;
+    /// MatNote with install options (<see cref="SampleNoteInstaller"/>), the others as builds without them.
     /// </summary>
     public static SampleGitHub WithSampleReleases()
     {
         var github = new SampleGitHub();
-        github.Installers["thixnote"] = SampleNoteInstaller;
+        github.Installers["matnote"] = SampleNoteInstaller;
         github.Versions[("kommaskorrektus", AppVersion.Release)] = "1.0.31-20261202";
         github.Versions[("kommaskorrektus", AppVersion.Nightly)] = "nightly-30-20261202";
         github.Versions[("thixcalc", AppVersion.Release)] = "0.1.1-20261119";
@@ -138,8 +138,8 @@ internal sealed class SampleGitHub(IReadOnlyList<ThixApp>? apps = null) : HttpMe
         github.Versions[("matgate", AppVersion.Nightly)] = "nightly-6-20261126";
         github.Versions[("thixmail", AppVersion.Release)] = "0.1.1-20261122";
         github.Versions[("thixmail", AppVersion.Nightly)] = "nightly-3-20261122";
-        github.Versions[("thixnote", AppVersion.Release)] = "1.1.1-20261116";
-        github.Versions[("thixnote", AppVersion.Nightly)] = "nightly-5-20261116";
+        github.Versions[("matnote", AppVersion.Release)] = "1.1.1-20261116";
+        github.Versions[("matnote", AppVersion.Nightly)] = "nightly-5-20261116";
         github.Versions[("thixpdf", AppVersion.Release)] = "0.1.1-20261126";
         github.Versions[("thixpdf", AppVersion.Nightly)] = "nightly-2-20261126";
         github.Versions[("matphoto", AppVersion.Release)] = "0.1.1-20261202";

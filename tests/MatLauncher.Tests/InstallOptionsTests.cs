@@ -10,7 +10,7 @@ namespace MatLauncher.Tests;
 /// </summary>
 public sealed class InstallOptionsTests
 {
-    private static readonly ThixApp Note = AppCatalog.Find("thixnote")!;
+    private static readonly ThixApp Note = AppCatalog.Find("matnote")!;
 
     [Fact]
     public void The_launcher_offers_shortcut_autostart_and_automatic_updates_without_file_types()
@@ -166,13 +166,13 @@ public sealed class InstallOptionsTests
         using var data = new TestData();
         await AppService.RefreshAsync();
 
-        Assert.Equal(SampleGitHub.SampleNoteInstaller.FileTypes, AppService.Get("thixnote").Latest!.Installer!.FileTypes);
-        Assert.NotNull(AppService.InstallOptionsOf("thixnote"));
+        Assert.Equal(SampleGitHub.SampleNoteInstaller.FileTypes, AppService.Get("matnote").Latest!.Installer!.FileTypes);
+        Assert.NotNull(AppService.InstallOptionsOf("matnote"));
         Assert.Null(AppService.InstallOptionsOf("thixclip")); // a build without the block: nothing to ask
 
         data.System.Add(Note, "1.0.1-20261115");
         await AppService.DetectInstalledAsync();
-        Assert.Null(AppService.InstallOptionsOf("thixnote")); // installed: an update keeps what the app has
+        Assert.Null(AppService.InstallOptionsOf("matnote")); // installed: an update keeps what the app has
     }
 
     [Fact]
@@ -181,9 +181,9 @@ public sealed class InstallOptionsTests
         using var data = new TestData();
         await AppService.RefreshAsync();
 
-        await AppService.InstallAsync("thixnote", new InstallChoices(Autostart: true, FileTypes: [".txt"]));
+        await AppService.InstallAsync("matnote", new InstallChoices(Autostart: true, FileTypes: [".txt"]));
         var (appId, setup) = Assert.Single(data.System.Setups);
-        Assert.Equal("thixnote", appId);
+        Assert.Equal("matnote", appId);
         Assert.Equal(["--quiet", "--desktop-shortcut=no", "--autostart=yes", "--automatic-updates=yes", "--minimize-to-tray=no", "--file-types=.txt", "--start"], setup.WindowsArguments);
 
         // ThixClip has no block (an older build): the old way, whatever was answered
@@ -191,12 +191,12 @@ public sealed class InstallOptionsTests
         Assert.Equal(["--update"], data.System.Setups[^1].Setup.WindowsArguments);
         Assert.Null(data.System.Setups[^1].Setup.MacConfigureArguments);
 
-        // an update of ThixNote keeps its choices
-        data.GitHub.Versions[("thixnote", AppVersion.Release)] = "1.1.2-20261120";
+        // an update of MatNote keeps its choices
+        data.GitHub.Versions[("matnote", AppVersion.Release)] = "1.1.2-20261120";
         await AppService.RefreshAsync();
-        await AppService.InstallAsync("thixnote", new InstallChoices(Autostart: false));
+        await AppService.InstallAsync("matnote", new InstallChoices(Autostart: false));
         Assert.Equal(["--update"], data.System.Setups[^1].Setup.WindowsArguments);
-        Assert.Equal("1.1.2-20261120", AppService.Get("thixnote").Installed!.VersionText);
+        Assert.Equal("1.1.2-20261120", AppService.Get("matnote").Installed!.VersionText);
     }
 
     [Fact]
@@ -210,15 +210,15 @@ public sealed class InstallOptionsTests
 
         // cmd.exe plays a setup that refuses its options: exit code 2 and the reason on stderr
         var setup = Path.Combine(Environment.SystemDirectory, "cmd.exe");
-        var refusing = new AppSetupCommand(["/c", "echo ThixNote bietet --colour nicht an. 1>&2 & exit 2"], WindowsQuiet: true);
+        var refusing = new AppSetupCommand(["/c", "echo MatNote bietet --colour nicht an. 1>&2 & exit 2"], WindowsQuiet: true);
         var refused = await Assert.ThrowsAsync<Core.Platform.AppSystemException>(() =>
             new Core.Platform.WindowsAppSystem().InstallAsync(Note, setup, null, refusing, new Progress<string>(), CancellationToken.None));
-        Assert.Equal("Das Setup von ThixNote lehnt die Optionen ab: ThixNote bietet --colour nicht an.", refused.Message);
+        Assert.Equal("Das Setup von MatNote lehnt die Optionen ab: MatNote bietet --colour nicht an.", refused.Message);
 
         var failing = new AppSetupCommand(["/c", "exit 3"], WindowsQuiet: true);
         var failed = await Assert.ThrowsAsync<Core.Platform.AppSystemException>(() =>
             new Core.Platform.WindowsAppSystem().InstallAsync(Note, setup, null, failing, new Progress<string>(), CancellationToken.None));
-        Assert.Equal("Das Setup von ThixNote endete mit dem Fehler 3.", failed.Message);
+        Assert.Equal("Das Setup von MatNote endete mit dem Fehler 3.", failed.Message);
     }
 
     [Fact]
@@ -243,10 +243,10 @@ public sealed class InstallOptionsTests
     {
         using var data = new TestData();
         await AppService.RefreshAsync();
-        data.System.RefuseOptions = "ThixNote verknüpft „.md“ nicht.";
+        data.System.RefuseOptions = "MatNote verknüpft „.md“ nicht.";
 
-        var refused = await Assert.ThrowsAsync<BusinessException>(() => AppService.InstallAsync("thixnote"));
-        Assert.Contains("lehnt die Optionen ab: ThixNote verknüpft „.md“ nicht.", refused.Message);
-        Assert.False(AppService.Get("thixnote").IsInstalled);
+        var refused = await Assert.ThrowsAsync<BusinessException>(() => AppService.InstallAsync("matnote"));
+        Assert.Contains("lehnt die Optionen ab: MatNote verknüpft „.md“ nicht.", refused.Message);
+        Assert.False(AppService.Get("matnote").IsInstalled);
     }
 }

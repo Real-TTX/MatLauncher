@@ -254,8 +254,8 @@ internal static class Ui
 
     /// <summary>
     /// What a busy app is doing, short, without the words of its badge (the line of a tile, under the badge "Wird installiert"):
-    /// the step with its share ("Herunterladen · 42 %"), a step of its own ("Paket entpacken", "Das Setup von ThixNote ist
-    /// geöffnet …"); a step that only repeats the state ("ThixNote wird installiert") gives way to the versions ("0.1.9 → 0.1.12",
+    /// the step with its share ("Herunterladen · 42 %"), a step of its own ("Paket entpacken", "Das Setup von MatNote ist
+    /// geöffnet …"); a step that only repeats the state ("MatNote wird installiert") gives way to the versions ("0.1.9 → 0.1.12",
     /// "Version 1.1.1 · 12 MB").
     /// </summary>
     public static string BusyLine(AppStatus status) => status.Progress switch
