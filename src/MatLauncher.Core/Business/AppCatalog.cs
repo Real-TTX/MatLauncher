@@ -1004,9 +1004,10 @@ public static class AppCatalog
                           "CSV-Export, die Auswertung nach Produkt, Tag, Person, Steuersatz und Schicht. Ein Verkauf liegt immer zuerst auf dem Computer, auch " +
                           "ohne Internet. Ganz ohne Konto auf diesem Computer, oder in MatCloud bzw. auf einem eigenen TapSale-Server auf allen " +
                           "Geräten und mit anderen geteilt, als Verkäufer oder Verwalter. " +
-                          "TapSale hat keine zertifizierte technische Sicherheitseinrichtung (TSE). Wer in Deutschland seine Einnahmen für die Steuer " +
-                          "aufzeichnen muss, darf Barverkäufe damit nicht erfassen (§ 146a AO): Dafür braucht es eine Kasse mit TSE oder eine offene " +
-                          "Ladenkasse, die auf Papier gezählt wird. Andere Länder haben eigene Regeln.",
+                          "Wer in Deutschland seine Einnahmen für die Steuer aufzeichnen muss, darf Barverkäufe nur mit einer Kasse erfassen, die eine " +
+                          "zertifizierte technische Sicherheitseinrichtung (TSE) hat (§ 146a AO). TapSale hat selbst keine; eine Verkaufsliste in MatCloud oder " +
+                          "auf einem Server lässt sich mit der Cloud-TSE von fiskaly verbinden, bisher nur mit Testgeräten. Bis sich das ändert, darf TapSale " +
+                          "für solche Einnahmen nicht benutzt werden. Andere Länder haben eigene Regeln.",
             Icon = "calculator",
             Repository = "Real-TTX/TapSaleDesktop",
             Feed = FeedKind.ChannelManifest,
@@ -1025,6 +1026,7 @@ public static class AppCatalog
                 new AppScreenshot("till-shift-close-light.png", "Schicht schließen: Soll, gezähltes Geld und Differenz"),
                 new AppScreenshot("report-light.png", "Auswertung nach Produkt, Tag, Person und Schicht"),
                 new AppScreenshot("list-receipt-light.png", "Der Beleg einer Verkaufsliste mit eigenem Kopf und Fuß"),
+                new AppScreenshot("till-receipt-light.png", "Nach dem Verkauf: der Beleg, hier mit einer Test-TSE"),
                 new AppScreenshot("list-products-light.png", "Produkte einer Verkaufsliste, sortiert durch Ziehen"),
                 new AppScreenshot("list-share-light.png", "Teilen mit Verkäufern und Verwaltern"),
                 new AppScreenshot("settings-connections-light.png", "Dieser Computer, MatCloud und Server zugleich"),
