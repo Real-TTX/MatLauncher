@@ -112,7 +112,7 @@ public sealed class VersionAndPlatformTests
     [Fact]
     public void Every_app_of_the_catalog_is_complete()
     {
-        Assert.Equal(["kommaskorrektus", "thixbar", "matbill", "thixcalc", "thixcalendar", "thixcleaner", "thixclip", "thixcontacts", "thixdata", "matdesk", "matdo", "matdrive", "thixdock", "thixflash", "thixfred", "matgate", "thixgit", "thixglide", "thixmail", "thixnote", "matpaper", "thixpdf", "matphoto", "thixrescue", "thixscribe", "thixsense", "thixshot", "thixshow", "thixspace", "thixsync", "tapsale", "thixtunnel", "thixwrite"], AppCatalog.Apps.Select(app => app.Id));
+        Assert.Equal(["kommaskorrektus", "thixbar", "matbill", "thixcalc", "thixcalendar", "thixcleaner", "thixclip", "thixcontacts", "thixdata", "matdesk", "matdo", "matdrive", "thixdock", "thixflash", "thixfred", "matgate", "thixgit", "thixglide", "thixmail", "thixnote", "matpaper", "thixpdf", "matphoto", "thixrescue", "thixscribe", "thixsense", "thixshot", "thixshow", "thixshred", "thixspace", "thixsync", "tapsale", "thixtunnel", "thixwrite"], AppCatalog.Apps.Select(app => app.Id));
         foreach (var app in AppCatalog.Apps)
         {
             Assert.Matches("^Real-TTX/", app.Repository);   // the owner's repositories (ThixClip …, KommasKorrektus)
@@ -146,7 +146,7 @@ public sealed class VersionAndPlatformTests
             Assert.Equal(AppFeatures.All.Where(app.Features.Contains), app.Features);
         }
 
-        Assert.Equal(["kommaskorrektus", "thixbar", "matbill", "thixcalc", "thixcalendar", "thixcleaner", "thixclip", "thixcontacts", "matdesk", "matdo", "matdrive", "thixdock", "thixflash", "thixfred", "matgate", "thixgit", "thixglide", "thixmail", "thixnote", "matpaper", "thixpdf", "matphoto", "thixscribe", "thixsense", "thixshow", "thixspace", "thixsync", "tapsale", "thixwrite"],
+        Assert.Equal(["kommaskorrektus", "thixbar", "matbill", "thixcalc", "thixcalendar", "thixcleaner", "thixclip", "thixcontacts", "matdesk", "matdo", "matdrive", "thixdock", "thixflash", "thixfred", "matgate", "thixgit", "thixglide", "thixmail", "thixnote", "matpaper", "thixpdf", "matphoto", "thixscribe", "thixsense", "thixshow", "thixshred", "thixspace", "thixsync", "tapsale", "thixwrite"],
             AppCatalog.Apps.Where(app => app.Features.Contains(AppFeature.Cloud)).Select(app => app.Id));
 
         // no app speaks MCP yet

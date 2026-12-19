@@ -54,7 +54,7 @@ public sealed class UiTests
         window.ShowStore();
         Settle(window);
         var rows = window.Store.Cards;
-        Assert.Equal(["KommasKorrektus", "MatBill", "MatDesk", "MatDo", "MatDrive", "MatGate", "MatPaper", "MatPhoto", "TapSale", "ThixBar", "ThixCalc", "ThixCalendar", "ThixCleaner", "ThixClip", "ThixContacts", "ThixData", "ThixDock", "ThixFlash", "ThixFred", "ThixGit", "ThixGlide", "ThixMail", "ThixNote", "ThixPdf", "ThixRescue", "ThixScribe", "ThixSense", "ThixShot", "ThixShow", "ThixSpace", "ThixSync", "ThixTunnel", "ThixWrite"], rows.Select(row => row.App.Name));
+        Assert.Equal(["KommasKorrektus", "MatBill", "MatDesk", "MatDo", "MatDrive", "MatGate", "MatPaper", "MatPhoto", "TapSale", "ThixBar", "ThixCalc", "ThixCalendar", "ThixCleaner", "ThixClip", "ThixContacts", "ThixData", "ThixDock", "ThixFlash", "ThixFred", "ThixGit", "ThixGlide", "ThixMail", "ThixNote", "ThixPdf", "ThixRescue", "ThixScribe", "ThixSense", "ThixShot", "ThixShow", "ThixShred", "ThixSpace", "ThixSync", "ThixTunnel", "ThixWrite"], rows.Select(row => row.App.Name));
         var clip = rows.Single(row => row.App.Name == "ThixClip");
         Assert.Equal("Aktualisieren", clip.ActionText);
         Assert.Equal("Update auf 0.1.12", clip.Badge.Text); // a tile names the waiting version on its badge
@@ -77,7 +77,7 @@ public sealed class UiTests
         await WaitUntil(window, () => data.System.Launched.Count == 1); // the start runs on a worker thread
         Assert.Equal(["thixclip"], data.System.Launched);
 
-        Assert.StartsWith("33 Apps · 32 noch nicht installiert", window.Store.SubtitleText.Text);
+        Assert.StartsWith("34 Apps · 33 noch nicht installiert", window.Store.SubtitleText.Text);
         window.Close();
     }
 
@@ -1703,7 +1703,7 @@ public sealed class UiTests
         Core.Business.CloudService.ForgetStoreTicket();
         await FetchPersonalAppsAsync();
         await WaitUntil(window, () => page.PersonalAppsStatusText == "Diese MatCloud ist für persönliche Apps nicht freigeschaltet.");
-        Assert.StartsWith("MatCloud.Contract 1.39.0 ", File.ReadLines(Path.Combine(Repository.Root, "src", "MatLauncher.Core", "MatCloud", "matcloud.version")).First());
+        Assert.StartsWith("MatCloud.Contract 1.40.0 ", File.ReadLines(Path.Combine(Repository.Root, "src", "MatLauncher.Core", "MatCloud", "matcloud.version")).First());
         window.Close();
     }
 

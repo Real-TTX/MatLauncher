@@ -934,6 +934,44 @@ public static class AppCatalog
         },
         new ThixApp
         {
+            Id = "thixshred",
+            ShortName = "shred",
+            CloudApp = CloudApps.Shred,
+            Features = [AppFeature.Cloud],
+            Name = "ThixShred",
+            Tagline = "Festplatten sicher löschen",
+            Description = "Löscht Festplatten und SSDs so, dass niemand mehr an die Daten kommt, viele gleichzeitig: 40 Platten und mehr, mit " +
+                          "Warteschlange, Tempo, Restzeit und Temperatur für jede. Verfahren nach NIST 800-88, DoD, BSI VSITR, HMG IS5, " +
+                          "Schneier und Gutmann; NVMe-SSDs löschen sich unter Windows 11 selbst. Danach prüft ThixShred das Ergebnis und " +
+                          "stellt für jede Platte ein Löschzertifikat als PDF aus, mit Kunde, Barcode, Unterschriftenfeld, Verlauf und " +
+                          "SMART-Werten. Den Zustand aller angeschlossenen Platten siehst du auch, ohne sie zu löschen. Platten, die das " +
+                          "laufende System braucht, löscht es nie. Mit MatCloud liegen die Zertifikate auch in deiner Ablage.",
+            Icon = "hard-drive",
+            Repository = "Real-TTX/ThixShred",
+            Feed = FeedKind.ChannelManifest,
+            ManifestFileName = "thixshred-update.json",
+            WindowsExecutable = "ThixShred.exe",
+            WindowsUninstallKey = "ThixShred",
+            // forty disks take a day and longer: an update must not end them
+            IsLeftAloneWhileRunning = true,
+            // ThixShredSetup.exe (the program itself) --update installs or updates without a window, without administrator rights:
+            // ThixShred asks for them only when it erases a disk.
+            WindowsQuietInstallArguments = "--update",
+            MacBundleName = "ThixShred.app",
+            MacBundleId = "info.schmoldt.thixshred",
+            Screenshots =
+            [
+                new AppScreenshot("main-queue-light.png", "Viele Platten zugleich, jede mit Tempo und Restzeit"),
+                new AppScreenshot("main-disks-light.png", "Alle Platten mit Zustand, Temperatur und Schutz"),
+                new AppScreenshot("main-plan-light.png", "Verfahren, Prüfung und Kunde wählen, dann bestätigen"),
+                new AppScreenshot("main-queue-list-light.png", "Die Warteschlange als Liste, mit Verlauf"),
+                new AppScreenshot("main-disk-light.png", "Alle SMART-Werte einer Platte"),
+                new AppScreenshot("main-log-light.png", "Für jede Platte ein Löschzertifikat"),
+                new AppScreenshot("certificate-light.png", "Das Zertifikat: Datenträger, Verfahren, Prüfung, Unterschrift"),
+            ],
+        },
+        new ThixApp
+        {
             Id = "thixspace",
             ShortName = "space",
             CloudApp = CloudApps.Space,

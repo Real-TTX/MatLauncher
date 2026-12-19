@@ -1364,6 +1364,62 @@
       ]
     },
     {
+      "id": "thixshred",
+      "shortName": "shred",
+      "name": "ThixShred",
+      "tagline": "Festplatten sicher löschen",
+      "description": "Löscht Festplatten und SSDs so, dass niemand mehr an die Daten kommt, viele gleichzeitig: 40 Platten und mehr, mit Warteschlange, Tempo, Restzeit und Temperatur für jede. Verfahren nach NIST 800-88, DoD, BSI VSITR, HMG IS5, Schneier und Gutmann; NVMe-SSDs löschen sich unter Windows 11 selbst. Danach prüft ThixShred das Ergebnis und stellt für jede Platte ein Löschzertifikat als PDF aus, mit Kunde, Barcode, Unterschriftenfeld, Verlauf und SMART-Werten. Den Zustand aller angeschlossenen Platten siehst du auch, ohne sie zu löschen. Platten, die das laufende System braucht, löscht es nie. Mit MatCloud liegen die Zertifikate auch in deiner Ablage.",
+      "repository": "Real-TTX/ThixShred",
+      "manifest": "https://github.com/Real-TTX/ThixShred/releases/download/release-channel/thixshred-update.json",
+      "icon": "https://raw.githubusercontent.com/Real-TTX/MatLauncher/main/src/MatLauncher/Assets/apps/thixshred.png",
+      "project": "https://github.com/Real-TTX/ThixShred",
+      "cloud": true,
+      "features": [
+        {
+          "id": "cloud",
+          "name": "Cloud",
+          "description": "Synchronisiert über MatCloud auf allen Geräten"
+        }
+      ],
+      "screenshots": [
+        {
+          "url": "https://raw.githubusercontent.com/Real-TTX/ThixShred/main/docs/images/main-queue-light.png",
+          "caption": "Viele Platten zugleich, jede mit Tempo und Restzeit",
+          "dark": "https://raw.githubusercontent.com/Real-TTX/ThixShred/main/docs/images/main-queue-dark.png"
+        },
+        {
+          "url": "https://raw.githubusercontent.com/Real-TTX/ThixShred/main/docs/images/main-disks-light.png",
+          "caption": "Alle Platten mit Zustand, Temperatur und Schutz",
+          "dark": "https://raw.githubusercontent.com/Real-TTX/ThixShred/main/docs/images/main-disks-dark.png"
+        },
+        {
+          "url": "https://raw.githubusercontent.com/Real-TTX/ThixShred/main/docs/images/main-plan-light.png",
+          "caption": "Verfahren, Prüfung und Kunde wählen, dann bestätigen",
+          "dark": "https://raw.githubusercontent.com/Real-TTX/ThixShred/main/docs/images/main-plan-dark.png"
+        },
+        {
+          "url": "https://raw.githubusercontent.com/Real-TTX/ThixShred/main/docs/images/main-queue-list-light.png",
+          "caption": "Die Warteschlange als Liste, mit Verlauf",
+          "dark": "https://raw.githubusercontent.com/Real-TTX/ThixShred/main/docs/images/main-queue-list-dark.png"
+        },
+        {
+          "url": "https://raw.githubusercontent.com/Real-TTX/ThixShred/main/docs/images/main-disk-light.png",
+          "caption": "Alle SMART-Werte einer Platte",
+          "dark": "https://raw.githubusercontent.com/Real-TTX/ThixShred/main/docs/images/main-disk-dark.png"
+        },
+        {
+          "url": "https://raw.githubusercontent.com/Real-TTX/ThixShred/main/docs/images/main-log-light.png",
+          "caption": "Für jede Platte ein Löschzertifikat",
+          "dark": "https://raw.githubusercontent.com/Real-TTX/ThixShred/main/docs/images/main-log-dark.png"
+        },
+        {
+          "url": "https://raw.githubusercontent.com/Real-TTX/ThixShred/main/docs/images/certificate-light.png",
+          "caption": "Das Zertifikat: Datenträger, Verfahren, Prüfung, Unterschrift",
+          "dark": "https://raw.githubusercontent.com/Real-TTX/ThixShred/main/docs/images/certificate-dark.png"
+        }
+      ]
+    },
+    {
       "id": "thixspace",
       "shortName": "space",
       "name": "ThixSpace",
