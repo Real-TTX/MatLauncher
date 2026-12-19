@@ -1215,6 +1215,7 @@ public sealed class UiTests
         window.KeyPressQwerty(PhysicalKey.Space, RawInputModifiers.None); // nothing to run while busy
         Settle(window);
         Assert.Same(window.Store, window.PageHost.Content);
+        WaitOutDoubleTap(window); // the tile may lie where ThixClip's picture was clicked before
         Click(window, calc.PictureArea); // the picture of a busy app is a click on the tile: its page, no start
         Assert.Equal("thixcalc", Assert.IsType<AppDetailPage>(window.PageHost.Content).AppId);
         Assert.Equal(3, data.System.Launched.Count);
@@ -1727,6 +1728,10 @@ public sealed class UiTests
         Settle(window);
     }
 
+    /// <summary>Lets the double-tap time pass, so the next click at the point of the one before begins a series of its own.</summary>
+    private static void WaitOutDoubleTap(Window window)
+        => Thread.Sleep((window.PlatformSettings?.GetDoubleTapTime(PointerType.Mouse) ?? TimeSpan.FromMilliseconds(500)) + TimeSpan.FromMilliseconds(50));
+
     /// <summary>
     /// Two clicks as ONE double click: the double-tap time passes first, else a click just before at the same point (a fast
     /// machine gets there in time) makes these the 2nd and 3rd click of one series, and no double tap is seen.
@@ -1734,7 +1739,7 @@ public sealed class UiTests
     private static void DoubleClick(Window window, Control control, Point? at = null)
     {
         var point = PointOn(window, control, at);
-        Thread.Sleep(window.PlatformSettings?.GetDoubleTapTime(PointerType.Mouse) ?? TimeSpan.FromMilliseconds(500));
+        WaitOutDoubleTap(window);
         for (var click = 0; click < 2; click++)
         {
             window.MouseDown(point, MouseButton.Left);
