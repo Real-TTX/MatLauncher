@@ -74,6 +74,12 @@ public sealed record ThixApp
     /// </summary>
     public string? WindowsQuietInstallArguments { get; init; }
 
+    /// <summary>
+    /// The app works on jobs of hours that must not stop in the middle (ThixRescue: the image of a dying disk). Updating ends a running app, so
+    /// the launcher updates this one only while it is not running; a running one updates itself when its job is over.
+    /// </summary>
+    public bool IsLeftAloneWhileRunning { get; init; }
+
     /// <summary>macOS: the app bundle ("ThixClip.app") in /Applications or ~/Applications.</summary>
     public required string MacBundleName { get; init; }
 

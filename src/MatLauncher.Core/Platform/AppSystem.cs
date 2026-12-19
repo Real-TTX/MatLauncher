@@ -24,6 +24,9 @@ internal interface IAppSystem
     /// <summary>Removes <paramref name="app"/>; its user data stays.</summary>
     Task UninstallAsync(ThixApp app, InstalledApp installed, IProgress<string> progress, CancellationToken cancellationToken);
 
+    /// <summary>The installed app is running right now.</summary>
+    bool IsRunning(ThixApp app, InstalledApp installed);
+
     /// <summary>Starts the installed app (or brings its window to the front: every Thix app runs once per user).</summary>
     void Launch(ThixApp app, InstalledApp installed);
 }
@@ -55,6 +58,8 @@ internal static class AppSystem
 
         public Task UninstallAsync(ThixApp app, InstalledApp installed, IProgress<string> progress, CancellationToken cancellationToken) =>
             throw new PlatformNotSupportedException();
+
+        public bool IsRunning(ThixApp app, InstalledApp installed) => false;
 
         public void Launch(ThixApp app, InstalledApp installed) => throw new PlatformNotSupportedException();
     }

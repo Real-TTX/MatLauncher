@@ -285,6 +285,8 @@ public static class AppService
             throw new BusinessException(F("{0} wird auf diesem System gerade nicht angeboten.", "{0} is not offered on this system right now.", app.Name));
         }
 
+        EnsureNotLeftAlone(app, installed);
+
         // A personal app: only while it is granted, and always a fresh answer of the store with the short-lived address (never the one of a refresh).
         var latest = app.IsPersonal
             ? await FreshPersonalReleaseAsync(app, installed, cancellationToken)
@@ -362,6 +364,7 @@ public static class AppService
                 cloudAccount = await CloudService.HandOffAsync(app, latest.Version.Text, cancellationToken);
             }
 
+            EnsureNotLeftAlone(app, installed); // started while its package was on the way
             await AppSystem.Current.InstallAsync(app, packageFile, installed, setup, new Reporter<string>(step => Report(app, new AppProgress(step))), cancellationToken);
 
             var now = Detect(app);
@@ -499,6 +502,12 @@ public static class AppService
         {
             foreach (var status in All().Where(status => status.HasUpdate && !status.IsBusy && (!quietOnly || status.App.InstallsQuietly)))
             {
+                if (quietOnly && await Task.Run(() => IsLeftAloneNow(status.App, status.Installed), cancellationToken))
+                {
+                    Log.Info($"{status.App.Id} is running: the automatic update leaves it alone");
+                    continue;
+                }
+
                 try
                 {
                     await InstallAsync(status.App.Id, cancellationToken: cancellationToken);
@@ -937,6 +946,18 @@ public static class AppService
         {
             var entry = EntryOf(app);
             return entry.LatestChannel == Channel ? entry.Latest : null;
+        }
+    }
+
+    /// <summary>An app with jobs of hours (<see cref="ThixApp.IsLeftAloneWhileRunning"/>) is running: an update would end it.</summary>
+    private static bool IsLeftAloneNow(ThixApp app, InstalledApp? installed) =>
+        app.IsLeftAloneWhileRunning && installed is not null && AppSystem.Current.IsRunning(app, installed);
+
+    private static void EnsureNotLeftAlone(ThixApp app, InstalledApp? installed)
+    {
+        if (IsLeftAloneNow(app, installed))
+        {
+            throw new BusinessException(F("{0} läuft gerade und wird deshalb nicht aktualisiert: Ein laufender Auftrag würde abbrechen. Beende {0} zuerst oder aktualisiere es dort unter Einstellungen › Updates.", "{0} is running and is therefore not updated: a running job would stop. Quit {0} first, or update it there under Settings › Updates.", app.Name));
         }
     }
 

@@ -18,6 +18,9 @@ internal sealed class SampleAppSystem : IAppSystem
     /// <summary>The apps started, in order.</summary>
     public List<string> Launched { get; } = [];
 
+    /// <summary>The apps that are running (tests).</summary>
+    public HashSet<string> Running { get; } = new(StringComparer.OrdinalIgnoreCase);
+
     /// <summary>Simulates a setup the user closed without installing (the setups that ask).</summary>
     public bool CancelSetups { get; set; }
 
@@ -120,6 +123,8 @@ internal sealed class SampleAppSystem : IAppSystem
 
         return Task.CompletedTask;
     }
+
+    public bool IsRunning(ThixApp app, InstalledApp installed) => Running.Contains(app.Id);
 
     public void Launch(ThixApp app, InstalledApp installed)
     {
