@@ -404,7 +404,7 @@ public sealed class AppServiceTests
         Assert.Equal(["MatBill"], Names(new AppQuery("ZUGFeRD")));
         Assert.Equal(["ThixData"], Names(new AppQuery("SQLite")));
         Assert.Equal(["MatDesk", "TapSale", "ThixGlide"], Names(new AppQuery("Tastatur")));
-        Assert.Equal(["TapSale"], Names(new AppQuery("Ladenkasse")));
+        Assert.Equal(["TapSale"], Names(new AppQuery("Barverkäufe")));
         Assert.Equal(["MatDesk"], Names(new AppQuery("Fernwartung")));
 
         static List<string> Names(AppQuery query) => AppService.Query(query).Select(status => status.App.Name).ToList();
