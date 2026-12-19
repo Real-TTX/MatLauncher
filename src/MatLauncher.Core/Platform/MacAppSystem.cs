@@ -111,6 +111,8 @@ internal sealed class MacAppSystem : IAppSystem
         }
     }
 
+    public bool IsRunning(ThixApp app, InstalledApp installed) => TryRun("/usr/bin/pgrep", "-f", ExecutablesOf(installed.Location));
+
     public void Launch(ThixApp app, InstalledApp installed) => Run("/usr/bin/open", installed.Location);
 
     /// <summary>
@@ -251,10 +253,13 @@ internal sealed class MacAppSystem : IAppSystem
         TryRun("/usr/bin/xattr", "-dr", "com.apple.quarantine", target);
     }
 
+    /// <summary>How the command lines of everything that runs from the bundle begin (pgrep, pkill).</summary>
+    private static string ExecutablesOf(string bundle) => Path.Combine(bundle, "Contents", "MacOS") + "/";
+
     /// <summary>Asks a running app to quit (like ⌘Q), waits up to 15 s, then ends it. True when it was running.</summary>
     private static async Task<bool> QuitAsync(ThixApp app, string bundle, IProgress<string> progress)
     {
-        var executables = Path.Combine(bundle, "Contents", "MacOS") + "/";
+        var executables = ExecutablesOf(bundle);
         if (!TryRun("/usr/bin/pgrep", "-f", executables))
         {
             return false;

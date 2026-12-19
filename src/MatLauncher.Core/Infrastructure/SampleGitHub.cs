@@ -99,7 +99,7 @@ internal sealed class SampleGitHub(IReadOnlyList<ThixApp>? apps = null) : HttpMe
     };
 
     /// <summary>
-    /// The sample state of the snapshots: KommasKorrektus 1.0.31, ThixBar 0.1.25, MatBill 0.1.9, ThixCalc 0.1.1, ThixCleaner 0.1.7, ThixClip 0.1.12 in release (installed: 0.1.9), ThixContacts 0.1.1, ThixData 0.1.1, MatDesk 0.1.1, ThixDock 0.1.7, ThixFlash 0.1.12, ThixFred 0.1.1, MatGate 0.3.5, ThixGlide 0.1.1, ThixMail 0.1.1, MatNote 1.1.1, ThixPdf 0.1.1, MatPhoto 0.1.1, ThixScribe 0.1.3, ThixSense 0.1.3, ThixShot 0.2.7, ThixShow 0.1.1, ThixSpace 0.1.1, ThixSync 0.1.1, ThixTunnel 0.2.8, ThixWrite 0.1.1, nightlies of all;
+    /// The sample state of the snapshots: KommasKorrektus 1.0.31, ThixBar 0.1.25, MatBill 0.1.9, ThixCalc 0.1.1, ThixCleaner 0.1.7, ThixClip 0.1.12 in release (installed: 0.1.9), ThixContacts 0.1.1, ThixData 0.1.1, MatDesk 0.1.1, ThixDock 0.1.7, ThixFlash 0.1.12, ThixFred 0.1.1, MatGate 0.3.5, ThixGlide 0.1.1, ThixMail 0.1.1, MatNote 1.1.1, ThixPdf 0.1.1, MatPhoto 0.1.1, ThixRescue 0.1.14, ThixScribe 0.1.3, ThixSense 0.1.3, ThixShot 0.2.7, ThixShow 0.1.1, ThixSpace 0.1.1, ThixSync 0.1.1, ThixTunnel 0.2.8, ThixWrite 0.1.1, nightlies of all;
     /// MatNote with install options (<see cref="SampleNoteInstaller"/>), the others as builds without them.
     /// </summary>
     public static SampleGitHub WithSampleReleases()
@@ -146,6 +146,8 @@ internal sealed class SampleGitHub(IReadOnlyList<ThixApp>? apps = null) : HttpMe
         github.Versions[("matphoto", AppVersion.Nightly)] = "nightly-1-20261202";
         github.Versions[("matpaper", AppVersion.Release)] = "0.1.2-20261205";
         github.Versions[("matpaper", AppVersion.Nightly)] = "nightly-1-20261205";
+        github.Versions[("thixrescue", AppVersion.Release)] = "0.1.14-20261219";
+        github.Versions[("thixrescue", AppVersion.Nightly)] = "nightly-13-20261219";
         github.Versions[("thixscribe", AppVersion.Release)] = "0.1.3-20261130";
         github.Versions[("thixscribe", AppVersion.Nightly)] = "nightly-2-20261130";
         github.Versions[("thixsense", AppVersion.Release)] = "0.1.3-20261203";

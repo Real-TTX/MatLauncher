@@ -150,6 +150,32 @@ internal sealed class WindowsAppSystem : IAppSystem
         }
     }
 
+    public bool IsRunning(ThixApp app, InstalledApp installed)
+    {
+        if (installed.Executable is not { Length: > 0 } executable)
+        {
+            return false;
+        }
+
+        var isRunning = false;
+        foreach (var process in Process.GetProcessesByName(Path.GetFileNameWithoutExtension(executable)))
+        {
+            using (process)
+            {
+                try
+                {
+                    isRunning |= string.Equals(process.MainModule?.FileName, executable, StringComparison.OrdinalIgnoreCase);
+                }
+                catch (Exception exception) when (exception is InvalidOperationException or Win32Exception)
+                {
+                    // gone meanwhile, or a process of another user
+                }
+            }
+        }
+
+        return isRunning;
+    }
+
     public void Launch(ThixApp app, InstalledApp installed)
     {
         var executable = installed.Executable ?? throw new AppSystemException($"Die Programmdatei von {app.Name} wurde nicht gefunden.");

@@ -1134,6 +1134,61 @@
       ]
     },
     {
+      "id": "thixrescue",
+      "shortName": "rescue",
+      "name": "ThixRescue",
+      "tagline": "RAID-Finder und Datenrettung",
+      "description": "Findet heraus, welche Platte zu welchem RAID gehört: aus den Metadaten von NAS und Controllern oder allein am Inhalt der Platten, auch wenn du sie nacheinander ansteckst. Veraltete und fehlende Platten siehst du am Verbund, Etiketten zum Aufkleben gibt es als PDF. Kranke Platten sicherst du als Image, die guten Bereiche zuerst. Verbünde (RAID 0 bis 60, LVM, Synology SHR, ZFS) öffnet ThixRescue auch mit fehlenden Platten und rettet die Dateien auf ein anderes Laufwerk. Es findet verlorene Partitionen und gelöschte Dateien, auch nach einer Formatierung, öffnet BitLocker und LUKS mit deinem Schlüssel und hängt ein gerettetes Laufwerk nur lesbar ein. Die Platten werden dabei nur gelesen; einzig eine gefundene Partition trägst du auf Wunsch wieder ein, mit Rückweg.",
+      "repository": "Real-TTX/ThixRescue",
+      "manifest": "https://github.com/Real-TTX/ThixRescue/releases/download/release-channel/thixrescue-update.json",
+      "icon": "https://raw.githubusercontent.com/Real-TTX/MatLauncher/main/src/MatLauncher/Assets/apps/thixrescue.png",
+      "project": "https://github.com/Real-TTX/ThixRescue",
+      "cloud": false,
+      "features": [],
+      "screenshots": [
+        {
+          "url": "https://raw.githubusercontent.com/Real-TTX/ThixRescue/main/docs/images/main-arrays-light.png",
+          "caption": "Welche Platte zu welchem Verbund gehört",
+          "dark": "https://raw.githubusercontent.com/Real-TTX/ThixRescue/main/docs/images/main-arrays-dark.png"
+        },
+        {
+          "url": "https://raw.githubusercontent.com/Real-TTX/ThixRescue/main/docs/images/main-disks-light.png",
+          "caption": "Alle Platten mit Zustand, Anschluss und Verbund",
+          "dark": "https://raw.githubusercontent.com/Real-TTX/ThixRescue/main/docs/images/main-disks-dark.png"
+        },
+        {
+          "url": "https://raw.githubusercontent.com/Real-TTX/ThixRescue/main/docs/images/main-images-light.png",
+          "caption": "Eine kranke Platte als Image sichern, mit Karte der Sektoren",
+          "dark": "https://raw.githubusercontent.com/Real-TTX/ThixRescue/main/docs/images/main-images-dark.png"
+        },
+        {
+          "url": "https://raw.githubusercontent.com/Real-TTX/ThixRescue/main/docs/images/main-rescue-light.png",
+          "caption": "Ordner ansehen und Dateien retten",
+          "dark": "https://raw.githubusercontent.com/Real-TTX/ThixRescue/main/docs/images/main-rescue-dark.png"
+        },
+        {
+          "url": "https://raw.githubusercontent.com/Real-TTX/ThixRescue/main/docs/images/main-rescue-deleted-light.png",
+          "caption": "Gelöschte Dateien in einer verlorenen Partition",
+          "dark": "https://raw.githubusercontent.com/Real-TTX/ThixRescue/main/docs/images/main-rescue-deleted-dark.png"
+        },
+        {
+          "url": "https://raw.githubusercontent.com/Real-TTX/ThixRescue/main/docs/images/main-rescue-deep-light.png",
+          "caption": "Die Tiefensuche nach einer Formatierung",
+          "dark": "https://raw.githubusercontent.com/Real-TTX/ThixRescue/main/docs/images/main-rescue-deep-dark.png"
+        },
+        {
+          "url": "https://raw.githubusercontent.com/Real-TTX/ThixRescue/main/docs/images/main-array-build-light.png",
+          "caption": "Der Aufbau eines Verbunds, auch ohne Metadaten",
+          "dark": "https://raw.githubusercontent.com/Real-TTX/ThixRescue/main/docs/images/main-array-build-dark.png"
+        },
+        {
+          "url": "https://raw.githubusercontent.com/Real-TTX/ThixRescue/main/docs/images/main-labels-light.png",
+          "caption": "Etiketten für die Platten",
+          "dark": "https://raw.githubusercontent.com/Real-TTX/ThixRescue/main/docs/images/main-labels-dark.png"
+        }
+      ]
+    },
+    {
       "id": "thixscribe",
       "shortName": "scribe",
       "name": "ThixScribe",

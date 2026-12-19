@@ -770,6 +770,44 @@ public static class AppCatalog
         },
         new ThixApp
         {
+            Id = "thixrescue",
+            ShortName = "rescue",
+            Name = "ThixRescue",
+            Tagline = "RAID-Finder und Datenrettung",
+            Description = "Findet heraus, welche Platte zu welchem RAID gehört: aus den Metadaten von NAS und Controllern oder allein am Inhalt der " +
+                          "Platten, auch wenn du sie nacheinander ansteckst. Veraltete und fehlende Platten siehst du am Verbund, Etiketten zum " +
+                          "Aufkleben gibt es als PDF. Kranke Platten sicherst du als Image, die guten Bereiche zuerst. Verbünde (RAID 0 bis 60, " +
+                          "LVM, Synology SHR, ZFS) öffnet ThixRescue auch mit fehlenden Platten und rettet die Dateien auf ein anderes Laufwerk. " +
+                          "Es findet verlorene Partitionen und gelöschte Dateien, auch nach einer Formatierung, öffnet BitLocker und LUKS mit " +
+                          "deinem Schlüssel und hängt ein gerettetes Laufwerk nur lesbar ein. Die Platten werden dabei nur gelesen; einzig eine " +
+                          "gefundene Partition trägst du auf Wunsch wieder ein, mit Rückweg.",
+            Icon = "layers",
+            Repository = "Real-TTX/ThixRescue",
+            Feed = FeedKind.ChannelManifest,
+            ManifestFileName = "thixrescue-update.json",
+            WindowsExecutable = "ThixRescue.exe",
+            WindowsUninstallKey = "ThixRescue",
+            // an image of a dying disk or a deep search takes hours: an update must not end it
+            IsLeftAloneWhileRunning = true,
+            // ThixRescueSetup.exe (the program itself) --update installs or updates without a window, without administrator rights:
+            // ThixRescue asks for them only when it reads a disk. It has no cloud (yet).
+            WindowsQuietInstallArguments = "--update",
+            MacBundleName = "ThixRescue.app",
+            MacBundleId = "info.schmoldt.thixrescue",
+            Screenshots =
+            [
+                new AppScreenshot("main-arrays-light.png", "Welche Platte zu welchem Verbund gehört"),
+                new AppScreenshot("main-disks-light.png", "Alle Platten mit Zustand, Anschluss und Verbund"),
+                new AppScreenshot("main-images-light.png", "Eine kranke Platte als Image sichern, mit Karte der Sektoren"),
+                new AppScreenshot("main-rescue-light.png", "Ordner ansehen und Dateien retten"),
+                new AppScreenshot("main-rescue-deleted-light.png", "Gelöschte Dateien in einer verlorenen Partition"),
+                new AppScreenshot("main-rescue-deep-light.png", "Die Tiefensuche nach einer Formatierung"),
+                new AppScreenshot("main-array-build-light.png", "Der Aufbau eines Verbunds, auch ohne Metadaten"),
+                new AppScreenshot("main-labels-light.png", "Etiketten für die Platten"),
+            ],
+        },
+        new ThixApp
+        {
             Id = "thixscribe",
             ShortName = "scribe",
             CloudApp = CloudApps.Scribe,
