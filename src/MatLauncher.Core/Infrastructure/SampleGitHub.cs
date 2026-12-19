@@ -99,7 +99,7 @@ internal sealed class SampleGitHub(IReadOnlyList<ThixApp>? apps = null) : HttpMe
     };
 
     /// <summary>
-    /// The sample state of the snapshots: KommasKorrektus 1.0.31, ThixBar 0.1.25, MatBill 0.1.9, ThixCalc 0.1.1, ThixCleaner 0.1.7, ThixClip 0.1.12 in release (installed: 0.1.9), ThixContacts 0.1.1, ThixData 0.1.1, MatDesk 0.1.1, ThixDock 0.1.7, ThixFlash 0.1.12, ThixFred 0.1.1, MatGate 0.3.5, ThixGlide 0.1.1, ThixMail 0.1.1, MatNote 1.1.1, ThixPdf 0.1.1, MatPhoto 0.1.1, ThixRescue 0.1.14, ThixScribe 0.1.3, ThixSense 0.1.3, ThixShot 0.2.7, ThixShow 0.1.1, ThixSpace 0.1.1, ThixSync 0.1.1, ThixTunnel 0.2.8, ThixWrite 0.1.1, nightlies of all;
+    /// The sample state of the snapshots: KommasKorrektus 1.0.31, ThixBar 0.1.25, MatBill 0.1.9, ThixCalc 0.1.1, ThixCleaner 0.1.7, ThixClip 0.1.12 in release (installed: 0.1.9), ThixContacts 0.1.1, ThixData 0.1.1, MatDesk 0.1.1, ThixDock 0.1.7, ThixFlash 0.1.12, ThixFred 0.1.1, MatGate 0.3.5, ThixGlide 0.1.1, ThixMail 0.1.1, MatNote 1.1.1, ThixPdf 0.1.1, MatPhoto 0.1.1, ThixRescue 0.1.14, ThixScribe 0.1.3, ThixSense 0.1.3, ThixShot 0.2.7, ThixShow 0.1.1, ThixShred 0.1.7, ThixSpace 0.1.1, ThixSync 0.1.1, ThixTunnel 0.2.8, ThixWrite 0.1.1, nightlies of all;
     /// MatNote with install options (<see cref="SampleNoteInstaller"/>), the others as builds without them.
     /// </summary>
     public static SampleGitHub WithSampleReleases()
@@ -156,6 +156,8 @@ internal sealed class SampleGitHub(IReadOnlyList<ThixApp>? apps = null) : HttpMe
         github.Versions[("thixshot", AppVersion.Nightly)] = "nightly-8-20261122";
         github.Versions[("thixshow", AppVersion.Release)] = "0.1.1-20261119";
         github.Versions[("thixshow", AppVersion.Nightly)] = "nightly-2-20261119";
+        github.Versions[("thixshred", AppVersion.Release)] = "0.1.7-20261219";
+        github.Versions[("thixshred", AppVersion.Nightly)] = "nightly-9-20261219";
         github.Versions[("thixspace", AppVersion.Release)] = "0.1.1-20261122";
         github.Versions[("thixspace", AppVersion.Nightly)] = "nightly-2-20261122";
         github.Versions[("thixsync", AppVersion.Release)] = "0.1.1-20261124";
