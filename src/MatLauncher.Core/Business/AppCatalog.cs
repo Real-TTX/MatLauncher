@@ -952,6 +952,42 @@ public static class AppCatalog
         },
         new ThixApp
         {
+            Id = "tapsale",
+            ShortName = "tapsale",
+            CloudApp = CloudApps.TapSale,
+            Features = [AppFeature.Cloud],
+            Name = "TapSale",
+            Tagline = "Die Kasse für Vereine und Veranstaltungen",
+            Description = "Produkte antippen, kassieren, Rückgeld sehen: die Kasse für Sommerfest, Vereinsheim und Basar, für Finger und Tastatur und " +
+                          "im Vollbild für eine feste Theke. Bezahlen mit Ziffernblock, Scheinen und „Passend“, Pfand und Pfandrückgabe, Schichten mit " +
+                          "gezähltem Geld und Differenz. Verkaufslisten mit Kategorien, Farben, Symbolen und Bildern, Verkäufe mit Storno und " +
+                          "CSV-Export, die Auswertung nach Produkt, Tag, Person und Schicht. Ein Verkauf liegt immer zuerst auf dem Computer, auch " +
+                          "ohne Internet. Ganz ohne Konto auf diesem Computer, oder in MatCloud bzw. auf einem eigenen TapSale-Server auf allen " +
+                          "Geräten und mit anderen geteilt, als Verkäufer oder Verwalter. Offene Ladenkasse, kein Aufzeichnungssystem mit TSE.",
+            Icon = "calculator",
+            Repository = "Real-TTX/TapSaleDesktop",
+            Feed = FeedKind.ChannelManifest,
+            ManifestFileName = "tapsale-update.json",
+            WindowsExecutable = "TapSale.exe",
+            WindowsUninstallKey = "TapSale",
+            // TapSaleSetup.exe (the program itself) --update installs or updates without a window and starts TapSale in the tray.
+            WindowsQuietInstallArguments = "--update",
+            MacBundleName = "TapSale.app",
+            MacBundleId = "info.schmoldt.tapsale.desktop",
+            Screenshots =
+            [
+                new AppScreenshot("till-order-light.png", "Die Kasse: Produkte antippen, rechts die Bestellung"),
+                new AppScreenshot("till-payment-light.png", "Bezahlen mit Ziffernblock, Scheinen und Rückgeld"),
+                new AppScreenshot("till-fullscreen-light.png", "Vollbild für eine feste Theke"),
+                new AppScreenshot("till-shift-close-light.png", "Schicht schließen: Soll, gezähltes Geld und Differenz"),
+                new AppScreenshot("report-light.png", "Auswertung nach Produkt, Tag, Person und Schicht"),
+                new AppScreenshot("list-products-light.png", "Produkte einer Verkaufsliste, sortiert durch Ziehen"),
+                new AppScreenshot("list-share-light.png", "Teilen mit Verkäufern und Verwaltern"),
+                new AppScreenshot("settings-connections-light.png", "Dieser Computer, MatCloud und Server zugleich"),
+            ],
+        },
+        new ThixApp
+        {
             Id = "thixtunnel",
             ShortName = "tunnel",
             Name = "ThixTunnel",
