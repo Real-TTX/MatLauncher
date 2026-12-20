@@ -7,7 +7,8 @@ namespace MatLauncher.Core.Business;
 /// <summary>
 /// Tells the apps that MatLauncher keeps them up to date (docs/MANAGED-APPS.md): one small file per installed app in
 /// %LOCALAPPDATA%\Thix\MatLauncher\managed\&lt;app id&gt;.json (macOS: ~/Library/Application Support/Thix/MatLauncher/managed). While its file is
-/// there and names a launcher that exists, an app does not update itself: its own updater says "Updates kommen über den MatLauncher" and
+/// there, names a launcher that exists and names the app's own program (<c>executable</c>: the exe, on macOS the bundle), an app does not update
+/// itself: its own updater (LauncherLink in the app, a copy of tools/app-side/LauncherLink.cs) says "Updates kommen über den MatLauncher" and
 /// opens the app's page in the launcher with <c>&lt;executable&gt; --show-app &lt;app id&gt;</c>. The launcher writes the file after every detection
 /// for every installed app and removes it for every app that is gone; removing the launcher removes the folder, and a launcher that is gone
 /// anyway (deleted on macOS) makes the apps update themselves again. Only the installed launcher writes: a development run or one with a data
@@ -66,18 +67,18 @@ public static class ManagedApps
     /// After a detection: a file for every installed app, none for the others. Only the installed launcher changes anything (a development
     /// run would otherwise point the apps at itself, or take their files away).
     /// </summary>
-    public static void Sync(IEnumerable<(ThixApp App, bool IsInstalled)> apps)
+    public static void Sync(IEnumerable<(ThixApp App, InstalledApp? Installed)> apps)
     {
         if (Launcher is not { } launcher)
         {
             return;
         }
 
-        foreach (var (app, isInstalled) in apps)
+        foreach (var (app, installed) in apps)
         {
-            if (isInstalled)
+            if (installed is not null)
             {
-                Write(app, launcher);
+                Write(app, installed, launcher);
             }
             else
             {
@@ -87,11 +88,11 @@ public static class ManagedApps
     }
 
     /// <summary>Right after an install or update: the app's file (it may start before the next detection).</summary>
-    public static void Mark(ThixApp app)
+    public static void Mark(ThixApp app, InstalledApp installed)
     {
         if (Launcher is { } launcher)
         {
-            Write(app, launcher);
+            Write(app, installed, launcher);
         }
     }
 
@@ -129,8 +130,10 @@ public static class ManagedApps
         }
     }
 
-    /// <summary>The file as an app reads it: the launcher named, or null (none, another format, broken).</summary>
-    public static string? Read(string appId)
+    /// <summary>The launcher the file names, or null (none, another format, broken). Tests and the self test; the apps read it with LauncherLink.</summary>
+    public static string? Read(string appId) => ReadEntry(appId)?.Launcher;
+
+    private static (string Launcher, string? Executable)? ReadEntry(string appId)
     {
         try
         {
@@ -144,8 +147,8 @@ public static class ManagedApps
             return root.ValueKind == JsonValueKind.Object
                    && root.TryGetProperty("format", out var format) && format.ValueKind == JsonValueKind.Number && format.GetInt32() == Format
                    && root.TryGetProperty("app", out var app) && app.GetString() == appId
-                   && root.TryGetProperty("launcher", out var launcher) && launcher.ValueKind == JsonValueKind.String
-                ? launcher.GetString()
+                   && root.TryGetProperty("launcher", out var launcher) && launcher.GetString() is { Length: > 0 } path
+                ? (path, root.TryGetProperty("executable", out var executable) && executable.ValueKind == JsonValueKind.String ? executable.GetString() : null)
                 : null;
         }
         catch (Exception exception) when (exception is IOException or UnauthorizedAccessException or JsonException or InvalidOperationException or FormatException)
@@ -154,16 +157,16 @@ public static class ManagedApps
         }
     }
 
-    private static void Write(ThixApp app, string launcher)
+    private static void Write(ThixApp app, InstalledApp installed, string launcher)
     {
-        if (!IsSafeId(app.Id))
+        if (!IsSafeId(app.Id) || installed.Executable is not { Length: > 0 } executable)
         {
-            return;
+            return; // without its program the app could not find its file anyway
         }
 
         try
         {
-            if (Read(app.Id) == launcher)
+            if (ReadEntry(app.Id) is { } entry && entry.Launcher == launcher && entry.Executable == executable)
             {
                 return; // unchanged: no write after every detection
             }
@@ -178,6 +181,7 @@ public static class ManagedApps
                 json.WriteNumber("format", Format);
                 json.WriteString("app", app.Id);
                 json.WriteString("launcher", launcher);
+                json.WriteString("executable", executable);
                 json.WriteStartArray("showApp");
                 json.WriteStringValue(ShowAppArgument);
                 json.WriteStringValue(app.Id);

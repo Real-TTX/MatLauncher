@@ -28,4 +28,9 @@
     <ProjectReference Include="..\..\src\MatLauncher.Core\MatLauncher.Core.csproj" />
   </ItemGroup>
 
+  <ItemGroup>
+    <!-- the copy every app carries (docs/MANAGED-APPS.md): tested against the files ManagedApps writes -->
+    <Compile Include="..\..\tools\app-side\LauncherLink.cs" Link="AppSide\LauncherLink.cs" />
+  </ItemGroup>
+
 </Project>

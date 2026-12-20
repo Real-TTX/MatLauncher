@@ -551,7 +551,7 @@ public static class AppService
             }
 
             Log.Info($"{app.Id} is installed: {now.VersionText} in {now.Location}");
-            ManagedApps.Mark(app);
+            ManagedApps.Mark(app, now);
             LetGo(app.Id);
             return cloudAccount;
         }
@@ -912,7 +912,7 @@ public static class AppService
         }
 
         CatalogService.ForgetUninstalled(installed);
-        ManagedApps.Sync(Everything().Where(app => detected.Contains(app.Id)).Select(app => (app, installed.Contains(app.Id))));
+        ManagedApps.Sync(Everything().Where(app => detected.Contains(app.Id)).Select(app => (app, InstalledOf(app))));
     }
 
     /// <summary>Every app the launcher may find on this computer: the built-in ones and every personal one it knows (also hidden ones).</summary>
@@ -920,6 +920,15 @@ public static class AppService
     {
         var known = CatalogService.KnownApps;
         return known.Count == 0 ? AppCatalog.Apps : [.. AppCatalog.Apps, .. known];
+    }
+
+    /// <summary>What is known of the app's installation (takes <see cref="Gate"/>).</summary>
+    private static InstalledApp? InstalledOf(ThixApp app)
+    {
+        lock (Gate)
+        {
+            return Entries.TryGetValue(app.Id, out var entry) ? entry.Installed : null;
+        }
     }
 
     /// <summary>The ids of the installed apps (under <see cref="Gate"/>).</summary>
