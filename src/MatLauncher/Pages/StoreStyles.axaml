@@ -1,0 +1,149 @@
+<Styles xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:mat="using:MatDesktop"
+        xmlns:controls="using:MatLauncher.Controls">
+  <!--
+    The parts of the store (StorePage, and the rows on an app's page): the bar of the categories, the banner, the compact row of an app
+    (StoreRow), a collection (CollectionCard). Every colour is a token of MatDesktop's theme; only the banner and the collections stand on the
+    colour of their app (AppColors), with white on it in both themes.
+  -->
+
+  <!-- The bar of the categories: pills, the current one filled with the accent -->
+  <Style Selector="Button.store-category">
+    <Setter Property="MinHeight" Value="32" />
+    <Setter Property="Height" Value="32" />
+    <Setter Property="Padding" Value="13,0" />
+    <Setter Property="Margin" Value="0,0,6,6" />
+    <Setter Property="CornerRadius" Value="16" />
+    <Setter Property="FontSize" Value="{DynamicResource Mat.FontSizeSm}" />
+    <Setter Property="Background" Value="{DynamicResource Mat.Surface2}" />
+    <Setter Property="BorderBrush" Value="Transparent" />
+  </Style>
+  <Style Selector="Button.store-category.current">
+    <Setter Property="Background" Value="{DynamicResource Mat.Accent}" />
+    <Setter Property="Foreground" Value="{DynamicResource Mat.OnAccent}" />
+    <Setter Property="FontWeight" Value="SemiBold" />
+  </Style>
+  <Style Selector="Button.store-category.current:pointerover /template/ Border#Frame">
+    <Setter Property="Background" Value="{DynamicResource Mat.AccentHover}" />
+  </Style>
+
+  <!-- An app as a compact row: the frame comes under the pointer, so a section of rows stays calm -->
+  <Style Selector="Button.store-row">
+    <Setter Property="Background" Value="Transparent" />
+    <Setter Property="BorderBrush" Value="Transparent" />
+    <Setter Property="Height" Value="NaN" />
+    <Setter Property="MinHeight" Value="76" />
+    <Setter Property="FontWeight" Value="Normal" />
+    <Setter Property="Padding" Value="10,11" />
+    <Setter Property="CornerRadius" Value="{DynamicResource Mat.RadiusXl}" />
+    <Setter Property="HorizontalAlignment" Value="Stretch" />
+    <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+    <Setter Property="Cursor" Value="Hand" />
+  </Style>
+  <Style Selector="Button.store-row:pointerover /template/ Border#Frame">
+    <Setter Property="Background" Value="{DynamicResource Mat.Surface2}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource Mat.Border}" />
+  </Style>
+  <Style Selector="Button.store-action">
+    <Setter Property="Width" Value="36" />
+    <Setter Property="Height" Value="36" />
+    <Setter Property="MinHeight" Value="36" />
+    <Setter Property="Padding" Value="0" />
+    <Setter Property="CornerRadius" Value="18" />
+    <Setter Property="Background" Value="{DynamicResource Mat.Surface2}" />
+    <Setter Property="BorderBrush" Value="Transparent" />
+    <Setter Property="Foreground" Value="{DynamicResource Mat.TextMuted}" />
+  </Style>
+  <Style Selector="Button.store-action.primary">
+    <Setter Property="Background" Value="{DynamicResource Mat.AccentSoft}" />
+    <Setter Property="Foreground" Value="{DynamicResource Mat.AccentText}" />
+  </Style>
+  <Style Selector="Button.store-action:pointerover /template/ Border#Frame">
+    <Setter Property="Background" Value="{DynamicResource Mat.Accent}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource Mat.Accent}" />
+  </Style>
+  <Style Selector="Button.store-action:pointerover">
+    <Setter Property="Foreground" Value="{DynamicResource Mat.OnAccent}" />
+  </Style>
+  <Style Selector="Border.new-badge">
+    <Setter Property="Background" Value="{DynamicResource Mat.AccentSoft}" />
+    <Setter Property="CornerRadius" Value="{DynamicResource Mat.RadiusPill}" />
+    <Setter Property="Padding" Value="7,1" />
+    <Setter Property="TextElement.FontSize" Value="{DynamicResource Mat.FontSizeXs}" />
+    <Setter Property="TextElement.FontWeight" Value="SemiBold" />
+    <Setter Property="TextElement.Foreground" Value="{DynamicResource Mat.AccentText}" />
+  </Style>
+
+  <!-- A collection: its ground comes from AppColors, so the frame keeps it under the pointer and the card rises instead -->
+  <Style Selector="Button.collection-card">
+    <Setter Property="Height" Value="156" />
+    <Setter Property="FontWeight" Value="Normal" />
+    <Setter Property="Padding" Value="18,16" />
+    <Setter Property="CornerRadius" Value="{DynamicResource Mat.RadiusXl}" />
+    <Setter Property="BorderThickness" Value="0" />
+    <Setter Property="HorizontalAlignment" Value="Stretch" />
+    <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+    <Setter Property="VerticalContentAlignment" Value="Stretch" />
+    <Setter Property="Cursor" Value="Hand" />
+    <Setter Property="RenderTransform" Value="scale(1)" />
+    <Setter Property="Transitions">
+      <Transitions>
+        <TransformOperationsTransition Property="RenderTransform" Duration="0:0:0.16" Easing="CubicEaseOut" />
+      </Transitions>
+    </Setter>
+  </Style>
+  <Style Selector="Button.collection-card:pointerover">
+    <Setter Property="RenderTransform" Value="scale(1.015)" />
+  </Style>
+  <Style Selector="Button.collection-card:pointerover /template/ Border#Frame, Button.collection-card:pressed /template/ Border#Frame">
+    <Setter Property="Background" Value="{Binding $parent[Button].Background}" />
+  </Style>
+
+  <!-- The buttons on the banner: white with the app's colour as ink, and clear with a white line -->
+  <Style Selector="Button.banner-primary">
+    <Setter Property="Background" Value="{x:Static controls:BannerBrushes.White}" />
+    <Setter Property="BorderBrush" Value="{x:Static controls:BannerBrushes.White}" />
+    <Setter Property="FontWeight" Value="SemiBold" />
+  </Style>
+  <Style Selector="Button.banner-primary:pointerover /template/ Border#Frame, Button.banner-primary:pressed /template/ Border#Frame">
+    <Setter Property="Background" Value="{x:Static controls:BannerBrushes.WhiteSoft}" />
+    <Setter Property="BorderBrush" Value="{x:Static controls:BannerBrushes.WhiteSoft}" />
+  </Style>
+  <Style Selector="Button.banner-clear">
+    <Setter Property="Background" Value="{x:Static controls:BannerBrushes.Veil}" />
+    <Setter Property="BorderBrush" Value="{x:Static controls:BannerBrushes.Line}" />
+    <Setter Property="Foreground" Value="{x:Static controls:BannerBrushes.White}" />
+  </Style>
+  <Style Selector="Button.banner-clear:pointerover /template/ Border#Frame, Button.banner-clear:pressed /template/ Border#Frame">
+    <Setter Property="Background" Value="{x:Static controls:BannerBrushes.VeilStrong}" />
+    <Setter Property="BorderBrush" Value="{x:Static controls:BannerBrushes.White}" />
+  </Style>
+  <!-- The dots under the banner: the current app's is a longer one -->
+  <Style Selector="Button.banner-dot">
+    <Setter Property="Width" Value="9" />
+    <Setter Property="Height" Value="9" />
+    <Setter Property="MinHeight" Value="9" />
+    <Setter Property="Padding" Value="0" />
+    <Setter Property="CornerRadius" Value="5" />
+    <Setter Property="BorderThickness" Value="0" />
+    <Setter Property="Background" Value="{x:Static controls:BannerBrushes.Line}" />
+    <Setter Property="Cursor" Value="Hand" />
+    <Setter Property="Transitions">
+      <Transitions>
+        <DoubleTransition Property="Width" Duration="0:0:0.16" Easing="CubicEaseOut" />
+      </Transitions>
+    </Setter>
+  </Style>
+  <Style Selector="Button.banner-dot.current">
+    <Setter Property="Width" Value="26" />
+    <Setter Property="Background" Value="{x:Static controls:BannerBrushes.White}" />
+  </Style>
+  <Style Selector="Button.banner-dot:pointerover /template/ Border#Frame">
+    <Setter Property="Background" Value="{x:Static controls:BannerBrushes.White}" />
+  </Style>
+  <Style Selector="ProgressBar.banner-progress">
+    <Setter Property="Foreground" Value="{x:Static controls:BannerBrushes.White}" />
+    <Setter Property="Background" Value="{x:Static controls:BannerBrushes.Line}" />
+  </Style>
+</Styles>

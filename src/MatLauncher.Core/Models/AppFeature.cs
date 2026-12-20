@@ -38,7 +38,7 @@ public static class AppFeatures
     /// <summary>One sentence for the tool tip of the chip, in the language of the launcher.</summary>
     public static string Description(AppFeature feature) => Description(feature, IsGerman);
 
-    /// <summary>One sentence in German (the catalog of the website, <see cref="Business.WebCatalog"/>) or English.</summary>
+    /// <summary>One sentence in German (as docs/catalog.json has it for the website) or English.</summary>
     public static string Description(AppFeature feature, bool german) => feature switch
     {
         AppFeature.Cloud => german ? "Synchronisiert über MatCloud auf allen Geräten" : "Syncs through MatCloud on all your devices",

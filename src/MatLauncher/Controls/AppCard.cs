@@ -150,6 +150,9 @@ public sealed class AppCard : Decorator
         Child = new MatIcon { Icon = "star", IsFilled = true, Size = 11, HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center },
     };
 
+    /// <summary>A breath of the app's colour over the band of a tile without a cover (the library).</summary>
+    private readonly Border _wash = new() { IsHitTestVisible = false };
+
     private Panel _pictureArea = new();
     private Panel? _tileMark;
     private Cursor? _hand;
@@ -624,6 +627,12 @@ public sealed class AppCard : Decorator
             poster.Children.Add(new FadePanel { Height = CoverHeight, VerticalAlignment = VerticalAlignment.Top, FadeLength = 64, Children = { _cover, shade } });
         }
 
+        else
+        {
+            Detach(_wash);
+            poster.Children.Add(_wash);
+        }
+
         // The ring of the chosen tile: the card's own line plus this one make the accent stand out on covers too.
         var selectionRing = new Border { IsHitTestVisible = false };
         selectionRing.Classes.Add("tile-ring");
@@ -895,7 +904,12 @@ public sealed class AppCard : Decorator
         item.RaiseEvent(new RoutedEventArgs(MenuItem.ClickEvent));
     }
 
-    private void ShowTheme() => Classes.Set("dark", ActualThemeVariant == ThemeVariant.Dark);
+    private void ShowTheme()
+    {
+        var dark = ActualThemeVariant == ThemeVariant.Dark;
+        Classes.Set("dark", dark);
+        _wash.Background = AppColors.Wash(App.Accent, dark);
+    }
 
     /// <summary>A new picture part (the old one leaves with the old layout): a click starts the app, a double click there is the same click.</summary>
     private Panel NewPictureArea()
@@ -1017,7 +1031,7 @@ public sealed class AppCard : Decorator
         {
             _ when Ui.IsNoLongerGranted(status) => true,
             AppState.Installed => Mode == AppCardMode.Store,
-            AppState.NotInstalled => status.Latest is null,
+            AppState.NotInstalled => status.Latest is null || Mode == AppCardMode.Store && StateBadge.IsNews(status),
             _ => true,
         });
     }

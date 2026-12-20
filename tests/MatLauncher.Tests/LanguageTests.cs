@@ -86,8 +86,31 @@ public sealed partial class LanguageTests : IDisposable
             window.Apps.ShowView(AppsView.Tiles, remember: false);
             window.ShowApps(AppFilter.Updates);
             await Look(window, $"Updates, {signedIn}");
-            window.ShowStore("matnote");
+            window.ShowStore();
+            window.Store.ShowHome();
             await Look(window, $"Store, {signedIn}");
+            foreach (var category in StoreFront.Categories())
+            {
+                window.Store.ShowCategory(category.Id);
+                await Look(window, $"Store, {category.Id}, {signedIn}");
+            }
+
+            foreach (var collection in StoreFront.Collections())
+            {
+                window.Store.ShowCollection(collection.Id);
+                await Look(window, $"Store, {collection.Id}, {signedIn}");
+            }
+
+            window.Store.ShowAll();
+            window.Store.Select("matnote");
+            await Look(window, $"Store, all apps, {signedIn}");
+            foreach (var search in new[] { "Excel", "Exel", "invoice Excel", "zzzz" })
+            {
+                window.Store.SearchBox.Text = search;
+                await Look(window, $"Store, search for {search}, {signedIn}");
+            }
+
+            window.Store.ShowHome();
             foreach (var app in new[] { "thixclip", "matnote", "thixlab" }.Where(id => AppService.Find(id) is not null))
             {
                 window.ShowDetails(app);

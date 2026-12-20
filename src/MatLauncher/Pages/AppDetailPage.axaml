@@ -11,6 +11,7 @@
     Änderungen – the newest commits on GitHub – | Details).
   -->
   <UserControl.Styles>
+    <StyleInclude Source="avares://MatLauncher/Pages/StoreStyles.axaml" />
     <Style Selector="Button.thumbnail">
       <Setter Property="Padding" Value="0" />
       <Setter Property="BorderThickness" Value="2" />
@@ -39,8 +40,10 @@
         </Button>
 
         <!-- The header card: the app and its actions -->
-        <Border Theme="{StaticResource MatCard}" Padding="22">
-          <StackPanel Spacing="18">
+        <Border Theme="{StaticResource MatCard}" Padding="0" CornerRadius="{DynamicResource Mat.RadiusXl}" ClipToBounds="True">
+          <Panel>
+          <Border x:Name="HeaderWash" IsHitTestVisible="False" />
+          <StackPanel Spacing="18" Margin="22">
             <Grid ColumnDefinitions="Auto,*,Auto">
               <!-- The star of an installed app, top right of the card: "Zu Favoriten" – the title bar and the tray start it –, "Favorit" in the accent's tint once set -->
               <Button Grid.Column="2" x:Name="FavoriteButton" Classes="favorite-toggle" Click="OnFavoriteClick" VerticalAlignment="Top" Margin="16,0,0,0">
@@ -52,6 +55,8 @@
                 <Grid ColumnDefinitions="*,Auto" HorizontalAlignment="Left">
                   <TextBlock x:Name="NameText" FontSize="{DynamicResource Mat.FontSize2xl}" FontWeight="SemiBold" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
                   <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8" Margin="12,2,0,0" VerticalAlignment="Center">
+                    <!-- the category: a click shows its apps in the store -->
+                    <Button x:Name="CategoryButton" Classes="store-category" Background="{DynamicResource Mat.Surface}" BorderBrush="{DynamicResource Mat.Border}" Margin="0" Height="24" MinHeight="24" Padding="10,0" FontSize="{DynamicResource Mat.FontSizeXs}" Click="OnCategoryClick" />
                     <controls:FeatureChips x:Name="Features" />
                     <!-- a personal app: granted to the account, not in the public store -->
                     <Border x:Name="PersonalChip" IsVisible="False" VerticalAlignment="Center" Padding="8,2" CornerRadius="999"
@@ -92,6 +97,7 @@
               </Button>
             </controls:ActionBar>
           </StackPanel>
+          </Panel>
         </Border>
 
         <controls:InfoBar x:Name="PageMessage" Margin="0" />
@@ -162,6 +168,12 @@
             </Border>
           </TabItem>
         </TabControl>
+
+        <!-- What goes well with the app (StoreFront.Related) -->
+        <StackPanel x:Name="RelatedSection" Spacing="8" Margin="0,8,0,0">
+          <TextBlock Text="{mat:T Passt gut dazu, Goes well with it}" FontSize="{DynamicResource Mat.FontSizeLg}" FontWeight="SemiBold" />
+          <controls:ColumnsPanel x:Name="RelatedRows" MinColumnWidth="320" MaxColumns="2" Gap="4" Margin="-10,0,0,0" />
+        </StackPanel>
       </StackPanel>
     </ScrollViewer>
   </Border>

@@ -417,7 +417,7 @@ internal static partial class PersonalAppRules
     private static partial Regex BundleIdPattern();
 
     [GeneratedRegex(@"^(--?|/)[A-Za-z0-9][A-Za-z0-9=._:-]*( (--?|/)[A-Za-z0-9][A-Za-z0-9=._:-]*)*$", RegexOptions.CultureInvariant)]
-    private static partial Regex QuietArgumentsPattern();
+    internal static partial Regex QuietArgumentsPattern();
 
     [GeneratedRegex("^[a-z]{2,20}$", RegexOptions.CultureInvariant)]
     private static partial Regex CloudAppPattern();

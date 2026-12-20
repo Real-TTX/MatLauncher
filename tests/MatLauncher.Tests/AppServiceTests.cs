@@ -363,51 +363,18 @@ public sealed class AppServiceTests
         data.System.Add(AppCatalog.Find("matnote")!, "1.0.1-20261115");
         await AppService.RefreshAsync();
 
-        Assert.Equal(["KommasKorrektus", "MatBill", "MatDesk", "MatDo", "MatDrive", "MatGate", "MatNote", "MatPaper", "MatPhoto", "TapSale", "ThixBar", "ThixCalc", "ThixCalendar", "ThixCleaner", "ThixClip", "ThixContacts", "ThixData", "ThixDock", "ThixFlash", "ThixFred", "ThixGit", "ThixGlide", "ThixMail", "ThixPdf", "ThixRescue", "ThixScribe", "ThixSense", "ThixShot", "ThixShow", "ThixShred", "ThixSpace", "ThixSync", "ThixTunnel", "ThixWrite"], Names(new AppQuery()));
-        Assert.Equal(["MatNote", "KommasKorrektus", "MatBill", "MatDesk", "MatDo", "MatDrive", "MatGate", "MatPaper", "MatPhoto", "TapSale", "ThixBar", "ThixCalc", "ThixCalendar", "ThixCleaner", "ThixClip", "ThixContacts", "ThixData", "ThixDock", "ThixFlash", "ThixFred", "ThixGit", "ThixGlide", "ThixMail", "ThixPdf", "ThixRescue", "ThixScribe", "ThixSense", "ThixShot", "ThixShow", "ThixShred", "ThixSpace", "ThixSync", "ThixTunnel", "ThixWrite"], Names(new AppQuery(Sort: AppSort.State)));
+        var byName = AppCatalog.Apps.Select(app => app.Name).Order(StringComparer.CurrentCultureIgnoreCase).ToList();
+        Assert.Equal(byName, Names(new AppQuery()));
+        Assert.Equal(["MatNote", .. byName.Where(name => name != "MatNote")], Names(new AppQuery(Sort: AppSort.State)));
         Assert.Equal(["MatNote"], Names(new AppQuery(Filter: AppFilter.Installed)));
         Assert.Equal(["MatNote"], Names(new AppQuery(Filter: AppFilter.Updates)));
-        Assert.Equal(["KommasKorrektus", "MatBill", "MatDesk", "MatDo", "MatDrive", "MatGate", "MatPaper", "MatPhoto", "TapSale", "ThixBar", "ThixCalc", "ThixCalendar", "ThixCleaner", "ThixClip", "ThixContacts", "ThixData", "ThixDock", "ThixFlash", "ThixFred", "ThixGit", "ThixGlide", "ThixMail", "ThixPdf", "ThixRescue", "ThixScribe", "ThixSense", "ThixShot", "ThixShow", "ThixShred", "ThixSpace", "ThixSync", "ThixTunnel", "ThixWrite"], Names(new AppQuery(Filter: AppFilter.NotInstalled)));
-        // ThixDock opens a terminal in a container
-        Assert.Equal(["MatGate", "ThixDock", "ThixFred"], Names(new AppQuery("terminal")));
-        Assert.Equal(["ThixShot"], Names(new AppQuery("screenshot")));
-        // ThixDock reaches further engines over SSH, ThixFlash switches SSH on for a Raspberry Pi
-        Assert.Equal(["MatGate", "ThixDock", "ThixFlash", "ThixTunnel"], Names(new AppQuery("ssh")));
-        Assert.Equal(["MatGate"], Names(new AppQuery("remote desktop")));
-        // MatGate shares the clipboard with a remote desktop, ThixGlide takes it to the computer the mouse glides to
-        Assert.Equal(["MatGate", "ThixClip", "ThixGlide"], Names(new AppQuery("zwischenablage")));
-        Assert.Equal(["MatNote"], Names(new AppQuery("markdown")));
-        Assert.Equal(["ThixDock"], Names(new AppQuery("docker")));
-        Assert.Equal(["ThixDock"], Names(new AppQuery("compose")));
-        Assert.Equal(["ThixRescue"], Names(new AppQuery("bitlocker")));
-        Assert.Equal(["ThixRescue"], Names(new AppQuery("datenrettung")));
-        Assert.Equal(["ThixShred"], Names(new AppQuery("gutmann")));
-        Assert.Equal(["ThixShred"], Names(new AppQuery("löschzertifikat")));
-        Assert.Equal(["ThixScribe"], Names(new AppQuery("roman")));
-        Assert.Equal(["ThixScribe"], Names(new AppQuery("normseite")));
-        // ThixMail shows the calendar of the account too
-        Assert.Equal(["ThixCalendar", "ThixMail"], Names(new AppQuery("kalender")));
-        Assert.Equal(["MatPaper", "ThixWrite"], Names(new AppQuery("dokument")));
-        // ThixData keeps its records in tables too
-        Assert.Equal(["ThixCalc", "ThixData"], Names(new AppQuery("tabellen")));
-        Assert.Equal(["ThixShow"], Names(new AppQuery("präsentation")));
-        Assert.Equal(["ThixShow"], Names(new AppQuery("powerpoint")));
-        Assert.Equal(["ThixShow"], Names(new AppQuery("folien")));
-        Assert.Equal(["ThixShow"], Names(new AppQuery("pptx")));
-        Assert.Equal(["ThixContacts"], Names(new AppQuery("kontakte")));
-        Assert.Equal(["ThixContacts"], Names(new AppQuery("adressbuch")));
-        Assert.Equal(["ThixContacts"], Names(new AppQuery("vcard")));
-        Assert.Equal(["ThixMail"], Names(new AppQuery("e-mail")));
-        Assert.Equal(["ThixMail"], Names(new AppQuery("imap")));
-        Assert.Equal(["ThixMail"], Names(new AppQuery("smtp")));
-        Assert.Equal(["ThixCleaner"], Names(new AppQuery("cookies")));
-        Assert.Equal(["ThixCleaner", "ThixGit"], Names(new AppQuery("rückgängig")));
-        Assert.Equal(["ThixBar"], Names(new AppQuery("UniFi")));
-        Assert.Equal(["MatBill"], Names(new AppQuery("ZUGFeRD")));
-        Assert.Equal(["ThixData"], Names(new AppQuery("SQLite")));
-        Assert.Equal(["MatDesk", "TapSale", "ThixGlide"], Names(new AppQuery("Tastatur")));
-        Assert.Equal(["TapSale"], Names(new AppQuery("Barverkäufe")));
-        Assert.Equal(["MatDesk"], Names(new AppQuery("Fernwartung")));
+        Assert.Equal(byName.Where(name => name != "MatNote"), Names(new AppQuery(Filter: AppFilter.NotInstalled)));
+
+        // a search ranks: the best hit first whatever the order (StoreSearchTests), within the filter
+        Assert.Equal("ThixCalendar", Names(new AppQuery("kalender"))[0]);
+        Assert.Contains("ThixMail", Names(new AppQuery("kalender")));
+        Assert.Equal(["MatNote"], Names(new AppQuery("markdown", AppFilter.Installed)));
+        Assert.Empty(Names(new AppQuery("kalender", AppFilter.Installed)));
 
         static List<string> Names(AppQuery query) => AppService.Query(query).Select(status => status.App.Name).ToList();
     }

@@ -1,5 +1,6 @@
 {
   "format": 1,
+  "updatedAt": "2026-12-19T23:35:14Z",
   "launcher": {
     "name": "MatLauncher",
     "repository": "Real-TTX/MatLauncher",
@@ -7,6 +8,275 @@
     "icon": "https://raw.githubusercontent.com/Real-TTX/MatLauncher/main/src/MatLauncher/Assets/logo-256.png",
     "project": "https://github.com/Real-TTX/MatLauncher"
   },
+  "categories": [
+    {
+      "id": "office",
+      "icon": "briefcase",
+      "name": {
+        "de": "Büro",
+        "en": "Office"
+      },
+      "text": {
+        "de": "Texte, Tabellen, Präsentationen, Mail und Kalender – öffnet, was aus Word, Excel und PowerPoint kommt.",
+        "en": "Documents, spreadsheets, presentations, mail and calendar – opens what comes from Word, Excel and PowerPoint."
+      }
+    },
+    {
+      "id": "organize",
+      "icon": "folder",
+      "name": {
+        "de": "Organisation",
+        "en": "Organization"
+      },
+      "text": {
+        "de": "Notizen, Aufgaben und Dateien an einem Platz, auf allen Computern gleich.",
+        "en": "Notes, tasks and files in one place, the same on every computer."
+      }
+    },
+    {
+      "id": "business",
+      "icon": "dollar",
+      "name": {
+        "de": "Geschäft",
+        "en": "Business"
+      },
+      "text": {
+        "de": "Rechnungen schreiben und kassieren.",
+        "en": "Write invoices and take payments."
+      }
+    },
+    {
+      "id": "creative",
+      "icon": "palette",
+      "name": {
+        "de": "Foto & Text",
+        "en": "Photo & writing"
+      },
+      "text": {
+        "de": "Fotos entwickeln, den Bildschirm aufnehmen, Bücher schreiben.",
+        "en": "Develop photos, record the screen, write books."
+      }
+    },
+    {
+      "id": "everyday",
+      "icon": "sparkles",
+      "name": {
+        "de": "Alltag",
+        "en": "Everyday"
+      },
+      "text": {
+        "de": "Kleine Helfer, die immer laufen und jeden Tag Zeit sparen.",
+        "en": "Small helpers that always run and save time every day."
+      }
+    },
+    {
+      "id": "system",
+      "icon": "wrench",
+      "name": {
+        "de": "System",
+        "en": "System"
+      },
+      "text": {
+        "de": "Den Computer aufräumen, überwachen und neu aufsetzen.",
+        "en": "Clean up, monitor and set up the computer."
+      }
+    },
+    {
+      "id": "server",
+      "icon": "server",
+      "name": {
+        "de": "Server & Code",
+        "en": "Servers & code"
+      },
+      "text": {
+        "de": "Fernzugriff, Container und Git – für alle, die Server und Software betreuen.",
+        "en": "Remote access, containers and Git – for everybody who looks after servers and software."
+      }
+    }
+  ],
+  "collections": [
+    {
+      "id": "essentials",
+      "icon": "star",
+      "accent": "#4e08dd",
+      "name": {
+        "de": "Grundausstattung",
+        "en": "Essentials"
+      },
+      "text": {
+        "de": "Was auf jeden neuen Computer gehört",
+        "en": "What every new computer needs"
+      },
+      "apps": [
+        "thixclip",
+        "thixfred",
+        "thixshot",
+        "thixpdf",
+        "thixcleaner",
+        "thixbar"
+      ]
+    },
+    {
+      "id": "officesuite",
+      "icon": "briefcase",
+      "accent": "#1450b0",
+      "name": {
+        "de": "Das ganze Büro",
+        "en": "The whole office"
+      },
+      "text": {
+        "de": "Schreiben, rechnen, vortragen, mailen",
+        "en": "Write, calculate, present, mail"
+      },
+      "apps": [
+        "thixwrite",
+        "thixcalc",
+        "thixshow",
+        "thixmail",
+        "thixcalendar",
+        "thixcontacts",
+        "thixpdf",
+        "thixdata"
+      ]
+    },
+    {
+      "id": "paperless",
+      "icon": "archive",
+      "accent": "#007324",
+      "name": {
+        "de": "Papierlos",
+        "en": "Paperless"
+      },
+      "text": {
+        "de": "Belege und Dokumente im Griff",
+        "en": "Receipts and documents under control"
+      },
+      "apps": [
+        "matpaper",
+        "matdrive",
+        "matbill",
+        "thixpdf",
+        "matnote",
+        "thixsync"
+      ]
+    },
+    {
+      "id": "homelab",
+      "icon": "server",
+      "accent": "#0d6179",
+      "name": {
+        "de": "Homelab",
+        "en": "Homelab"
+      },
+      "text": {
+        "de": "Server, Container und Netzwerk",
+        "en": "Servers, containers and network"
+      },
+      "apps": [
+        "matgate",
+        "thixdock",
+        "thixtunnel",
+        "matdesk",
+        "thixflash",
+        "thixsense",
+        "thixgit"
+      ]
+    }
+  ],
+  "spotlights": [
+    {
+      "app": "matphoto",
+      "title": {
+        "de": "Deine Fotos bleiben deine Dateien",
+        "en": "Your photos stay your files"
+      },
+      "text": {
+        "de": "Sortieren, entwickeln und exportieren wie in Lightroom – ohne Katalog, den nur ein Computer lesen kann.",
+        "en": "Sort, develop and export like in Lightroom – without a catalog only one computer can read."
+      }
+    },
+    {
+      "app": "thixwrite",
+      "title": {
+        "de": "Schreiben, wie du es gewohnt bist",
+        "en": "Write the way you are used to"
+      },
+      "text": {
+        "de": "Menüband, Formatvorlagen und echte Seiten. Word-Dokumente öffnet und speichert ThixWrite direkt.",
+        "en": "Ribbon, styles and real pages. ThixWrite opens and saves Word documents directly."
+      }
+    },
+    {
+      "app": "thixclip",
+      "title": {
+        "de": "Nie wieder etwas zweimal kopieren",
+        "en": "Never copy anything twice again"
+      },
+      "text": {
+        "de": "Alles, was du kopierst, bleibt im Verlauf – Texte, Links und Bilder samt erkanntem Text.",
+        "en": "Everything you copy stays in the history – texts, links and pictures with their recognized text."
+      }
+    },
+    {
+      "app": "matdrive",
+      "title": {
+        "de": "Ein Ordner, auf jedem Computer gleich",
+        "en": "One folder, the same on every computer"
+      },
+      "text": {
+        "de": "Wie Dropbox, aber in deiner Ablage: Änderungen sind in Sekunden überall.",
+        "en": "Like Dropbox, but in your own storage: changes are everywhere within seconds."
+      }
+    },
+    {
+      "app": "thixglide",
+      "title": {
+        "de": "Eine Maus für den ganzen Schreibtisch",
+        "en": "One mouse for the whole desk"
+      },
+      "text": {
+        "de": "Den Zeiger über den Bildschirmrand schieben und am Notebook daneben weiterarbeiten, Windows und Mac gemischt.",
+        "en": "Move the pointer over the edge of the screen and go on working on the notebook beside it, Windows and Mac mixed."
+      }
+    },
+    {
+      "app": "thixcleaner",
+      "title": {
+        "de": "Aufräumen ohne Risiko",
+        "en": "Clean up without risk"
+      },
+      "text": {
+        "de": "Ein Klick zeigt, was sich lohnt. Alles wird vorher gesichert und lässt sich zurücknehmen.",
+        "en": "One click shows what is worth it. Everything is backed up first and can be undone."
+      }
+    }
+  ],
+  "searches": [
+    {
+      "de": "PDF unterschreiben",
+      "en": "Sign a PDF"
+    },
+    {
+      "de": "Screenshot",
+      "en": "Screenshot"
+    },
+    {
+      "de": "Rechnung schreiben",
+      "en": "Invoice"
+    },
+    {
+      "de": "Datensicherung",
+      "en": "Backup"
+    },
+    {
+      "de": "Speicherplatz",
+      "en": "Disk space"
+    },
+    {
+      "de": "Fernwartung",
+      "en": "Remote support"
+    }
+  ],
   "apps": [
     {
       "id": "kommaskorrektus",
@@ -14,11 +284,38 @@
       "name": "KommasKorrektus",
       "tagline": "Lektorat und Korrektorat: Manuskripte, Versionen, Änderungen und Anmerkungen",
       "description": "Das Lektoratsbüro auf dem Computer: Manuskripte aus Word und PDF, jeder Durchgang eine Version, die Änderungen gegen die Version davor im Text, Anmerkungen, Stilblatt, die Prüfung von Zeichensetzung und Typografie und der Export nach Word mit Änderungsverfolgung und Kommentaren – auch offline. Mit der MatCloud sind die Projekte auf allen Computern gleich, verknüpfte Projekte gleichen sich mit der Website von KommasKorrektus ab.",
+      "category": "creative",
+      "relevance": "special",
+      "keywords": [
+        "Lektorat",
+        "Korrektorat",
+        "Korrektur lesen",
+        "Manuskript",
+        "Änderungen verfolgen",
+        "Verlag",
+        "Stilblatt",
+        "proofreading",
+        "editing"
+      ],
+      "accent": "#921fbd",
+      "added": "2026-12-02",
+      "symbol": "edit",
       "repository": "Real-TTX/KommasKorrektus",
       "manifest": "https://github.com/Real-TTX/KommasKorrektus/releases/download/release-channel/kommaskorrektus-update.json",
       "icon": "https://raw.githubusercontent.com/Real-TTX/MatLauncher/main/src/MatLauncher/Assets/apps/kommaskorrektus.png",
+      "iconSha256": "1708d31684b9eaf502234c54e1cff22809af14484ba6cfa295a8ff43eb08d305",
       "project": "https://github.com/Real-TTX/KommasKorrektus",
+      "windows": {
+        "executable": "KommasKorrektus.exe",
+        "uninstallKey": "KommasKorrektus",
+        "quietArguments": "--update"
+      },
+      "mac": {
+        "bundle": "KommasKorrektus.app",
+        "bundleId": "info.schmoldt.kommaskorrektus"
+      },
       "cloud": true,
+      "cloudApp": "komma",
       "features": [
         {
           "id": "cloud",
@@ -60,11 +357,41 @@
       "name": "MatBill",
       "tagline": "Rechnungen, Angebote und Ausgaben",
       "description": "MatBill für Windows und macOS: Rechnungen und Angebote mit Vorschau wie das PDF, E-Rechnung nach ZUGFeRD und XRechnung, Storno, Zahlungen, Serien und Ausgaben mit Belegen – eine E-Rechnung des Lieferanten füllt sie selbst. Alles liegt als lesbare Dateien statt in einer Datenbank: jede Rechnung als JSON mit ihrem PDF daneben, sortiert nach Jahren. Die Ablage darf auf der NAS liegen – mehrere Computer sehen sie zugleich, eine Nummer gibt es nie doppelt –, in der MatCloud auf allen Geräten oder auf dem MatBill-Server.",
+      "category": "business",
+      "relevance": "top",
+      "keywords": [
+        "Rechnung schreiben",
+        "Angebot",
+        "E-Rechnung",
+        "XRechnung",
+        "ZUGFeRD",
+        "Buchhaltung",
+        "Belege",
+        "Ausgaben",
+        "Storno",
+        "invoice",
+        "quote",
+        "accounting"
+      ],
+      "accent": "#0c38c6",
+      "added": "2026-12-05",
+      "symbol": "file-text",
       "repository": "Real-TTX/MatBillDesktop",
       "manifest": "https://github.com/Real-TTX/MatBillDesktop/releases/download/release-channel/matbill-update.json",
       "icon": "https://raw.githubusercontent.com/Real-TTX/MatLauncher/main/src/MatLauncher/Assets/apps/matbill.png",
+      "iconSha256": "892fe2bdb4691aacedb6461bb82a093f906a3d7d244ab8fe8446da75e24ebeb9",
       "project": "https://github.com/Real-TTX/MatBillDesktop",
+      "windows": {
+        "executable": "MatBill.exe",
+        "uninstallKey": "MatBill",
+        "quietArguments": "--update"
+      },
+      "mac": {
+        "bundle": "MatBill.app",
+        "bundleId": "info.schmoldt.matbill.desktop"
+      },
       "cloud": true,
+      "cloudApp": "bill",
       "features": [
         {
           "id": "cloud",
@@ -106,11 +433,37 @@
       "name": "MatDesk",
       "tagline": "Fernwartung: einen anderen PC sehen und steuern",
       "description": "Fernwartung wie TeamViewer, über deinen eigenen Server: den PC eines anderen mit seiner Desk-ID und seinem Kennwort sehen und steuern – mit Maus, Tastatur und Strg+Alt+Entf; wer unterstützt wird, muss jeden Zugriff am eigenen PC erlauben. Verbunden wird über einen MatDesk- oder MatGate-Server (die Desk-API), die Anmeldung läuft im Browser. Wartende PCs mit QuickDesk-Einladung stehen in einer Liste, oft gesteuerte Computer als Favoriten. Mit der MatCloud kennen alle Computer deines Kontos dieselben Server und Favoriten – Anmeldungen und Kennwörter bleiben auf jedem Gerät.",
+      "category": "server",
+      "relevance": "normal",
+      "keywords": [
+        "TeamViewer",
+        "AnyDesk",
+        "Fernwartung",
+        "Fernsteuerung",
+        "Support",
+        "Bildschirm teilen",
+        "Remote Desktop",
+        "remote support"
+      ],
+      "accent": "#820ad7",
+      "added": "2026-12-08",
+      "symbol": "monitor",
       "repository": "Real-TTX/MatDeskDesktop",
       "manifest": "https://github.com/Real-TTX/MatDeskDesktop/releases/download/release-channel/matdesk-update.json",
       "icon": "https://raw.githubusercontent.com/Real-TTX/MatLauncher/main/src/MatLauncher/Assets/apps/matdesk.png",
+      "iconSha256": "ed11bd29fa13952d8a3dc0cbec7da0cd89049bbd4b49762c7d8ea4244fcd0d19",
       "project": "https://github.com/Real-TTX/MatDeskDesktop",
+      "windows": {
+        "executable": "MatDesk.exe",
+        "uninstallKey": "MatDesk",
+        "quietArguments": "--update"
+      },
+      "mac": {
+        "bundle": "MatDesk.app",
+        "bundleId": "info.schmoldt.matdesk.desktop"
+      },
       "cloud": true,
+      "cloudApp": "desk",
       "features": [
         {
           "id": "cloud",
@@ -150,11 +503,40 @@
       "name": "MatDo",
       "tagline": "Aufgaben, Projekte und Labels",
       "description": "MatDo für Windows und macOS: Aufgaben mit einer Schnelleingabe in einer Zeile – „Angebot schreiben übermorgen 9:30 #Kunde @wichtig p1“ wird Datum, Uhrzeit, Projekt, Label und Priorität. Eingang, Heute, Demnächst, Projekte mit Abschnitten und Unteraufgaben, Wiederholungen, Fristen und Erinnerungen. Eine Liste liegt als lesbare Dateien im Ordner oder auf der NAS – mehrere Computer zugleich –, in der MatCloud auf allen Geräten (auch mit MatDo fürs iPhone) oder auf dem eigenen MatDo-Server, angemeldet im Browser.",
+      "category": "organize",
+      "relevance": "top",
+      "keywords": [
+        "Todoist",
+        "Aufgaben",
+        "To-do",
+        "ToDo",
+        "Aufgabenliste",
+        "Projekte",
+        "Checkliste",
+        "Erinnerung",
+        "Einkaufsliste",
+        "tasks",
+        "checklist"
+      ],
+      "accent": "#bc231d",
+      "added": "2026-12-09",
+      "symbol": "check-square",
       "repository": "Real-TTX/MatDoDesktop",
       "manifest": "https://github.com/Real-TTX/MatDoDesktop/releases/download/release-channel/matdo-update.json",
       "icon": "https://raw.githubusercontent.com/Real-TTX/MatLauncher/main/src/MatLauncher/Assets/apps/matdo.png",
+      "iconSha256": "d1cd346c285ba173b4b9b29039caaec836cb8546adb7a8228e04500232ae06f2",
       "project": "https://github.com/Real-TTX/MatDoDesktop",
+      "windows": {
+        "executable": "MatDo.exe",
+        "uninstallKey": "MatDo",
+        "quietArguments": "--update"
+      },
+      "mac": {
+        "bundle": "MatDo.app",
+        "bundleId": "info.schmoldt.matdo.desktop"
+      },
       "cloud": true,
+      "cloudApp": "do",
       "features": [
         {
           "id": "cloud",
@@ -196,11 +578,38 @@
       "name": "MatDrive",
       "tagline": "Deine Ablage als Ordner auf dem Computer",
       "description": "MatDrive für Windows und macOS: ein Ordner auf dem Computer, der immer gleich deiner Ablage in MatDrive ist – wie Dropbox. Änderungen kommen in Sekunden auf allen Computern an, in beide Richtungen, mit Konfliktkopien statt Datenverlust und dem Papierkorb für Gelöschtes. Unter Windows liegen Dateien bei Bedarf im Explorer und laden erst beim Öffnen, auf dem Mac im Finder. MatDrive startet mit der Anmeldung im Hintergrund und zeigt im Infobereich bzw. in der Menüleiste, ob alles aktuell ist. Verbindet sich mit der MatCloud oder dem eigenen MatDrive-Server, angemeldet im Browser.",
+      "category": "organize",
+      "relevance": "top",
+      "keywords": [
+        "Dropbox",
+        "OneDrive",
+        "Google Drive",
+        "Cloud-Speicher",
+        "Dateien synchronisieren",
+        "Dateien teilen",
+        "Nextcloud",
+        "cloud storage",
+        "file sync"
+      ],
+      "accent": "#7a0b94",
+      "added": "2026-12-14",
+      "symbol": "folder",
       "repository": "Real-TTX/MatDriveDesktop",
       "manifest": "https://github.com/Real-TTX/MatDriveDesktop/releases/download/release-channel/matdrive-update.json",
       "icon": "https://raw.githubusercontent.com/Real-TTX/MatLauncher/main/src/MatLauncher/Assets/apps/matdrive.png",
+      "iconSha256": "b3a3b85276d9f2e427f7e0fbca07e1670f062107808acff99cb1cda83d81521a",
       "project": "https://github.com/Real-TTX/MatDriveDesktop",
+      "windows": {
+        "executable": "MatDrive.exe",
+        "uninstallKey": "MatDrive",
+        "quietArguments": "--update"
+      },
+      "mac": {
+        "bundle": "MatDrive.app",
+        "bundleId": "info.schmoldt.matdrive.desktop"
+      },
       "cloud": true,
+      "cloudApp": "drive",
       "features": [
         {
           "id": "cloud",
@@ -242,11 +651,42 @@
       "name": "MatGate",
       "tagline": "Remote-Verbindungen an einem Ort: Remote Desktop, VNC, SSH, Dateien und Datenbanken",
       "description": "Ordner, Verbindungen und gespeicherte Zugangsdaten in einer Bibliothek; jede Verbindung öffnet als Tab. Remote Desktop und VNC mit der Engine von MatGate – mit Zwischenablage in beide Richtungen, eigenen Ordnern als Laufwerk, mehreren Monitoren, Ton und Statusleiste. SSH im eigenen Terminal, Dateien über SFTP, FTP, SMB und WebDAV, Datenbanken (SQL Server, MySQL, PostgreSQL) und Websites. Mit der MatCloud sind Ordner, Verbindungen und Zugangsdaten auf all deinen Computern gleich (Passwörter nie); wer mag, verbindet sich über einen MatGate-Server.",
+      "category": "server",
+      "relevance": "top",
+      "keywords": [
+        "Remote Desktop",
+        "RDP",
+        "VNC",
+        "SSH",
+        "SFTP",
+        "FTP",
+        "mRemoteNG",
+        "Royal TS",
+        "PuTTY",
+        "Termius",
+        "Datenbanken",
+        "Server verwalten",
+        "remote connections"
+      ],
+      "accent": "#0b6949",
+      "added": "2026-11-26",
+      "symbol": "network",
       "repository": "Real-TTX/MatGateDesktop",
       "manifest": "https://github.com/Real-TTX/MatGateDesktop/releases/download/release-channel/matgate-update.json",
       "icon": "https://raw.githubusercontent.com/Real-TTX/MatLauncher/main/src/MatLauncher/Assets/apps/matgate.png",
+      "iconSha256": "5fe2beb27c801af1b21ba5b9747b2ce06cea0a11ef7372e32f6471c162451e66",
       "project": "https://github.com/Real-TTX/MatGateDesktop",
+      "windows": {
+        "executable": "MatGate.exe",
+        "uninstallKey": "MatGate",
+        "quietArguments": "--update"
+      },
+      "mac": {
+        "bundle": "MatGate.app",
+        "bundleId": "info.schmoldt.matgate.desktop"
+      },
       "cloud": true,
+      "cloudApp": "gate",
       "features": [
         {
           "id": "cloud",
@@ -294,11 +734,40 @@
       "name": "MatNote",
       "tagline": "Notizen als Dateien",
       "description": "MatNote für Windows und macOS: eine bewusst einfache Notiz-App – Markdown, Text und kennwortgeschützte Notizen als normale Dateien, mit Tabs wie in einem Editor. Bibliotheken auf diesem Computer, auf dem eigenen MatNote-Server oder in der MatCloud, mit Freigaben, Links zwischen Notizen und Platzhaltern. Bis 1.1 hieß sie ThixNote.",
+      "category": "organize",
+      "relevance": "top",
+      "keywords": [
+        "ThixNote",
+        "Evernote",
+        "OneNote",
+        "Obsidian",
+        "Notizen",
+        "Notizbuch",
+        "Markdown",
+        "Text",
+        "Editor",
+        "Merkzettel",
+        "notes"
+      ],
+      "accent": "#a74407",
+      "added": "2026-11-16",
+      "symbol": "file-text",
       "repository": "Real-TTX/MatNoteDesktop",
       "manifest": "https://github.com/Real-TTX/MatNoteDesktop/releases/download/release-channel/matnote-update.json",
       "icon": "https://raw.githubusercontent.com/Real-TTX/MatLauncher/main/src/MatLauncher/Assets/apps/matnote.png",
+      "iconSha256": "fcb620038f97c33e8dc6ab3ad4b19b33dffed3893a63395f88628c1557e95153",
       "project": "https://github.com/Real-TTX/MatNoteDesktop",
+      "windows": {
+        "executable": "MatNote.exe",
+        "uninstallKey": "MatNote",
+        "quietArguments": "--update"
+      },
+      "mac": {
+        "bundle": "MatNote.app",
+        "bundleId": "info.schmoldt.matnote.desktop"
+      },
       "cloud": true,
+      "cloudApp": "note",
       "features": [
         {
           "id": "cloud",
@@ -335,11 +804,39 @@
       "name": "MatPaper",
       "tagline": "Dokumente verwalten",
       "description": "MatPaper für Windows und macOS – die Dokumentenverwaltung ohne Datenbank, die nur ein Computer lesen kann: Die Dokumente liegen als Dateien in lesbaren Ordnern (Korrespondent/Jahr/Typ/Datum Titel), ihre Angaben stehen in .matpaper.json daneben. Die Bibliothek darf auf der NAS liegen – mehrere Computer sehen sie zugleich – oder auf dem MatPaper-Server. Eingang mit Texterkennung und Vorschlägen, Volltextsuche, Korrespondenten, Tags und Projekte; mit der MatCloud sind die Bibliotheken auf allen Computern gleich.",
+      "category": "organize",
+      "relevance": "normal",
+      "keywords": [
+        "Paperless",
+        "Dokumentenverwaltung",
+        "DMS",
+        "Archiv",
+        "Scannen",
+        "Belege ablegen",
+        "Papierkram",
+        "Texterkennung",
+        "OCR",
+        "document management"
+      ],
+      "accent": "#007324",
+      "added": "2026-12-05",
+      "symbol": "file-text",
       "repository": "Real-TTX/MatPaperDesktop",
       "manifest": "https://github.com/Real-TTX/MatPaperDesktop/releases/download/release-channel/matpaper-update.json",
       "icon": "https://raw.githubusercontent.com/Real-TTX/MatLauncher/main/src/MatLauncher/Assets/apps/matpaper.png",
+      "iconSha256": "a02b1c9b79e2baa2e1ed1ed4b852d3162c0fdbad0cf40e1c2fe318f3dd4dc9ba",
       "project": "https://github.com/Real-TTX/MatPaperDesktop",
+      "windows": {
+        "executable": "MatPaper.exe",
+        "uninstallKey": "MatPaper",
+        "quietArguments": "--update"
+      },
+      "mac": {
+        "bundle": "MatPaper.app",
+        "bundleId": "info.schmoldt.matpaper.desktop"
+      },
       "cloud": true,
+      "cloudApp": "paper",
       "features": [
         {
           "id": "cloud",
@@ -376,11 +873,39 @@
       "name": "MatPhoto",
       "tagline": "Fotos verwalten und entwickeln",
       "description": "Eine Alternative zu Lightroom ohne Katalog, den nur ein Computer lesen kann: Die Fotos liegen in lesbaren Album-Ordnern, Sterne, Favoriten, Farben, Stichwörter und Entwicklungen stehen in XMP-Dateien daneben. Die Bibliothek darf auf der NAS liegen – mehrere Computer sehen sie zugleich – oder auf dem MatPhoto-Server. Entwickeln mit Histogramm und Vorgaben, RAW, Import von der Speicherkarte, Export; mit der MatCloud sind Bibliotheken und Vorgaben auf allen Computern gleich.",
+      "category": "creative",
+      "relevance": "top",
+      "keywords": [
+        "Lightroom",
+        "Fotos bearbeiten",
+        "Bildbearbeitung",
+        "RAW",
+        "Alben",
+        "Bilder sortieren",
+        "Kamera",
+        "Speicherkarte",
+        "photo editing",
+        "pictures"
+      ],
+      "accent": "#9f1176",
+      "added": "2026-12-02",
+      "symbol": "image",
       "repository": "Real-TTX/MatPhotoDesktop",
       "manifest": "https://github.com/Real-TTX/MatPhotoDesktop/releases/download/release-channel/matphoto-update.json",
       "icon": "https://raw.githubusercontent.com/Real-TTX/MatLauncher/main/src/MatLauncher/Assets/apps/matphoto.png",
+      "iconSha256": "60f3f5f4b606872044258d1328b7357a8e32ee4bdcec948a749bf06d0c6eb83e",
       "project": "https://github.com/Real-TTX/MatPhotoDesktop",
+      "windows": {
+        "executable": "MatPhoto.exe",
+        "uninstallKey": "MatPhoto",
+        "quietArguments": "--update"
+      },
+      "mac": {
+        "bundle": "MatPhoto.app",
+        "bundleId": "info.schmoldt.matphoto.desktop"
+      },
       "cloud": true,
+      "cloudApp": "photo",
       "features": [
         {
           "id": "cloud",
@@ -417,11 +942,43 @@
       "name": "TapSale",
       "tagline": "Die Kasse für Vereine und Veranstaltungen",
       "description": "Produkte antippen, kassieren, Rückgeld sehen: die Kasse für Sommerfest, Vereinsheim und Basar, für Finger und Tastatur und im Vollbild für eine feste Theke. Bezahlen mit Ziffernblock, Scheinen und „Passend“, Pfand und Pfandrückgabe, Belege auf jedem Drucker (auch auf einem Bondrucker), Barcode-Scanner, Steuersätze je Produkt, Schichten mit gezähltem Geld und Differenz. Verkaufslisten mit Kategorien, Farben, Symbolen und Bildern, Verkäufe mit Storno und CSV-Export, die Auswertung nach Produkt, Tag, Person, Steuersatz und Schicht. Ein Verkauf liegt immer zuerst auf dem Computer, auch ohne Internet. Ganz ohne Konto auf diesem Computer, oder in MatCloud bzw. auf einem eigenen TapSale-Server auf allen Geräten und mit anderen geteilt, als Verkäufer oder Verwalter. Wer in Deutschland seine Einnahmen für die Steuer aufzeichnen muss, darf Barverkäufe nur mit einer Kasse erfassen, die eine zertifizierte technische Sicherheitseinrichtung (TSE) hat (§ 146a AO). TapSale hat selbst keine; eine Verkaufsliste in MatCloud oder auf einem Server lässt sich mit der Cloud-TSE von fiskaly verbinden, bisher nur mit Testgeräten. Bis sich das ändert, darf TapSale für solche Einnahmen nicht benutzt werden. Andere Länder haben eigene Regeln.",
+      "category": "business",
+      "relevance": "normal",
+      "keywords": [
+        "Kasse",
+        "Kassensystem",
+        "Verein",
+        "Vereinsfest",
+        "Basar",
+        "Flohmarkt",
+        "Verkauf",
+        "Bondrucker",
+        "Barcode",
+        "Pfand",
+        "Ladenkasse",
+        "cash register",
+        "point of sale",
+        "POS"
+      ],
+      "accent": "#076a5c",
+      "added": "2026-12-19",
+      "symbol": "calculator",
       "repository": "Real-TTX/TapSaleDesktop",
       "manifest": "https://github.com/Real-TTX/TapSaleDesktop/releases/download/release-channel/tapsale-update.json",
       "icon": "https://raw.githubusercontent.com/Real-TTX/MatLauncher/main/src/MatLauncher/Assets/apps/tapsale.png",
+      "iconSha256": "455271b9c6540928cd001481466b0bb7c45d94edf4db7858bfbd480872f49ba0",
       "project": "https://github.com/Real-TTX/TapSaleDesktop",
+      "windows": {
+        "executable": "TapSale.exe",
+        "uninstallKey": "TapSale",
+        "quietArguments": "--update"
+      },
+      "mac": {
+        "bundle": "TapSale.app",
+        "bundleId": "info.schmoldt.tapsale.desktop"
+      },
       "cloud": true,
+      "cloudApp": "tapsale",
       "features": [
         {
           "id": "cloud",
@@ -488,11 +1045,41 @@
       "name": "ThixBar",
       "tagline": "Widgets für Taskleiste und Menüleiste",
       "description": "Werte auf einen Blick in der Taskleiste von Windows und der Menüleiste des Mac: CPU-Last und -Temperatur, Arbeitsspeicher, Netzwerk, Laufwerke, Akku, Home Assistant (Zustände, Räume, Lichter, Schalter, Dimmer und Thermostate), der Energiefluss aus dem Energie-Dashboard von Home Assistant mit dem Verlauf des Tages wie bei einer Solaranlage, die FRITZ!Box (Internet-Geschwindigkeit, Leitung, Geräte online, das Gästenetz zum Ein- und Ausschalten), UniFi (WAN-Bandbreite, Geräte, Internet-Status), REST-APIs per JSON-Pfad und eigene Skripte in PowerShell oder Shell – mehrere Werte je Widget als Text, Kurve, Balken oder Ring, in eigenen Farben. Entitäten und Räume wählst du mit Suche aus; die Widgets weichen den Knöpfen der Taskleiste aus und lassen sich mit der Maus verschieben. Ein Klick öffnet das Fenster des Widgets mit Verlauf, Details und Schnellaktionen; Vorlagen für alles. Mit der MatCloud sind Widgets und Datenquellen auf allen Computern gleich – Token und Passwörter bleiben auf jedem Gerät.",
+      "category": "everyday",
+      "relevance": "normal",
+      "keywords": [
+        "Widget",
+        "Taskleiste",
+        "Menüleiste",
+        "CPU-Last",
+        "Home Assistant",
+        "Solar",
+        "Photovoltaik",
+        "FRITZ!Box",
+        "UniFi",
+        "Smart Home",
+        "taskbar",
+        "menu bar"
+      ],
+      "accent": "#681e81",
+      "added": "2026-12-03",
+      "symbol": "dashboard",
       "repository": "Real-TTX/ThixBar",
       "manifest": "https://github.com/Real-TTX/ThixBar/releases/download/release-channel/thixbar-update.json",
       "icon": "https://raw.githubusercontent.com/Real-TTX/MatLauncher/main/src/MatLauncher/Assets/apps/thixbar.png",
+      "iconSha256": "d0c57a372e75d0ee02b68d49f92728a5ed31fca4778873af873e51823f04bc64",
       "project": "https://github.com/Real-TTX/ThixBar",
+      "windows": {
+        "executable": "ThixBar.exe",
+        "uninstallKey": "ThixBar",
+        "quietArguments": "--update"
+      },
+      "mac": {
+        "bundle": "ThixBar.app",
+        "bundleId": "info.schmoldt.thixbar"
+      },
       "cloud": true,
+      "cloudApp": "bar",
       "features": [
         {
           "id": "cloud",
@@ -549,11 +1136,39 @@
       "name": "ThixCalc",
       "tagline": "Tabellenkalkulation für Zahlen, Listen und Auswertungen",
       "description": "Rechnen wie in Excel: Formeln mit 459 Funktionen unter deutschen Namen, Zahlenformate, Sortieren und Filtern, Drucken und Export als PDF. Excel-Mappen (.xlsx, .xlsm) und CSV-Dateien öffnet und speichert ThixCalc direkt, mit der MatCloud auch in MatDrive.",
+      "category": "office",
+      "relevance": "top",
+      "keywords": [
+        "Excel",
+        "Tabelle",
+        "Tabellenkalkulation",
+        "Formeln",
+        "Diagramm",
+        "xlsx",
+        "xlsm",
+        "csv",
+        "spreadsheet",
+        "Haushaltsbuch"
+      ],
+      "accent": "#0c6b37",
+      "added": "2026-11-19",
+      "symbol": "table",
       "repository": "Real-TTX/ThixOffice",
       "manifest": "https://github.com/Real-TTX/ThixOffice/releases/download/release-channel/thixcalc-update.json",
       "icon": "https://raw.githubusercontent.com/Real-TTX/MatLauncher/main/src/MatLauncher/Assets/apps/thixcalc.png",
+      "iconSha256": "faa5292eff018f9692636fc271b60f3b459b4c55d347a703886b8f20a0741640",
       "project": "https://github.com/Real-TTX/ThixOffice",
+      "windows": {
+        "executable": "ThixCalc.exe",
+        "uninstallKey": "ThixCalc",
+        "quietArguments": "--update"
+      },
+      "mac": {
+        "bundle": "ThixCalc.app",
+        "bundleId": "info.schmoldt.thixcalc"
+      },
       "cloud": true,
+      "cloudApp": "calc",
       "features": [
         {
           "id": "cloud",
@@ -590,11 +1205,41 @@
       "name": "ThixCalendar",
       "tagline": "Alle Kalender, keine verpasste Erinnerung",
       "description": "Microsoft 365, Google Kalender, ICS-Abos und eigene Kalender in einem Fenster – mit Erinnerungen, die stehen bleiben, bis du sie beantwortest, und Online-Besprechungen mit einem Klick. Mit der MatCloud sind Konten, eigene Kalender und erledigte Erinnerungen auf all deinen Computern gleich.",
+      "category": "office",
+      "relevance": "top",
+      "keywords": [
+        "Kalender",
+        "Termine",
+        "Erinnerung",
+        "Google Kalender",
+        "Microsoft 365",
+        "Outlook",
+        "ICS",
+        "Besprechung",
+        "Teams",
+        "calendar",
+        "appointments",
+        "reminder"
+      ],
+      "accent": "#ae410c",
+      "added": "2026-11-17",
+      "symbol": "calendar",
       "repository": "Real-TTX/ThixCalendar",
       "manifest": "https://github.com/Real-TTX/ThixCalendar/releases/download/release-channel/thixcalendar-update.json",
       "icon": "https://raw.githubusercontent.com/Real-TTX/MatLauncher/main/src/MatLauncher/Assets/apps/thixcalendar.png",
+      "iconSha256": "a0e2e0fb4b247ce2fe10a0318146a16e6dc5fe0de81fa668f8b1c8d3521cfd73",
       "project": "https://github.com/Real-TTX/ThixCalendar",
+      "windows": {
+        "executable": "ThixCalendar.exe",
+        "uninstallKey": "ThixCalendar",
+        "quietArguments": "--update"
+      },
+      "mac": {
+        "bundle": "ThixCalendar.app",
+        "bundleId": "info.schmoldt.thixcalendar"
+      },
       "cloud": true,
+      "cloudApp": "calendar",
       "features": [
         {
           "id": "cloud",
@@ -631,11 +1276,42 @@
       "name": "ThixCleaner",
       "tagline": "Computer reinigen und pflegen",
       "description": "Aufräumen ohne Risiko: Die Zustandsprüfung zeigt mit einem Klick, was sich lohnt – temporäre Dateien, Browser-Caches, Cookies (mit Ausnahmen) und Verlauf, die Registry unter Windows bzw. App-Reste unter macOS. Dazu Autostart, Tweaks (geprüfte versteckte Einstellungen von Windows und macOS), Programme deinstallieren, Software-Updates, Speicher-Analyse und Duplikate. Alles wird vorher gesichert und protokolliert und lässt sich mit einem Klick rückgängig machen; mit der MatCloud sind Profile, Ausnahmen und Cookie-Listen auf allen Computern gleich.",
+      "category": "system",
+      "relevance": "top",
+      "keywords": [
+        "CCleaner",
+        "aufräumen",
+        "reinigen",
+        "Temporäre Dateien",
+        "Cache",
+        "Cookies",
+        "Registry",
+        "Autostart",
+        "deinstallieren",
+        "Duplikate",
+        "schneller machen",
+        "cleanup",
+        "tune-up"
+      ],
+      "accent": "#3f6902",
+      "added": "2026-12-02",
+      "symbol": "broom",
       "repository": "Real-TTX/ThixCleaner",
       "manifest": "https://github.com/Real-TTX/ThixCleaner/releases/download/release-channel/thixcleaner-update.json",
       "icon": "https://raw.githubusercontent.com/Real-TTX/MatLauncher/main/src/MatLauncher/Assets/apps/thixcleaner.png",
+      "iconSha256": "a5c52392272efd907d26cb8b671d127a18dc28e4967023ef90e09ff6c161c03a",
       "project": "https://github.com/Real-TTX/ThixCleaner",
+      "windows": {
+        "executable": "ThixCleaner.exe",
+        "uninstallKey": "ThixCleaner",
+        "quietArguments": "--update"
+      },
+      "mac": {
+        "bundle": "ThixCleaner.app",
+        "bundleId": "info.schmoldt.thixcleaner"
+      },
       "cloud": true,
+      "cloudApp": "clean",
       "features": [
         {
           "id": "cloud",
@@ -677,11 +1353,37 @@
       "name": "ThixClip",
       "tagline": "Zwischenablage-Verlauf",
       "description": "ThixClip merkt sich, was du kopierst – Texte, Links und Bilder samt erkanntem Text – und holt es mit einem Tastenkürzel zurück. Mit der MatCloud ist der Verlauf auf all deinen Computern gleich.",
+      "category": "everyday",
+      "relevance": "top",
+      "keywords": [
+        "Zwischenablage",
+        "kopieren",
+        "einfügen",
+        "Verlauf",
+        "Copy & Paste",
+        "Texterkennung",
+        "OCR",
+        "clipboard history"
+      ],
+      "accent": "#a412b5",
+      "added": "2026-11-16",
+      "symbol": "clipboard",
       "repository": "Real-TTX/ThixClip",
       "manifest": "https://github.com/Real-TTX/ThixClip/releases/download/release-channel/thixclip-update.json",
       "icon": "https://raw.githubusercontent.com/Real-TTX/MatLauncher/main/src/MatLauncher/Assets/apps/thixclip.png",
+      "iconSha256": "2bb77938c40cca69a8c313f968c91eab72269a2ea92af4c4bfe64bfd8ba5e8c2",
       "project": "https://github.com/Real-TTX/ThixClip",
+      "windows": {
+        "executable": "ThixClip.exe",
+        "uninstallKey": "ThixClip",
+        "quietArguments": "--update"
+      },
+      "mac": {
+        "bundle": "ThixClip.app",
+        "bundleId": "info.schmoldt.thixclip"
+      },
       "cloud": true,
+      "cloudApp": "clip",
       "features": [
         {
           "id": "cloud",
@@ -718,11 +1420,38 @@
       "name": "ThixContacts",
       "tagline": "Adressbuch für Kontakte und Kontaktgruppen",
       "description": "Kontakte verwalten wie in Outlook: Personen mit Adressen, Telefonnummern und Bild, Gruppen, Kategorien und Favoriten, doppelte Kontakte finden und zusammenführen, Import und Export als vCard und CSV, Drucken und Export als PDF. Mit der MatCloud sind die Kontakte auf all deinen Computern und im Browser gleich.",
+      "category": "office",
+      "relevance": "normal",
+      "keywords": [
+        "Adressbuch",
+        "Kontakte",
+        "Telefonnummern",
+        "vCard",
+        "vcf",
+        "Outlook",
+        "Visitenkarte",
+        "address book",
+        "people"
+      ],
+      "accent": "#6a4a9a",
+      "added": "2026-11-22",
+      "symbol": "users",
       "repository": "Real-TTX/ThixOffice",
       "manifest": "https://github.com/Real-TTX/ThixOffice/releases/download/release-channel/thixcontacts-update.json",
       "icon": "https://raw.githubusercontent.com/Real-TTX/MatLauncher/main/src/MatLauncher/Assets/apps/thixcontacts.png",
+      "iconSha256": "2a1bf7322413f0cd6568d55f994e3d0ec4655af5a8926e1f50b7af25649bed6c",
       "project": "https://github.com/Real-TTX/ThixOffice",
+      "windows": {
+        "executable": "ThixContacts.exe",
+        "uninstallKey": "ThixContacts",
+        "quietArguments": "--update"
+      },
+      "mac": {
+        "bundle": "ThixContacts.app",
+        "bundleId": "info.schmoldt.thixcontacts"
+      },
       "cloud": true,
+      "cloudApp": "contacts",
       "features": [
         {
           "id": "cloud",
@@ -759,10 +1488,37 @@
       "name": "ThixData",
       "tagline": "Datenbanken mit Tabellen, Abfragen und Beziehungen",
       "description": "Datenbanken wie in Access: Tabellen im Datenblatt und in der Entwurfsansicht, Abfragen in Access-SQL mit Kreuztabellen und Parametern, Beziehungen mit referentieller Integrität, Import und Export als CSV. Access-Datenbanken (.accdb, .mdb) und SQLite-Dateien öffnet und speichert ThixData direkt – ohne Access.",
+      "category": "office",
+      "relevance": "special",
+      "keywords": [
+        "Access",
+        "Datenbank",
+        "SQL",
+        "SQLite",
+        "accdb",
+        "mdb",
+        "Abfragen",
+        "Tabellen",
+        "database",
+        "query"
+      ],
+      "accent": "#9b2f32",
+      "added": "2026-12-06",
+      "symbol": "database",
       "repository": "Real-TTX/ThixOffice",
       "manifest": "https://github.com/Real-TTX/ThixOffice/releases/download/release-channel/thixdata-update.json",
       "icon": "https://raw.githubusercontent.com/Real-TTX/MatLauncher/main/src/MatLauncher/Assets/apps/thixdata.png",
+      "iconSha256": "96dd30003c53edc7f48dbdf66bb317e14e3e64fda1ad33c41de898265d79a6e4",
       "project": "https://github.com/Real-TTX/ThixOffice",
+      "windows": {
+        "executable": "ThixData.exe",
+        "uninstallKey": "ThixData",
+        "quietArguments": "--update"
+      },
+      "mac": {
+        "bundle": "ThixData.app",
+        "bundleId": "info.schmoldt.thixdata"
+      },
       "cloud": false,
       "features": [],
       "screenshots": [
@@ -794,11 +1550,37 @@
       "name": "ThixDock",
       "tagline": "Docker für Windows und macOS",
       "description": "Container, Images, Volumes, Netzwerke und Compose-Stacks in einem Fenster – mit Logs, Statistik und Terminal für jeden Container. Die eigene Engine richtet ThixDock mit einem Klick ein (WSL unter Windows, Colima unter macOS), weitere Engines erreicht es über SSH, TCP oder TLS. Mit der MatCloud sind Verbindungen, Registries, Vorlagen und Stacks auf all deinen Computern gleich.",
+      "category": "server",
+      "relevance": "special",
+      "keywords": [
+        "Docker Desktop",
+        "Container",
+        "Images",
+        "Compose",
+        "WSL",
+        "Colima",
+        "Portainer",
+        "containers"
+      ],
+      "accent": "#0d6179",
+      "added": "2026-12-01",
+      "symbol": "box",
       "repository": "Real-TTX/ThixDock",
       "manifest": "https://github.com/Real-TTX/ThixDock/releases/download/release-channel/thixdock-update.json",
       "icon": "https://raw.githubusercontent.com/Real-TTX/MatLauncher/main/src/MatLauncher/Assets/apps/thixdock.png",
+      "iconSha256": "fdaeba25fc5ecf20da4ad35f064671128823b72ff0ec5d06731e459015f464ad",
       "project": "https://github.com/Real-TTX/ThixDock",
+      "windows": {
+        "executable": "ThixDock.exe",
+        "uninstallKey": "ThixDock",
+        "quietArguments": "--update"
+      },
+      "mac": {
+        "bundle": "ThixDock.app",
+        "bundleId": "info.schmoldt.thixdock"
+      },
       "cloud": true,
+      "cloudApp": "dock",
       "features": [
         {
           "id": "cloud",
@@ -845,11 +1627,41 @@
       "name": "ThixFlash",
       "tagline": "USB-Sticks und SD-Karten erstellen",
       "description": "So einfach wie Rufus: ein Image auf USB-Stick, SD-Karte oder externes Laufwerk – Windows- und Linux-Installer, Raspberry Pi OS mit Einrichtung (Benutzer, WLAN, SSH), jedes .img, auch gepackt. Images gleich in ThixFlash herunterladen – immer die neuesten Versionen mit Prüfsumme, auch ältere zur Wahl: Windows 11 von Microsoft, Windows Server und Windows 11 Enterprise als Testversion, Ubuntu, Debian, Fedora, Linux Mint, Kali, Arch und Tails, Proxmox, TrueNAS, Unraid, OPNsense und Home Assistant, Werkzeuge wie ShredOS zum sicheren Löschen, GParted, Clonezilla und Memtest86+, die Systeme für den Raspberry Pi. Windows-Sticks mit den Optionen von Rufus (ohne TPM-Prüfung, lokales Konto …) und Windows To Go, Unraid-Sticks wie mit Unraids USB Creator – Servername und feste IP-Adresse gleich mit –, eigene Dateien mit auf den Stick, Sticks sichern und wiederherstellen, prüfen und formatieren; mit der MatCloud sind die Profile auf allen Computern gleich.",
+      "category": "system",
+      "relevance": "normal",
+      "keywords": [
+        "Rufus",
+        "Etcher",
+        "USB-Stick",
+        "bootfähig",
+        "ISO brennen",
+        "Windows installieren",
+        "Linux",
+        "Raspberry Pi",
+        "SD-Karte",
+        "Unraid",
+        "bootable",
+        "installer"
+      ],
+      "accent": "#374558",
+      "added": "2026-12-02",
+      "symbol": "hard-drive",
       "repository": "Real-TTX/ThixFlash",
       "manifest": "https://github.com/Real-TTX/ThixFlash/releases/download/release-channel/thixflash-update.json",
       "icon": "https://raw.githubusercontent.com/Real-TTX/MatLauncher/main/src/MatLauncher/Assets/apps/thixflash.png",
+      "iconSha256": "ea71f176cd4360c019c107402185c56bf215d0c0922fd2d0565839ddf5847895",
       "project": "https://github.com/Real-TTX/ThixFlash",
+      "windows": {
+        "executable": "ThixFlash.exe",
+        "uninstallKey": "ThixFlash",
+        "quietArguments": "--update"
+      },
+      "mac": {
+        "bundle": "ThixFlash.app",
+        "bundleId": "info.schmoldt.thixflash"
+      },
       "cloud": true,
+      "cloudApp": "flash",
       "features": [
         {
           "id": "cloud",
@@ -911,11 +1723,39 @@
       "name": "ThixFred",
       "tagline": "Launcher für Programme und Befehle",
       "description": "Ein Tastenkürzel, ein Suchfeld: Programme starten und beenden, rechnen, Befehle im Terminal ausführen, im Web suchen – dazu Themes, Plugins mit eigenem Store und deine eigenen Skripte.",
+      "category": "everyday",
+      "relevance": "top",
+      "keywords": [
+        "Alfred",
+        "Spotlight",
+        "Raycast",
+        "PowerToys Run",
+        "Schnellstart",
+        "Programme starten",
+        "Tastenkürzel",
+        "Taschenrechner",
+        "app launcher",
+        "hotkey"
+      ],
+      "accent": "#4e08dd",
+      "added": "2026-11-17",
+      "symbol": "rocket",
       "repository": "Real-TTX/ThixFred",
       "manifest": "https://github.com/Real-TTX/ThixFred/releases/download/release-channel/thixfred-update.json",
       "icon": "https://raw.githubusercontent.com/Real-TTX/MatLauncher/main/src/MatLauncher/Assets/apps/thixfred.png",
+      "iconSha256": "da5b0f0e3435f95cfdaa129bda00ecdf02f63654cebf44c2fa4dd792ea69a240",
       "project": "https://github.com/Real-TTX/ThixFred",
+      "windows": {
+        "executable": "ThixFred.exe",
+        "uninstallKey": "ThixFred",
+        "quietArguments": "--update"
+      },
+      "mac": {
+        "bundle": "ThixFred.app",
+        "bundleId": "info.schmoldt.thixfred"
+      },
       "cloud": true,
+      "cloudApp": "fred",
       "features": [
         {
           "id": "cloud",
@@ -957,11 +1797,40 @@
       "name": "ThixGit",
       "tagline": "Git-Client im Stil von GitKraken",
       "description": "Git für Windows und macOS: GitKrakens farbiger Commit-Graph in der Übersicht von SourceTree. Das Repository wählst du oben im Titel, Branches, Remotes, Tags und Stashes stehen im Menü, Verlauf und Änderungen sind Tabs – Commits, Dateiverlauf, Blame und Pull Requests öffnen sich als weitere Tabs. Staging von Dateien, Hunks und einzelnen Zeilen, Diff nebeneinander, ein Konflikt-Editor, interaktives Rebase und Rückgängig für fast alles. Projektordner: ThixGit findet die Repositories in deinen Ordnern selbst und nimmt neue auf. Profile für deine Git-Identitäten, Konten bei GitHub, GitLab, Gitea und MatGit mit Pull Requests. Mit der MatCloud hat jeder deiner Computer dieselbe Repository-Liste, dieselben Projektordner, Profile und Konten – die Inhalte der Repositories und die Tokens bleiben auf dem Computer.",
+      "category": "server",
+      "relevance": "normal",
+      "keywords": [
+        "GitKraken",
+        "SourceTree",
+        "GitHub",
+        "GitLab",
+        "Versionsverwaltung",
+        "Commit",
+        "Branch",
+        "Merge",
+        "Quellcode",
+        "Entwickler",
+        "version control"
+      ],
+      "accent": "#107a66",
+      "added": "2026-12-15",
+      "symbol": "git",
       "repository": "Real-TTX/ThixGit",
       "manifest": "https://github.com/Real-TTX/ThixGit/releases/download/release-channel/thixgit-update.json",
       "icon": "https://raw.githubusercontent.com/Real-TTX/MatLauncher/main/src/MatLauncher/Assets/apps/thixgit.png",
+      "iconSha256": "bbd630d6e70b91a4292a7878ec147fe2082fb127c7abe850be87e5fecc29fb48",
       "project": "https://github.com/Real-TTX/ThixGit",
+      "windows": {
+        "executable": "ThixGit.exe",
+        "uninstallKey": "ThixGit",
+        "quietArguments": "--update"
+      },
+      "mac": {
+        "bundle": "ThixGit.app",
+        "bundleId": "info.schmoldt.thixgit"
+      },
       "cloud": true,
+      "cloudApp": "git",
       "features": [
         {
           "id": "cloud",
@@ -1013,11 +1882,37 @@
       "name": "ThixGlide",
       "tagline": "Eine Maus und Tastatur für alle Computer",
       "description": "Der Desktop-PC mit Maus und Tastatur, daneben das Notebook: Zeiger über den Rand des Bildschirms bewegen und am Nachbarn weiterarbeiten – mit Tastatur, Mausrad und Zwischenablage, Windows und Mac gemischt (Strg und Cmd tauschbar). Die Computer stehen in einer Anordnung wie auf dem Tisch und koppeln sich einmal – per Anfrage mit Vergleichscode oder mit dem Kopplungscode; jede Verbindung ist Ende-zu-Ende verschlüsselt. Mit der MatCloud kennen alle Computer deines Kontos dieselbe Anordnung und dieselben Kopplungen – wer einmal erlaubt ist, wird nicht noch einmal gefragt.",
+      "category": "everyday",
+      "relevance": "normal",
+      "keywords": [
+        "Synergy",
+        "Mouse without Borders",
+        "KVM",
+        "Maus teilen",
+        "Tastatur teilen",
+        "mehrere Computer",
+        "Notebook",
+        "share mouse"
+      ],
+      "accent": "#0f0fc7",
+      "added": "2026-12-05",
+      "symbol": "keyboard",
       "repository": "Real-TTX/ThixGlide",
       "manifest": "https://github.com/Real-TTX/ThixGlide/releases/download/release-channel/thixglide-update.json",
       "icon": "https://raw.githubusercontent.com/Real-TTX/MatLauncher/main/src/MatLauncher/Assets/apps/thixglide.png",
+      "iconSha256": "a2184ee9386bba0281344bbd7787c0938e60b4fe8b7d6cd312b7d25457ee0b0b",
       "project": "https://github.com/Real-TTX/ThixGlide",
+      "windows": {
+        "executable": "ThixGlide.exe",
+        "uninstallKey": "ThixGlide",
+        "quietArguments": "--update"
+      },
+      "mac": {
+        "bundle": "ThixGlide.app",
+        "bundleId": "info.schmoldt.thixglide"
+      },
       "cloud": true,
+      "cloudApp": "glide",
       "features": [
         {
           "id": "cloud",
@@ -1057,11 +1952,38 @@
       "name": "ThixMail",
       "tagline": "E-Mail, Kalender und Personen in einem Fenster",
       "description": "Mailen wie in Outlook: Konten über IMAP und SMTP, offline lesen, schreiben und ordnen, Unterhaltungen, Suche und Einladungen zu Terminen. Mit der MatCloud kommen Kalender und Personen ins selbe Fenster; die Nachrichten bleiben auf dem Mailserver und deinem Computer. Gmail und Microsoft 365 brauchen vorerst ein App-Passwort.",
+      "category": "office",
+      "relevance": "top",
+      "keywords": [
+        "Outlook",
+        "Thunderbird",
+        "E-Mail",
+        "Mail",
+        "Posteingang",
+        "IMAP",
+        "SMTP",
+        "Gmail",
+        "email client"
+      ],
+      "accent": "#0a5aa3",
+      "added": "2026-11-22",
+      "symbol": "mail",
       "repository": "Real-TTX/ThixOffice",
       "manifest": "https://github.com/Real-TTX/ThixOffice/releases/download/release-channel/thixmail-update.json",
       "icon": "https://raw.githubusercontent.com/Real-TTX/MatLauncher/main/src/MatLauncher/Assets/apps/thixmail.png",
+      "iconSha256": "a0de766390792d843b013809551dae37a8d96a81e4ffa7622b87d6845f56f63a",
       "project": "https://github.com/Real-TTX/ThixOffice",
+      "windows": {
+        "executable": "ThixMail.exe",
+        "uninstallKey": "ThixMail",
+        "quietArguments": "--update"
+      },
+      "mac": {
+        "bundle": "ThixMail.app",
+        "bundleId": "info.schmoldt.thixmail"
+      },
       "cloud": true,
+      "cloudApp": "mail",
       "features": [
         {
           "id": "cloud",
@@ -1098,11 +2020,39 @@
       "name": "ThixPdf",
       "tagline": "PDFs ansehen, kommentieren, ausfüllen und unterschreiben",
       "description": "Alles für PDFs in einem Programm: lesen und durchsuchen, markieren und kommentieren, Formulare ausfüllen und selbst anlegen, von Hand oder digital mit Zertifikat unterschreiben, Seiten drehen, verschieben, zusammenführen und teilen, mit Kennwort schützen. Mit der MatCloud liegen deine PDFs in MatDrive, Unterschriften und Stempel sind auf all deinen Computern gleich.",
+      "category": "office",
+      "relevance": "top",
+      "keywords": [
+        "Acrobat",
+        "PDF bearbeiten",
+        "PDF unterschreiben",
+        "PDF zusammenfügen",
+        "PDF teilen",
+        "Formular ausfüllen",
+        "Unterschrift",
+        "kommentieren",
+        "sign pdf",
+        "merge pdf"
+      ],
+      "accent": "#a01032",
+      "added": "2026-11-26",
+      "symbol": "file-text",
       "repository": "Real-TTX/ThixPdf",
       "manifest": "https://github.com/Real-TTX/ThixPdf/releases/download/release-channel/thixpdf-update.json",
       "icon": "https://raw.githubusercontent.com/Real-TTX/MatLauncher/main/src/MatLauncher/Assets/apps/thixpdf.png",
+      "iconSha256": "540889a2167160bbf299b66c35e0b34fcc7272027cee5ba78f1411c3b251628a",
       "project": "https://github.com/Real-TTX/ThixPdf",
+      "windows": {
+        "executable": "ThixPdf.exe",
+        "uninstallKey": "ThixPdf",
+        "quietArguments": "--update"
+      },
+      "mac": {
+        "bundle": "ThixPdf.app",
+        "bundleId": "info.schmoldt.thixpdf"
+      },
       "cloud": true,
+      "cloudApp": "pdf",
       "features": [
         {
           "id": "cloud",
@@ -1144,10 +2094,38 @@
       "name": "ThixRescue",
       "tagline": "RAID-Finder und Datenrettung",
       "description": "Findet heraus, welche Platte zu welchem RAID gehört: aus den Metadaten von NAS und Controllern oder allein am Inhalt der Platten, auch wenn du sie nacheinander ansteckst. Veraltete und fehlende Platten siehst du am Verbund, Etiketten zum Aufkleben gibt es als PDF. Kranke Platten sicherst du als Image, die guten Bereiche zuerst. Verbünde (RAID 0 bis 60, LVM, Synology SHR, ZFS) öffnet ThixRescue auch mit fehlenden Platten und rettet die Dateien auf ein anderes Laufwerk. Es findet verlorene Partitionen und gelöschte Dateien, auch nach einer Formatierung, öffnet BitLocker und LUKS mit deinem Schlüssel und hängt ein gerettetes Laufwerk nur lesbar ein. Die Platten werden dabei nur gelesen; einzig eine gefundene Partition trägst du auf Wunsch wieder ein, mit Rückweg.",
+      "category": "system",
+      "relevance": "special",
+      "keywords": [
+        "ReclaiMe",
+        "Datenrettung",
+        "gelöschte Dateien wiederherstellen",
+        "RAID",
+        "NAS",
+        "Synology",
+        "kaputte Festplatte",
+        "BitLocker",
+        "data recovery",
+        "undelete"
+      ],
+      "accent": "#066c31",
+      "added": "2026-12-19",
+      "symbol": "layers",
       "repository": "Real-TTX/ThixRescue",
       "manifest": "https://github.com/Real-TTX/ThixRescue/releases/download/release-channel/thixrescue-update.json",
       "icon": "https://raw.githubusercontent.com/Real-TTX/MatLauncher/main/src/MatLauncher/Assets/apps/thixrescue.png",
+      "iconSha256": "5cc546f2bd8ddaf48da7f254e3e5699047d8300fd961d7cbb0d0815fbf06b28c",
       "project": "https://github.com/Real-TTX/ThixRescue",
+      "windows": {
+        "executable": "ThixRescue.exe",
+        "uninstallKey": "ThixRescue",
+        "quietArguments": "--update"
+      },
+      "mac": {
+        "bundle": "ThixRescue.app",
+        "bundleId": "info.schmoldt.thixrescue"
+      },
+      "leaveAloneWhileRunning": true,
       "cloud": false,
       "features": [],
       "screenshots": [
@@ -1199,11 +2177,40 @@
       "name": "ThixScribe",
       "tagline": "Schreibprogramm für Romane und Geschichten",
       "description": "Das Manuskript in Kapiteln und Szenen mit Fokus- und Schreibmaschinenmodus, Figuren, Orte und Recherche, ein Zeitstrahl der Handlung und ein Denkbrett für Ideen. Dazu Stilanalyse mit Lesbarkeit, Schreibziele mit Statistik und der Export als Normseite, Word, PDF und E-Book. Mit der MatCloud ist jedes Buch auf all deinen Computern gleich.",
+      "category": "creative",
+      "relevance": "normal",
+      "keywords": [
+        "Scrivener",
+        "Papyrus",
+        "Roman",
+        "Buch schreiben",
+        "Autor",
+        "Kapitel",
+        "Figuren",
+        "Normseite",
+        "E-Book",
+        "novel",
+        "author"
+      ],
+      "accent": "#844c06",
+      "added": "2026-12-01",
+      "symbol": "book",
       "repository": "Real-TTX/ThixScribe",
       "manifest": "https://github.com/Real-TTX/ThixScribe/releases/download/release-channel/thixscribe-update.json",
       "icon": "https://raw.githubusercontent.com/Real-TTX/MatLauncher/main/src/MatLauncher/Assets/apps/thixscribe.png",
+      "iconSha256": "6e198fdaef456295a1514dcbe1a361007db736712e84e1fd326200ab709d95ef",
       "project": "https://github.com/Real-TTX/ThixScribe",
+      "windows": {
+        "executable": "ThixScribe.exe",
+        "uninstallKey": "ThixScribe",
+        "quietArguments": "--update"
+      },
+      "mac": {
+        "bundle": "ThixScribe.app",
+        "bundleId": "info.schmoldt.thixscribe"
+      },
       "cloud": true,
+      "cloudApp": "scribe",
       "features": [
         {
           "id": "cloud",
@@ -1250,11 +2257,40 @@
       "name": "ThixSense",
       "tagline": "Hardware-Monitor für Windows und macOS",
       "description": "Alle Sensoren des Computers wie bei HWiNFO – Temperaturen, Takte, Auslastung, Leistung, Spannungen, Lüfter, Laufwerke, Netzwerk und Akku mit aktuellem Wert, Minimum, Maximum und Durchschnitt –, dazu eine Systemübersicht mit Prozessor, Grafik, Speicher, Mainboard und Laufwerken. Eine Kompaktansicht bleibt immer im Vordergrund, Werte erscheinen auf Wunsch im Infobereich bzw. in der Menüleiste. Protokolle als CSV mit Diagrammen und Statistik, Warnungen bei zu hohen Werten. Unter Windows liest ein optionaler Sensordienst auch CPU-Temperaturen, Spannungen und Lüfter. Mit der MatCloud sind Warnungen und Protokolle auf allen Computern gleich, und du siehst den Zustand all deiner Computer.",
+      "category": "system",
+      "relevance": "normal",
+      "keywords": [
+        "HWiNFO",
+        "HWMonitor",
+        "Temperatur",
+        "CPU",
+        "GPU",
+        "Lüfter",
+        "Sensoren",
+        "Auslastung",
+        "Hardware",
+        "temperature",
+        "fan"
+      ],
+      "accent": "#c30a3a",
+      "added": "2026-12-03",
+      "symbol": "activity",
       "repository": "Real-TTX/ThixSense",
       "manifest": "https://github.com/Real-TTX/ThixSense/releases/download/release-channel/thixsense-update.json",
       "icon": "https://raw.githubusercontent.com/Real-TTX/MatLauncher/main/src/MatLauncher/Assets/apps/thixsense.png",
+      "iconSha256": "5fa5a58458ba0dec991b98f0f1eedef08203db38e76c1339f93034ae3cba87de",
       "project": "https://github.com/Real-TTX/ThixSense",
+      "windows": {
+        "executable": "ThixSense.exe",
+        "uninstallKey": "ThixSense",
+        "quietArguments": "--update"
+      },
+      "mac": {
+        "bundle": "ThixSense.app",
+        "bundleId": "info.schmoldt.thixsense"
+      },
       "cloud": true,
+      "cloudApp": "sense",
       "features": [
         {
           "id": "cloud",
@@ -1306,10 +2342,37 @@
       "name": "ThixShot",
       "tagline": "Screenshots und Bildschirmvideos mit bearbeitbaren Zooms",
       "description": "Nimm den Bildschirm oder einen Ausschnitt auf. Screenshots kannst du mit Zeitverzögerung aufnehmen, zuschneiden und markieren. Im Videoeditor lassen sich Zooms nachträglich setzen, verschieben und anpassen. Die schwebende Aufnahmeleiste startet Screenshots und Videos direkt vom Desktop.",
+      "category": "creative",
+      "relevance": "top",
+      "keywords": [
+        "Snagit",
+        "Greenshot",
+        "Bildschirmfoto",
+        "Screenshot",
+        "Bildschirmaufnahme",
+        "Video aufnehmen",
+        "Zoom",
+        "Screen Recorder",
+        "Anleitung",
+        "screen recording"
+      ],
+      "accent": "#0f748f",
+      "added": "2026-11-22",
+      "symbol": "monitor",
       "repository": "Real-TTX/ThixShot",
       "manifest": "https://github.com/Real-TTX/ThixShot/releases/download/release-channel/thixshot-update.json",
       "icon": "https://raw.githubusercontent.com/Real-TTX/MatLauncher/main/src/MatLauncher/Assets/apps/thixshot.png",
+      "iconSha256": "1266e5dd16de6bfae09ce84a7222dbceb82b10af87a9c2be81a963bde159a49a",
       "project": "https://github.com/Real-TTX/ThixShot",
+      "windows": {
+        "executable": "ThixShot.exe",
+        "uninstallKey": "ThixShot",
+        "msiUpgradeCode": "b75bdac5-9408-45cc-b1be-0ae9049dd8c0"
+      },
+      "mac": {
+        "bundle": "ThixShot.app",
+        "bundleId": "de.thixapps.thixshot"
+      },
       "cloud": false,
       "features": [],
       "screenshots": [
@@ -1333,11 +2396,38 @@
       "name": "ThixShow",
       "tagline": "Präsentationen mit Folien, Designs und Bildschirmpräsentation",
       "description": "Präsentieren wie in PowerPoint: Folien mit Layouts und Designs, Formen, Bilder und Diagramme, Übergänge und Animationen, Bildschirmpräsentation mit Referentenansicht, Drucken und Export als PDF. PowerPoint-Präsentationen (.pptx, .pptm) öffnet und speichert ThixShow direkt, mit der MatCloud auch in MatDrive.",
+      "category": "office",
+      "relevance": "normal",
+      "keywords": [
+        "PowerPoint",
+        "Präsentation",
+        "Folien",
+        "Vortrag",
+        "Referat",
+        "pptx",
+        "Beamer",
+        "presentation",
+        "slides"
+      ],
+      "accent": "#b0361a",
+      "added": "2026-11-19",
+      "symbol": "tv",
       "repository": "Real-TTX/ThixOffice",
       "manifest": "https://github.com/Real-TTX/ThixOffice/releases/download/release-channel/thixshow-update.json",
       "icon": "https://raw.githubusercontent.com/Real-TTX/MatLauncher/main/src/MatLauncher/Assets/apps/thixshow.png",
+      "iconSha256": "8afc0bd5b38e54c895a1866b6be9a3dc10383b31992162690af1c3617d844acd",
       "project": "https://github.com/Real-TTX/ThixOffice",
+      "windows": {
+        "executable": "ThixShow.exe",
+        "uninstallKey": "ThixShow",
+        "quietArguments": "--update"
+      },
+      "mac": {
+        "bundle": "ThixShow.app",
+        "bundleId": "info.schmoldt.thixshow"
+      },
       "cloud": true,
+      "cloudApp": "show",
       "features": [
         {
           "id": "cloud",
@@ -1374,11 +2464,41 @@
       "name": "ThixShred",
       "tagline": "Festplatten sicher löschen",
       "description": "Löscht Festplatten und SSDs so, dass niemand mehr an die Daten kommt, viele gleichzeitig: 40 Platten und mehr, mit Warteschlange, Tempo, Restzeit und Temperatur für jede. Verfahren nach NIST 800-88, DoD, BSI VSITR, HMG IS5, Schneier und Gutmann; NVMe-SSDs löschen sich unter Windows 11 selbst. Danach prüft ThixShred das Ergebnis und stellt für jede Platte ein Löschzertifikat als PDF aus, mit Kunde, Barcode, Unterschriftenfeld, Verlauf und SMART-Werten. Den Zustand aller angeschlossenen Platten siehst du auch, ohne sie zu löschen. Platten, die das laufende System braucht, löscht es nie. Mit MatCloud liegen die Zertifikate auch in deiner Ablage.",
+      "category": "system",
+      "relevance": "special",
+      "keywords": [
+        "ShredOS",
+        "nwipe",
+        "DBAN",
+        "Festplatte löschen",
+        "sicher löschen",
+        "Datenschutz",
+        "Löschzertifikat",
+        "SMART",
+        "SSD",
+        "wipe disk",
+        "erase"
+      ],
+      "accent": "#9a2f04",
+      "added": "2026-12-19",
+      "symbol": "hard-drive",
       "repository": "Real-TTX/ThixShred",
       "manifest": "https://github.com/Real-TTX/ThixShred/releases/download/release-channel/thixshred-update.json",
       "icon": "https://raw.githubusercontent.com/Real-TTX/MatLauncher/main/src/MatLauncher/Assets/apps/thixshred.png",
+      "iconSha256": "ba1bc02ce390016d630821b82463f84cfb6e59b4d0cd019b866665e24ad21038",
       "project": "https://github.com/Real-TTX/ThixShred",
+      "windows": {
+        "executable": "ThixShred.exe",
+        "uninstallKey": "ThixShred",
+        "quietArguments": "--update"
+      },
+      "mac": {
+        "bundle": "ThixShred.app",
+        "bundleId": "info.schmoldt.thixshred"
+      },
+      "leaveAloneWhileRunning": true,
       "cloud": true,
+      "cloudApp": "shred",
       "features": [
         {
           "id": "cloud",
@@ -1430,11 +2550,37 @@
       "name": "ThixSpace",
       "tagline": "Speicheranalyse mit interaktiver Karte",
       "description": "ThixSpace analysiert Laufwerke und SMB-Freigaben und zeigt auf einer interaktiven Karte, was wie viel Platz belegt. Dateien und Ordner öffnest oder löschst du direkt dort, und jede neue Analyse zeigt, was seit der letzten gewachsen oder geschrumpft ist. Mit der MatCloud sind Quellen und Analysen auf all deinen Computern gleich.",
+      "category": "system",
+      "relevance": "normal",
+      "keywords": [
+        "TreeSize",
+        "WinDirStat",
+        "Speicherplatz",
+        "Festplatte voll",
+        "große Dateien",
+        "Speicherfresser",
+        "disk usage",
+        "free space"
+      ],
+      "accent": "#bb1463",
+      "added": "2026-11-22",
+      "symbol": "hard-drive",
       "repository": "Real-TTX/ThixSpace",
       "manifest": "https://github.com/Real-TTX/ThixSpace/releases/download/release-channel/thixspace-update.json",
       "icon": "https://raw.githubusercontent.com/Real-TTX/MatLauncher/main/src/MatLauncher/Assets/apps/thixspace.png",
+      "iconSha256": "9ed0ab28c022c97d01cf7b973cbd6cef30f1347c12c8e6bd5e390c015dff6766",
       "project": "https://github.com/Real-TTX/ThixSpace",
+      "windows": {
+        "executable": "ThixSpace.exe",
+        "uninstallKey": "ThixSpace",
+        "quietArguments": "--update"
+      },
+      "mac": {
+        "bundle": "ThixSpace.app",
+        "bundleId": "info.schmoldt.thixspace"
+      },
       "cloud": true,
+      "cloudApp": "space",
       "features": [
         {
           "id": "cloud",
@@ -1466,11 +2612,40 @@
       "name": "ThixSync",
       "tagline": "Synchronisation und Backup für alle Speicher",
       "description": "ThixSync gleicht Ordner zwischen Computer, USB-Laufwerk, NAS, Server und Cloud ab – bidirektional, als Spiegel oder als Backup mit Versionen. Konflikte erkennt es, Änderungen zeigt es vorher, und viele kleine Dateien kopiert es parallel. SMB, SFTP, FTP, WebDAV, S3, Google Drive, OneDrive, Dropbox und mehr; mit der MatCloud sind Aufträge auf allen Computern gleich.",
+      "category": "organize",
+      "relevance": "normal",
+      "keywords": [
+        "FreeFileSync",
+        "Backup",
+        "Datensicherung",
+        "Sicherung",
+        "Ordner abgleichen",
+        "NAS",
+        "Spiegel",
+        "SFTP",
+        "OneDrive",
+        "synchronisieren",
+        "folder sync"
+      ],
+      "accent": "#066ca3",
+      "added": "2026-11-23",
+      "symbol": "refresh",
       "repository": "Real-TTX/ThixSync",
       "manifest": "https://github.com/Real-TTX/ThixSync/releases/download/release-channel/thixsync-update.json",
       "icon": "https://raw.githubusercontent.com/Real-TTX/MatLauncher/main/src/MatLauncher/Assets/apps/thixsync.png",
+      "iconSha256": "69a50c58c7fffbf2adc12b82985cc0362d4e42276a6c71cc4704bbae324829b8",
       "project": "https://github.com/Real-TTX/ThixSync",
+      "windows": {
+        "executable": "ThixSync.exe",
+        "uninstallKey": "ThixSync",
+        "quietArguments": "--update"
+      },
+      "mac": {
+        "bundle": "ThixSync.app",
+        "bundleId": "info.schmoldt.thixsync"
+      },
       "cloud": true,
+      "cloudApp": "sync",
       "features": [
         {
           "id": "cloud",
@@ -1502,10 +2677,34 @@
       "name": "ThixTunnel",
       "tagline": "SSH-Tunnel",
       "description": "SSH-Profile, mehrere Hops und lokale Portweiterleitungen: ThixTunnel baut Tunnel mit dem OpenSSH des Systems auf (ssh -J … -L …), verbindet auf Wunsch automatisch und nach Abbrüchen erneut – im Infobereich bzw. in der Menüleiste.",
+      "category": "server",
+      "relevance": "special",
+      "keywords": [
+        "SSH-Tunnel",
+        "Portweiterleitung",
+        "Jump Host",
+        "Bastion",
+        "VPN-Ersatz",
+        "port forwarding",
+        "OpenSSH"
+      ],
+      "accent": "#371eb8",
+      "added": "2026-11-17",
+      "symbol": "route",
       "repository": "Real-TTX/ThixTunnel",
       "manifest": "https://github.com/Real-TTX/ThixTunnel/releases/download/release-channel/thixtunnel-update.json",
       "icon": "https://raw.githubusercontent.com/Real-TTX/MatLauncher/main/src/MatLauncher/Assets/apps/thixtunnel.png",
+      "iconSha256": "960d54bff7a310a477d952da88b8faa043c4a3cb49283830791034dcecc41a08",
       "project": "https://github.com/Real-TTX/ThixTunnel",
+      "windows": {
+        "executable": "ThixTunnel.exe",
+        "uninstallKey": "ThixTunnel",
+        "quietArguments": "--update"
+      },
+      "mac": {
+        "bundle": "ThixTunnel.app",
+        "bundleId": "info.schmoldt.thixtunnel"
+      },
       "cloud": false,
       "features": [],
       "screenshots": [
@@ -1537,11 +2736,40 @@
       "name": "ThixWrite",
       "tagline": "Textverarbeitung für Dokumente, Briefe und Berichte",
       "description": "Schreiben wie in Word: Menüband, Seiten wie auf Papier, Formatvorlagen, Aufzählungen, Suchen und Ersetzen und Export als PDF. Word-Dokumente (.docx) öffnet und speichert ThixWrite direkt – was es noch nicht anzeigt, bleibt beim Speichern erhalten.",
+      "category": "office",
+      "relevance": "top",
+      "keywords": [
+        "Word",
+        "Brief schreiben",
+        "Dokument",
+        "Textverarbeitung",
+        "Bewerbung",
+        "docx",
+        "Bericht",
+        "Serienbrief",
+        "letter",
+        "document",
+        "word processor"
+      ],
+      "accent": "#1450b0",
+      "added": "2026-11-19",
+      "symbol": "file-text",
       "repository": "Real-TTX/ThixOffice",
       "manifest": "https://github.com/Real-TTX/ThixOffice/releases/download/release-channel/thixwrite-update.json",
       "icon": "https://raw.githubusercontent.com/Real-TTX/MatLauncher/main/src/MatLauncher/Assets/apps/thixwrite.png",
+      "iconSha256": "d72921381ba52b36f0e9cb876a0aaeb034427ef7ea1f89b8350cb8057c16a349",
       "project": "https://github.com/Real-TTX/ThixOffice",
+      "windows": {
+        "executable": "ThixWrite.exe",
+        "uninstallKey": "ThixWrite",
+        "quietArguments": "--update"
+      },
+      "mac": {
+        "bundle": "ThixWrite.app",
+        "bundleId": "info.schmoldt.thixwrite"
+      },
       "cloud": true,
+      "cloudApp": "write",
       "features": [
         {
           "id": "cloud",

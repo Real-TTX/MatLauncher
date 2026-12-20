@@ -151,13 +151,18 @@ public static class CatalogService
     /// <summary>
     /// The store does not want this BUILT-IN app offered on this system (§12): the rules of the latest catalog of the signed-in account while
     /// it is the account of the cache, else the rules for a launcher without sign-in (both kept on disk; none yet = nothing hidden). Never a
-    /// personal app. An installed app is shown anyway (<see cref="IsVisible"/>).
+    /// personal app. A retired app (<see cref="ThixApp.IsRetired"/>) is offered nowhere. An installed app is shown anyway (<see cref="IsVisible"/>).
     /// </summary>
     public static bool IsHidden(ThixApp app)
     {
         if (app.IsPersonal)
         {
             return false;
+        }
+
+        if (app.IsRetired)
+        {
+            return true;
         }
 
         lock (Gate)
@@ -173,7 +178,7 @@ public static class CatalogService
         {
             lock (Gate)
             {
-                return ActiveHidden().Count > 0;
+                return ActiveHidden().Count > 0 || AppCatalog.Apps.Any(app => app.IsRetired);
             }
         }
     }
@@ -276,6 +281,21 @@ public static class CatalogService
             Save();
             RaiseChanged();
         }
+    }
+
+    /// <summary>
+    /// The catalog of the store changed while the launcher runs (<see cref="LiveCatalog"/>): a personal app that now collides with one of its
+    /// apps goes, and <see cref="AppService"/> hears of the new list.
+    /// </summary>
+    internal static void OnBuiltInAppsChanged()
+    {
+        lock (Gate)
+        {
+            _cache = Clean(_cache);
+            RebuildKnown();
+        }
+
+        RaiseChanged();
     }
 
     /// <summary>Reads the cache at the start, before the first detection (worker thread). An unreadable file counts as empty.</summary>

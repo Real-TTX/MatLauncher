@@ -91,6 +91,9 @@ public sealed record AppSettings
     /// </summary>
     public IReadOnlyList<string> FavoriteApps { get; init; } = [];
 
+    /// <summary>The apps that were in the store when it was open the last time (empty: never open); the menu counts the ones that came since.</summary>
+    public IReadOnlyList<string> SeenApps { get; init; } = [];
+
     /// <summary>The connection to MatCloud. Only <see cref="Business.CloudService"/> writes it.</summary>
     public CloudSettings Cloud { get; init; } = new();
 

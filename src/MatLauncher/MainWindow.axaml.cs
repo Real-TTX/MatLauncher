@@ -42,6 +42,9 @@ public partial class MainWindow : MatWindow
     private readonly Button _cloudStatus;
     private bool _refreshPosted;
     private bool _detailFromStore;
+
+    /// <summary>The apps whose pages led to the one shown ("Passt gut dazu"): "Zurück" goes through them first.</summary>
+    private readonly Stack<string> _detailPath = new();
     private List<ThixApp> _favoriteApps = [];
 
     public MainWindow()
@@ -89,10 +92,22 @@ public partial class MainWindow : MatWindow
         {
             var page = new AppDetailPage();
             page.BackRequested += (_, _) => GoBackFromDetails();
+            page.DetailsRequested += (_, appId) => ShowDetails(appId);
+            page.CategoryRequested += (_, categoryId) =>
+            {
+                ShowStore();
+                _store.ShowCategory(categoryId);
+            };
             return page;
         });
         _apps.DetailsRequested += (_, appId) => ShowDetails(appId);
         _apps.StoreRequested += (_, _) => ShowStore();
+        _apps.StoreSearchRequested += (_, search) =>
+        {
+            ShowStore();
+            _store.SearchBox.Text = search;
+            Dispatcher.UIThread.Post(_store.FocusSearch, DispatcherPriority.Background);
+        };
         _apps.LauncherUpdateRequested += (_, _) => ShowSettings(SettingsPage.UpdatesTab);
         _store.DetailsRequested += (_, appId) => ShowDetails(appId);
         _apps.FilterChanged += (_, filter) => Sidebar.Select(NavItemOf(filter));
@@ -108,13 +123,14 @@ public partial class MainWindow : MatWindow
         });
 
         AddHandler(KeyDownEvent, OnPreviewKeyDown, RoutingStrategies.Tunnel);
+        AddHandler(TextInputEvent, OnTextTyped, RoutingStrategies.Bubble);
         AppService.Changed += (_, _) => PostRefresh();
         UpdateCoordinator.Checked += (_, _) => Ui.Post(RefreshChrome);
         CloudService.StatusChanged += (_, _) => Ui.Post(RefreshCloudStatus);
         SettingsService.Changed += (_, _) =>
         {
             Ui.Post(RefreshCloudStatus);
-            PostRefresh(); // a star set or taken away (the library, an app's page)
+            PostRefresh(); // the store opened (nothing new any more), a star set or taken away (the library, an app's page)
         };
         RefreshChrome();
         RefreshCloudStatus();
@@ -211,6 +227,8 @@ public partial class MainWindow : MatWindow
     {
         PageHost.Content = _store;
         Sidebar.Select(_navStore);
+        StoreFront.MarkSeen();
+        _ = AppCoordinator.RefreshCatalogAsync();
         if (select is not null)
         {
             _store.Select(select);
@@ -225,9 +243,22 @@ public partial class MainWindow : MatWindow
         if (PageHost.Content != Detail)
         {
             _detailFromStore = PageHost.Content == _store;
+            _detailPath.Clear();
+        }
+        else if (Detail.AppId is { } from && from != appId)
+        {
+            _detailPath.Push(from);
         }
 
-        Detail.BackText = _detailFromStore ? "Store" : _apps.Filter == AppFilter.Updates ? "Updates" : T("Bibliothek", "Library");
+        OpenDetails(appId);
+    }
+
+    private void OpenDetails(string appId)
+    {
+        Detail.BackText = _detailPath.TryPeek(out var from) && AppService.Find(from) is { } app ? app.Name
+            : _detailFromStore ? "Store"
+            : _apps.Filter == AppFilter.Updates ? "Updates"
+            : T("Bibliothek", "Library");
         Detail.Show(appId);
         PageHost.Content = Detail;
     }
@@ -270,6 +301,11 @@ public partial class MainWindow : MatWindow
 
         if (item == _navStore)
         {
+            if (PageHost.Content == _store)
+            {
+                _store.ShowHome(); // the menu again: the start page
+            }
+
             ShowStore();
             return;
         }
@@ -280,6 +316,15 @@ public partial class MainWindow : MatWindow
     /// <summary>From an app's page back to where it was opened, with the app chosen.</summary>
     private void GoBackFromDetails()
     {
+        while (_detailPath.TryPop(out var from))
+        {
+            if (AppService.Apps.Any(app => app.Id == from))
+            {
+                OpenDetails(from);
+                return;
+            }
+        }
+
         var appId = Detail.AppId;
         if (_detailFromStore)
         {
@@ -356,6 +401,8 @@ public partial class MainWindow : MatWindow
         var all = AppService.All();
         var updates = all.Count(status => status.HasUpdate);
         _navUpdates.Label = updates > 0 ? $"Updates ({updates})" : "Updates";
+        var unseen = PageHost.Content == _store ? 0 : StoreFront.UnseenCount();
+        _navStore.Label = unseen > 0 ? F("Store ({0} neu)", "Store ({0} new)", unseen) : "Store";
         Sidebar.UpdateVersion = UpdateService.LastResult is { IsUpdateAvailable: true, Manifest: { } manifest } ? manifest.Version : null;
 
         // rebuilt when the favourites or one of their apps changed (a personal app with a new name or logo: a bound logo is not set again)
@@ -407,6 +454,26 @@ public partial class MainWindow : MatWindow
             }
         };
         return button;
+    }
+
+    /// <summary>Typing on the store or the library, while no field has the keyboard, starts the search there.</summary>
+    private void OnTextTyped(object? sender, TextInputEventArgs e)
+    {
+        if (e.Handled || e.Source is TextBox || string.IsNullOrWhiteSpace(e.Text) || e.Text.Any(char.IsControl))
+        {
+            return;
+        }
+
+        if (PageHost.Content == _store)
+        {
+            _store.TypeSearch(e.Text);
+            e.Handled = true;
+        }
+        else if (PageHost.Content == _apps)
+        {
+            _apps.TypeSearch(e.Text);
+            e.Handled = true;
+        }
     }
 
     private void OnPreviewKeyDown(object? sender, KeyEventArgs e)
@@ -477,9 +544,9 @@ public partial class MainWindow : MatWindow
             {
                 _apps.SearchBox.Text = "";
             }
-            else if (PageHost.Content == _store && _store.SearchBox.IsFocused && !string.IsNullOrEmpty(_store.SearchBox.Text))
+            else if (PageHost.Content == _store && _store.GoBack())
             {
-                _store.SearchBox.Text = "";
+                // out of the search, then from a category to the start page
             }
             else if (PageHost.Content is AppDetailPage)
             {

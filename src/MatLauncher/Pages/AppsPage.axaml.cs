@@ -100,6 +100,9 @@ public partial class AppsPage : UserControl
     /// <summary>"Apps hinzufügen" was chosen: the store.</summary>
     public event EventHandler? StoreRequested;
 
+    /// <summary>Nothing installed fits the search, but the store has something: the same search there.</summary>
+    public event EventHandler<string>? StoreSearchRequested;
+
     /// <summary>"MatLauncher aktualisieren" was chosen (Einstellungen › Updates installs it).</summary>
     public event EventHandler? LauncherUpdateRequested;
 
@@ -175,6 +178,14 @@ public partial class AppsPage : UserControl
     {
         SearchBox.Focus();
         SearchBox.SelectAll();
+    }
+
+    /// <summary>Words typed while nothing takes them start a search.</summary>
+    public void TypeSearch(string text)
+    {
+        SearchBox.Text += text;
+        SearchBox.Focus();
+        SearchBox.CaretIndex = SearchBox.Text!.Length;
     }
 
     /// <summary>Chooses the app (and scrolls to it); false when the filter hides it.</summary>
@@ -299,6 +310,9 @@ public partial class AppsPage : UserControl
         }
 
         EmptyState.IsVisible = rows.Count == 0;
+        var inStore = search.Length > 0 && rows.Count == 0 ? StoreSearch.Find(search, AppService.All()).Hits.Count : 0;
+        SearchStoreButton.IsVisible = inStore > 0;
+        SearchStoreLabel.Text = inStore == 1 ? T("1 Treffer im Store ansehen", "See 1 match in the store") : F("{0} Treffer im Store ansehen", "See {0} matches in the store", inStore);
         EmptyText.Text = search.Length > 0
             ? F("Keine installierte App passt zu „{0}“ – im Store gibt es alle Apps.", "No installed app matches “{0}” – the store has every app.", search)
             : !AppService.HasDetected ? T("Die installierten Apps werden gesucht …", "Looking for the installed apps …")
@@ -514,6 +528,8 @@ public partial class AppsPage : UserControl
     private async void OnRefreshClick(object? sender, RoutedEventArgs e) => await CheckForUpdatesAsync();
 
     private async void OnUpdateAllClick(object? sender, RoutedEventArgs e) => await UpdateAllAsync();
+
+    private void OnSearchStoreClick(object? sender, RoutedEventArgs e) => StoreSearchRequested?.Invoke(this, (SearchBox.Text ?? "").Trim());
 
     private void OnLauncherUpdateClick(object? sender, RoutedEventArgs e) => LauncherUpdateRequested?.Invoke(this, EventArgs.Empty);
 

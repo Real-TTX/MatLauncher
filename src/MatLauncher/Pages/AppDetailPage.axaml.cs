@@ -30,7 +30,14 @@ public partial class AppDetailPage : UserControl
         AppService.Changed += (_, _) => PostRefresh();
         AppService.AppsChanged += (_, _) => PostRefresh();
         SettingsService.Changed += (_, _) => PostRefresh();
+        ActualThemeVariantChanged += (_, _) => ShowWash();
     }
+
+    /// <summary>The page of another app was asked for (a row of "Passt gut dazu").</summary>
+    public event EventHandler<string>? DetailsRequested;
+
+    /// <summary>The apps of a category were asked for (its id).</summary>
+    public event EventHandler<string>? CategoryRequested;
 
     /// <summary>"Zurück" (Esc): back to where the page was opened (the store or the library) – also when its app is no longer shown.</summary>
     public event EventHandler? BackRequested;
@@ -55,6 +62,9 @@ public partial class AppDetailPage : UserControl
         get => BackLinkLabel.Text;
         set => BackLinkLabel.Text = value;
     }
+
+    /// <summary>The apps that go well with this one (tests).</summary>
+    public IReadOnlyList<StoreRow> Related => RelatedRows.Children.OfType<StoreRow>().ToList();
 
     /// <summary>The small pictures under the big one (tests).</summary>
     public IReadOnlyList<Button> ThumbnailButtons => Thumbnails.Children.OfType<Button>().ToList();
@@ -89,11 +99,34 @@ public partial class AppDetailPage : UserControl
             Tabs.SelectedItem = OverviewTab;
         }
 
+        ShowWash();
+        var category = AppCatalog.Current.Category(app.Category);
+        CategoryButton.IsVisible = category is not null;
+        CategoryButton.Content = category?.Name.ToString();
+        ToolTip.SetTip(CategoryButton, category is null ? null : F("Alle Apps in „{0}“", "All apps in “{0}”", category.Name));
+        ShowRelated(app);
         ShowGallery(app);
         if (!app.IsPersonal)
         {
             _ = LoadChangesAsync(app);
         }
+    }
+
+    private void ShowWash() => HeaderWash.Background = AppColors.Wash(_app?.Accent, ActualThemeVariant == Avalonia.Styling.ThemeVariant.Dark);
+
+    private void ShowRelated(ThixApp app)
+    {
+        RelatedRows.Children.Clear();
+        foreach (var status in StoreFront.Related(app))
+        {
+            var row = new StoreRow(status.App);
+            row.DetailsRequested += (_, _) => DetailsRequested?.Invoke(this, status.App.Id);
+            row.ActionRequested += async (_, action) => await RunAsync(action, AppService.Get(status.App.Id));
+            row.Show(status);
+            RelatedRows.Children.Add(row);
+        }
+
+        RelatedSection.IsVisible = RelatedRows.Children.Count > 0;
     }
 
     /// <summary>Shows the picture at <paramref name="index"/> big and marks its small one.</summary>
@@ -235,6 +268,11 @@ public partial class AppDetailPage : UserControl
             Build(app);
         }
 
+        foreach (var row in Related.Where(row => AppService.Find(row.App.Id) is not null))
+        {
+            row.Show(AppService.Get(row.App.Id));
+        }
+
         NameText.Text = app.Name;
         Features.Show(app);
         TaglineText.Text = app.Tagline;
@@ -359,11 +397,14 @@ public partial class AppDetailPage : UserControl
 
     private async Task RunAsync(AppAction action, bool askForUpdate = true)
     {
-        if (Status is not { } status)
+        if (Status is { } status)
         {
-            return;
+            await RunAsync(action, status, askForUpdate);
         }
+    }
 
+    private async Task RunAsync(AppAction action, AppStatus status, bool askForUpdate = true)
+    {
         PageMessage.Hide();
         try
         {
@@ -402,6 +443,14 @@ public partial class AppDetailPage : UserControl
         {
             Share = new ShareFlyout(app);
             Share.ShowAt(ShareButton);
+        }
+    }
+
+    private void OnCategoryClick(object? sender, RoutedEventArgs e)
+    {
+        if (_app?.Category is { } category)
+        {
+            CategoryRequested?.Invoke(this, category);
         }
     }
 

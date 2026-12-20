@@ -112,7 +112,6 @@ public sealed class VersionAndPlatformTests
     [Fact]
     public void Every_app_of_the_catalog_is_complete()
     {
-        Assert.Equal(["kommaskorrektus", "thixbar", "matbill", "thixcalc", "thixcalendar", "thixcleaner", "thixclip", "thixcontacts", "thixdata", "matdesk", "matdo", "matdrive", "thixdock", "thixflash", "thixfred", "matgate", "thixgit", "thixglide", "thixmail", "matnote", "matpaper", "thixpdf", "matphoto", "thixrescue", "thixscribe", "thixsense", "thixshot", "thixshow", "thixshred", "thixspace", "thixsync", "tapsale", "thixtunnel", "thixwrite"], AppCatalog.Apps.Select(app => app.Id));
         foreach (var app in AppCatalog.Apps)
         {
             Assert.Matches("^Real-TTX/", app.Repository);   // the owner's repositories (ThixClip …, KommasKorrektus)
@@ -140,14 +139,11 @@ public sealed class VersionAndPlatformTests
         foreach (var app in AppCatalog.Apps)
         {
             Assert.True(app.Features.Contains(AppFeature.Cloud) == (app.CloudApp is not null), $"{app.Id}: the feature Cloud and CloudApp go together");
-            Assert.True(app.CloudApp is null || CloudApps.IsKnown(app.CloudApp), $"{app.Id}: MatCloud does not know the app {app.CloudApp}");
+            Assert.True(app.CloudApp is null || CloudApps.IsKnown(app.CloudApp), $"{app.Id}: MatCloud does not know the app {app.CloudApp} (an app newer than the contract here signs in by itself: copy the contract)");
 
             // every feature once, in the order of the store
             Assert.Equal(AppFeatures.All.Where(app.Features.Contains), app.Features);
         }
-
-        Assert.Equal(["kommaskorrektus", "thixbar", "matbill", "thixcalc", "thixcalendar", "thixcleaner", "thixclip", "thixcontacts", "matdesk", "matdo", "matdrive", "thixdock", "thixflash", "thixfred", "matgate", "thixgit", "thixglide", "thixmail", "matnote", "matpaper", "thixpdf", "matphoto", "thixscribe", "thixsense", "thixshow", "thixshred", "thixspace", "thixsync", "tapsale", "thixwrite"],
-            AppCatalog.Apps.Where(app => app.Features.Contains(AppFeature.Cloud)).Select(app => app.Id));
 
         // no app speaks MCP yet
         Assert.DoesNotContain(AppCatalog.Apps, app => app.Features.Contains(AppFeature.Mcp));

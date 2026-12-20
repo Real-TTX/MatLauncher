@@ -104,6 +104,7 @@ public sealed class UiThreadTests
             var window = new MainWindow();
             window.ShowWindow();
             window.ShowStore();
+            window.Store.ShowAll();
             await WaitUntil(window, () => window.Store.Cards.Any(card => card.App.Id == "thixlab" && card.Logo.ShowsPicture));
             window.Close();
 

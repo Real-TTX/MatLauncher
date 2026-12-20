@@ -98,6 +98,9 @@
         <StackPanel x:Name="EmptyState" IsVisible="False" HorizontalAlignment="Center" VerticalAlignment="Center" Spacing="10">
           <mat:MatIcon Icon="search" Size="32" HorizontalAlignment="Center" Foreground="{DynamicResource Mat.TextFaint}" />
           <TextBlock x:Name="EmptyText" Theme="{StaticResource MatText.Muted}" HorizontalAlignment="Center" TextAlignment="Center" />
+          <Button x:Name="SearchStoreButton" IsVisible="False" HorizontalAlignment="Center" Click="OnSearchStoreClick">
+            <controls:IconLabel x:Name="SearchStoreLabel" Icon="store" Text="Store" />
+          </Button>
         </StackPanel>
       </Panel>
 

@@ -86,8 +86,25 @@ internal static class AppCoordinator
 
     private static async Task LoadAndDetectAsync()
     {
+        await LiveCatalog.LoadCacheAsync();
         await CatalogService.LoadCacheAsync();
         await AppService.DetectInstalledAsync();
+    }
+
+    /// <summary>The store is opened: its catalog is asked again (GitHub, at most every 5 minutes), and what is new in it with its version.</summary>
+    public static async Task RefreshCatalogAsync()
+    {
+        if (!_started)
+        {
+            return; // the tests and the snapshots
+        }
+
+        var before = AppCatalog.Current;
+        await LiveCatalog.RefreshAsync();
+        if (!ReferenceEquals(before, AppCatalog.Current))
+        {
+            await AppService.RefreshAsync();
+        }
     }
 
     /// <summary>
@@ -100,13 +117,14 @@ internal static class AppCoordinator
     }
 
     /// <summary>
-    /// Reads the state of every app – the catalog of the personal apps first; <paramref name="automatic"/> may install updates (setting) and
+    /// Reads the state of every app – the catalog of the store and of the personal apps first, so a new app is there with its version; <paramref name="automatic"/> may install updates (setting) and
     /// announce new ones (and fetches the catalog at most every 5 minutes; "Nach Updates suchen" always).
     /// </summary>
     public static async Task RefreshAsync(bool automatic)
     {
         try
         {
+            await LiveCatalog.RefreshAsync();
             await CatalogService.RefreshAsync(manual: !automatic);
             await AppService.RefreshAsync();
         }

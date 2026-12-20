@@ -4,115 +4,170 @@
              xmlns:controls="using:MatLauncher.Controls"
              x:Class="MatLauncher.Pages.StorePage">
   <!--
-    The store: every Thix app. The title with the search beside it, then one app big – its picture from GitHub, logo, name,
-    what it does, its state and the main action, "Mehr erfahren"; ‹ › go through the apps – and under it every app as a tile
-    with its cover (a click opens the app's page, the button on the tile installs, updates or opens it). A search hides the
-    big app and shows the tiles that match.
+    The store. Above: the title with the search, then the bar of the categories. Under it one of three parts:
+    - the start page (Home): the banner – the apps of the catalog's spotlights one after the other, each on its own colour –, then sections:
+      the personal apps, what is new, the collections, every category as compact rows, the apps for special cases;
+    - a list (ListView): a category, a collection or every app as tiles with their cover, with its heading;
+    - the results of a search (Results): the best hit big, the others as rows that say why they fit.
+    The sections and rows are built in StorePage.axaml.cs from the catalog (StoreFront).
   -->
   <UserControl.Styles>
     <StyleInclude Source="avares://MatLauncher/Pages/TileStyles.axaml" />
-    <Style Selector="TextBlock.eyebrow">
-      <Setter Property="FontSize" Value="{DynamicResource Mat.FontSizeXs}" />
-      <Setter Property="FontWeight" Value="SemiBold" />
-      <Setter Property="LetterSpacing" Value="1" />
-      <Setter Property="Foreground" Value="{DynamicResource Mat.AccentText}" />
-    </Style>
+    <StyleInclude Source="avares://MatLauncher/Pages/StoreStyles.axaml" />
   </UserControl.Styles>
 
   <Border Background="{DynamicResource Mat.Surface}">
-    <Grid RowDefinitions="Auto,Auto,*">
-      <Grid Margin="28,20,28,0" ColumnDefinitions="*,Auto" RowDefinitions="Auto,Auto">
-        <TextBlock x:Name="TitleText" Text="Store" Theme="{StaticResource MatText.PageTitle}" VerticalAlignment="Center" />
-        <TextBox Grid.Column="1" x:Name="SearchBox" Theme="{StaticResource MatSearchBox}" Width="260" VerticalAlignment="Center"
-                 Watermark="{mat:T Im Store suchen, Search the store}" AutomationProperties.Name="{mat:T Im Store suchen, Search the store}" ToolTip.Tip="{mat:T Im Store suchen, Search the store}" />
-        <TextBlock Grid.Row="1" Grid.ColumnSpan="2" x:Name="SubtitleText" Theme="{StaticResource MatText.Muted}" Margin="0,2,0,0"
-                   TextTrimming="CharacterEllipsis" TextWrapping="NoWrap" />
+    <Grid RowDefinitions="Auto,Auto,Auto,*">
+      <Grid Margin="28,20,28,0" ColumnDefinitions="*,Auto">
+        <StackPanel VerticalAlignment="Center">
+          <TextBlock x:Name="TitleText" Text="Store" Theme="{StaticResource MatText.PageTitle}" />
+          <TextBlock x:Name="SubtitleText" Theme="{StaticResource MatText.Muted}" Margin="0,2,0,0" TextTrimming="CharacterEllipsis" TextWrapping="NoWrap" />
+        </StackPanel>
+        <TextBox Grid.Column="1" x:Name="SearchBox" Theme="{StaticResource MatSearchBox}" Width="360" VerticalAlignment="Center"
+                 Watermark="{mat:T 'App oder Aufgabe, z. B. PDF unterschreiben', 'App or task, e.g. sign a PDF'}"
+                 AutomationProperties.Name="{mat:T Im Store suchen, Search the store}" ToolTip.Tip="{mat:T 'Im Store suchen: Namen, Aufgaben, Dateitypen oder das Programm, das du ersetzen willst', 'Search the store: names, tasks, file types or the program you want to replace'}" />
       </Grid>
 
+      <WrapPanel Grid.Row="1" x:Name="CategoryBar" Margin="28,14,22,0" />
+
       <!-- The result of an action stays above the scrolling part: an app installed from a tile far down says it where it can be seen -->
-      <controls:InfoBar Grid.Row="1" x:Name="PageMessage" Margin="28,16,28,0" />
+      <controls:InfoBar Grid.Row="2" x:Name="PageMessage" Margin="28,10,28,0" />
 
-      <ScrollViewer Grid.Row="2" x:Name="Scroller" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
-        <StackPanel Margin="28,16,28,24" Spacing="18">
-          <!-- One app big: the picture at the left, what it is and the action at the right -->
-          <Border x:Name="Hero" Theme="{StaticResource MatCard}" Padding="0" ClipToBounds="True" Height="318" MaxWidth="1100" HorizontalAlignment="Stretch">
-            <!-- The picture takes what the text leaves (a screenshot's shape at the usual widths), the text a fixed column -->
-            <Grid ColumnDefinitions="*,384">
-              <Border Background="{DynamicResource Mat.Surface2}" Cursor="Hand" x:Name="HeroPictureFrame">
-                <controls:AppPicture x:Name="HeroPicture" DecodeWidth="1200" LogoSize="96" />
-              </Border>
-              <!-- Rows: what it is to the user with ‹ 1 / 8 ›, name, the text (takes the rest, cut), the state, the buttons -->
-              <Grid Grid.Column="1" RowDefinitions="Auto,Auto,*,Auto,Auto" Margin="24,18,22,18">
-                <Grid ColumnDefinitions="*,Auto">
-                  <TextBlock x:Name="HeroEyebrow" Classes="eyebrow" Text="{mat:T EMPFOHLEN, FEATURED}" VerticalAlignment="Center" />
-                  <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="2" VerticalAlignment="Center" Margin="0,-6,-6,-6">
-                    <Button x:Name="PreviousButton" Theme="{StaticResource MatButton.Icon}" Click="OnPreviousClick"
-                            AutomationProperties.Name="{mat:T Vorherige App, Previous app}" ToolTip.Tip="{mat:T Vorherige App, Previous app}">
-                      <mat:MatIcon Icon="chevron-left" Size="16" />
-                    </Button>
-                    <TextBlock x:Name="HeroPosition" Theme="{StaticResource MatText.Muted}" VerticalAlignment="Center" MinWidth="36" TextAlignment="Center" />
-                    <Button x:Name="NextButton" Theme="{StaticResource MatButton.Icon}" Click="OnNextClick"
-                            AutomationProperties.Name="{mat:T Nächste App, Next app}" ToolTip.Tip="{mat:T Nächste App, Next app}">
-                      <mat:MatIcon Icon="chevron-right" Size="16" />
-                    </Button>
+      <ScrollViewer Grid.Row="3" x:Name="Scroller" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" Margin="0,8,0,0">
+        <Panel Margin="28,6,28,28">
+          <!-- The start page -->
+          <StackPanel x:Name="Home" Spacing="30">
+            <!-- The banner: the app's colour as its ground, the words at the left, the picture runs out of it at the right -->
+            <Border x:Name="Hero" CornerRadius="{DynamicResource Mat.RadiusXl}" ClipToBounds="True" Height="332">
+              <Grid x:Name="HeroContent" ColumnDefinitions="390,*">
+                <Grid.Transitions>
+                  <Transitions>
+                    <DoubleTransition Property="Opacity" Duration="0:0:0.22" Easing="CubicEaseOut" />
+                  </Transitions>
+                </Grid.Transitions>
+                <Border Grid.Column="1" x:Name="HeroPictureFrame" HorizontalAlignment="Right" Margin="0,38,-70,-60" CornerRadius="10" ClipToBounds="True" Cursor="Hand">
+                  <controls:AppPicture x:Name="HeroPicture" VerticalAlignment="Top" DecodeWidth="1400" LogoSize="120" Background="Transparent" />
+                </Border>
+                <Grid RowDefinitions="Auto,Auto,Auto,*,Auto,Auto" Margin="28,24,0,20">
+                  <StackPanel Orientation="Horizontal" Spacing="12">
+                    <controls:AppLogo x:Name="HeroLogo" Size="48" />
+                    <StackPanel VerticalAlignment="Center">
+                      <TextBlock x:Name="HeroEyebrow" FontSize="{DynamicResource Mat.FontSizeXs}" FontWeight="SemiBold" LetterSpacing="1" Foreground="{x:Static controls:BannerBrushes.White}" Opacity="0.88" />
+                      <StackPanel Orientation="Horizontal" Spacing="10">
+                        <TextBlock x:Name="HeroName" FontSize="{DynamicResource Mat.FontSizeLg}" FontWeight="SemiBold" Foreground="{x:Static controls:BannerBrushes.White}" VerticalAlignment="Center" />
+                        <controls:FeatureChips x:Name="HeroFeatures" IsOnBand="True" />
+                      </StackPanel>
+                    </StackPanel>
                   </StackPanel>
+                  <TextBlock Grid.Row="1" x:Name="HeroTitle" FontSize="{DynamicResource Mat.FontSize2xl}" FontWeight="Bold" TextWrapping="Wrap" MaxLines="2" TextTrimming="WordEllipsis"
+                             LineHeight="32" Foreground="{x:Static controls:BannerBrushes.White}" Margin="0,16,0,0" />
+                  <TextBlock Grid.Row="2" x:Name="HeroText" TextWrapping="Wrap" MaxLines="3" TextTrimming="WordEllipsis" LineHeight="20" Opacity="0.9"
+                             Foreground="{x:Static controls:BannerBrushes.White}" Margin="0,8,0,0" />
+                  <StackPanel Grid.Row="4" Spacing="10">
+                    <ProgressBar x:Name="HeroProgress" Classes="banner-progress" Theme="{StaticResource MatProgress}" Maximum="1" IsVisible="False" HorizontalAlignment="Stretch" />
+                    <StackPanel Orientation="Horizontal" Spacing="8">
+                      <Button x:Name="HeroAction" Classes="banner-primary" Click="OnHeroActionClick">
+                        <controls:IconLabel x:Name="HeroActionLabel" Icon="download" Text="{mat:T Installieren, Install}" />
+                      </Button>
+                      <Button x:Name="HeroMore" Classes="banner-clear" Click="OnHeroMoreClick">
+                        <TextBlock Text="{mat:T Mehr erfahren, Learn more}" />
+                      </Button>
+                      <Button x:Name="HeroShare" Classes="banner-clear" Click="OnHeroShareClick" Padding="0" Width="{DynamicResource Mat.ControlHeight}"
+                              AutomationProperties.Name="{mat:T Teilen, Share}" ToolTip.Tip="{mat:T 'Teilen: den Link zur Seite der App auf thixapps.de kopieren oder öffnen', 'Share: copy or open the link to the app’s page on thixapps.de'}">
+                        <mat:MatIcon Icon="link" Size="16" />
+                      </Button>
+                    </StackPanel>
+                  </StackPanel>
+                  <StackPanel Grid.Row="5" x:Name="HeroDots" Orientation="Horizontal" Spacing="7" Margin="0,18,0,0" MinHeight="9" />
                 </Grid>
-                <Grid Grid.Row="1" ColumnDefinitions="Auto,*" Margin="0,10,0,0">
-                  <controls:AppLogo x:Name="HeroLogo" Size="52" Margin="0,0,12,0" />
-                  <StackPanel Grid.Column="1" VerticalAlignment="Center">
-                    <!-- The name, cut when it is long, and the chips of its features right after it -->
-                    <Grid ColumnDefinitions="*,Auto" HorizontalAlignment="Left">
-                      <TextBlock x:Name="HeroName" FontSize="{DynamicResource Mat.FontSize2xl}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
-                      <controls:FeatureChips Grid.Column="1" x:Name="HeroFeatures" Margin="10,2,0,0" />
-                    </Grid>
-                    <TextBlock x:Name="HeroTagline" Theme="{StaticResource MatText.Muted}" TextTrimming="CharacterEllipsis" />
-                  </StackPanel>
-                </Grid>
-                <TextBlock Grid.Row="2" x:Name="HeroDescription" TextWrapping="Wrap" TextTrimming="WordEllipsis" LineHeight="20"
-                           Margin="0,12,0,0" ClipToBounds="True" />
-                <StackPanel Grid.Row="3" Spacing="8" Margin="0,10,0,14">
-                  <StackPanel Orientation="Horizontal" Spacing="10">
-                    <controls:StateBadge x:Name="HeroBadge" />
-                    <TextBlock x:Name="HeroVersion" Theme="{StaticResource MatText.Muted}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
-                  </StackPanel>
-                  <ProgressBar x:Name="HeroProgress" Theme="{StaticResource MatProgress}" Maximum="1" IsVisible="False" HorizontalAlignment="Stretch" />
-                </StackPanel>
-                <StackPanel Grid.Row="4" Orientation="Horizontal" Spacing="8">
-                  <Button x:Name="HeroAction" Theme="{StaticResource MatButton.Primary}" Click="OnHeroActionClick">
-                    <controls:IconLabel x:Name="HeroActionLabel" Icon="download" Text="{mat:T Installieren, Install}" />
-                  </Button>
-                  <Button x:Name="HeroMore" Click="OnHeroMoreClick">
-                    <controls:IconLabel Icon="info" Text="{mat:T Mehr erfahren, Learn more}" />
-                  </Button>
-                  <!-- Icon only: three labelled buttons do not fit beside a long main action ("Bitte warten …") -->
-                  <Button x:Name="HeroShare" Click="OnHeroShareClick" Padding="0" Width="{DynamicResource Mat.ControlHeight}"
-                          AutomationProperties.Name="{mat:T Teilen, Share}" ToolTip.Tip="{mat:T 'Teilen: den Link zur Seite der App auf thixapps.de kopieren oder öffnen', 'Share: copy or open the link to the app’s page on thixapps.de'}">
-                    <mat:MatIcon Icon="link" Size="16" />
-                  </Button>
-                </StackPanel>
               </Grid>
+            </Border>
+
+            <StackPanel x:Name="Sections" Spacing="34" />
+
+            <StackPanel HorizontalAlignment="Center" Spacing="10" Margin="0,4,0,0">
+              <Button x:Name="AllAppsButton" HorizontalAlignment="Center" Click="OnAllAppsClick">
+                <controls:IconLabel x:Name="AllAppsLabel" Icon="grid" Text="{mat:T Alle Apps ansehen, See all apps}" />
+              </Button>
+              <TextBlock x:Name="SourceText" Theme="{StaticResource MatText.Faint}" FontSize="{DynamicResource Mat.FontSizeXs}" TextAlignment="Center" TextWrapping="Wrap" />
+            </StackPanel>
+          </StackPanel>
+
+          <!-- A category, a collection or every app -->
+          <StackPanel x:Name="ListView" Spacing="18" IsVisible="False">
+            <Grid ColumnDefinitions="Auto,*,Auto">
+              <Border x:Name="SectionIconFrame" Width="46" Height="46" CornerRadius="{DynamicResource Mat.RadiusXl}" Background="{DynamicResource Mat.AccentSoft}" Margin="0,0,14,0" VerticalAlignment="Center">
+                <mat:MatIcon x:Name="SectionIcon" Icon="apps" Size="22" Foreground="{DynamicResource Mat.AccentText}" HorizontalAlignment="Center" VerticalAlignment="Center" />
+              </Border>
+              <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                <TextBlock x:Name="SectionTitle" FontSize="{DynamicResource Mat.FontSizeXl}" FontWeight="SemiBold" />
+                <TextBlock x:Name="SectionText" Theme="{StaticResource MatText.Muted}" TextWrapping="Wrap" />
+              </StackPanel>
+              <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center" Margin="16,0,0,0">
+                <ComboBox x:Name="FilterBox" AutomationProperties.Name="{mat:T Filter, Filter}">
+                  <ComboBoxItem Content="{mat:T Alle, All}" />
+                  <ComboBoxItem Content="{mat:T Noch nicht installiert, Not installed yet}" />
+                </ComboBox>
+                <ComboBox x:Name="SortBox" AutomationProperties.Name="{mat:T Sortierung, Sort order}">
+                  <ComboBoxItem Content="{mat:T Wichtige zuerst, Important first}" />
+                  <ComboBoxItem Content="{mat:T Nach Name, By name}" />
+                  <ComboBoxItem Content="{mat:T Neueste zuerst, Newest first}" />
+                </ComboBox>
+              </StackPanel>
             </Grid>
-          </Border>
-
-          <StackPanel Spacing="2">
-            <TextBlock x:Name="SectionTitle" Text="{mat:T Alle Apps, All apps}" FontSize="{DynamicResource Mat.FontSizeLg}" FontWeight="SemiBold" />
-            <TextBlock x:Name="SectionText" Theme="{StaticResource MatText.Muted}" TextWrapping="Wrap" />
+            <ListBox x:Name="AppList" Theme="{StaticResource MatList}" SelectionMode="Single" Margin="0,0,-16,0" AutomationProperties.Name="{mat:T Apps im Store, Apps in the store}">
+              <ListBox.ItemsPanel>
+                <ItemsPanelTemplate>
+                  <WrapPanel />
+                </ItemsPanelTemplate>
+              </ListBox.ItemsPanel>
+            </ListBox>
+            <TextBlock x:Name="ListEmptyText" Theme="{StaticResource MatText.Muted}" Text="{mat:T Hier ist schon alles installiert., Everything here is installed already.}" IsVisible="False" />
           </StackPanel>
 
-          <ListBox x:Name="AppList" Theme="{StaticResource MatList}" SelectionMode="Single"
-                   AutomationProperties.Name="{mat:T Alle Apps im Store, All apps in the store}">
-            <ListBox.ItemsPanel>
-              <ItemsPanelTemplate>
-                <WrapPanel />
-              </ItemsPanelTemplate>
-            </ListBox.ItemsPanel>
-          </ListBox>
-
-          <StackPanel x:Name="EmptyState" IsVisible="False" HorizontalAlignment="Center" Spacing="10" Margin="0,24,0,0">
-            <mat:MatIcon Icon="search" Size="32" HorizontalAlignment="Center" Foreground="{DynamicResource Mat.TextFaint}" />
-            <TextBlock x:Name="EmptyText" Theme="{StaticResource MatText.Muted}" HorizontalAlignment="Center" TextAlignment="Center" />
+          <!-- The results of a search -->
+          <StackPanel x:Name="Results" Spacing="18" IsVisible="False">
+            <StackPanel>
+              <TextBlock x:Name="ResultsTitle" FontSize="{DynamicResource Mat.FontSizeXl}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
+              <TextBlock x:Name="ResultsText" Theme="{StaticResource MatText.Muted}" TextWrapping="Wrap" />
+            </StackPanel>
+            <Border x:Name="BestHit" Theme="{StaticResource MatCard}" CornerRadius="{DynamicResource Mat.RadiusXl}" Padding="0" ClipToBounds="True" Height="224">
+              <Grid x:Name="BestHitContent" ColumnDefinitions="*,*">
+                <Border x:Name="BestWash" Grid.ColumnSpan="2" />
+                <Grid RowDefinitions="Auto,*,Auto" Margin="12,12,20,20">
+                  <ContentControl x:Name="BestRow" HorizontalContentAlignment="Stretch" />
+                  <TextBlock Grid.Row="1" x:Name="BestText" TextWrapping="Wrap" TextTrimming="WordEllipsis" LineHeight="20" Margin="10,4,0,0" ClipToBounds="True" />
+                  <StackPanel Grid.Row="2" Orientation="Horizontal" Spacing="8" Margin="10,12,0,0">
+                    <Button x:Name="BestAction" Theme="{StaticResource MatButton.Primary}" Click="OnBestActionClick">
+                      <controls:IconLabel x:Name="BestActionLabel" Icon="download" Text="{mat:T Installieren, Install}" />
+                    </Button>
+                    <Button x:Name="BestMore" Click="OnBestMoreClick">
+                      <TextBlock Text="{mat:T Mehr erfahren, Learn more}" />
+                    </Button>
+                  </StackPanel>
+                </Grid>
+                <Border Grid.Column="1" x:Name="BestPictureFrame" CornerRadius="10" ClipToBounds="True" HorizontalAlignment="Right" Margin="0,24,-40,-40" Cursor="Hand">
+                  <controls:AppPicture x:Name="BestPicture" VerticalAlignment="Top" DecodeWidth="1000" LogoSize="84" Background="Transparent" />
+                </Border>
+              </Grid>
+            </Border>
+            <StackPanel x:Name="MoreHits" Spacing="6">
+              <TextBlock x:Name="MoreHitsTitle" FontWeight="SemiBold" />
+              <controls:ColumnsPanel x:Name="MoreHitsRows" MinColumnWidth="380" MaxColumns="2" Gap="6" />
+            </StackPanel>
+            <StackPanel x:Name="WeakHits" Spacing="6">
+              <TextBlock Text="{mat:T Kommt in der Beschreibung vor, Mentioned in the description}" FontWeight="SemiBold" />
+              <controls:ColumnsPanel x:Name="WeakHitsRows" MinColumnWidth="380" MaxColumns="2" Gap="6" />
+            </StackPanel>
+            <!-- Nothing found: what others look for, and the way to everything -->
+            <StackPanel x:Name="EmptyState" IsVisible="False" HorizontalAlignment="Center" Spacing="12" Margin="0,36,0,0">
+              <mat:MatIcon Icon="search" Size="36" HorizontalAlignment="Center" Foreground="{DynamicResource Mat.TextFaint}" />
+              <TextBlock x:Name="EmptyText" FontSize="{DynamicResource Mat.FontSizeLg}" FontWeight="SemiBold" HorizontalAlignment="Center" TextAlignment="Center" TextWrapping="Wrap" />
+              <TextBlock Text="{mat:T Vielleicht hilft eine davon:, Maybe one of these helps:}" Theme="{StaticResource MatText.Muted}" HorizontalAlignment="Center" />
+              <WrapPanel x:Name="SuggestedSearches" HorizontalAlignment="Center" />
+            </StackPanel>
           </StackPanel>
-        </StackPanel>
+        </Panel>
       </ScrollViewer>
     </Grid>
   </Border>

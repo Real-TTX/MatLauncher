@@ -29,6 +29,11 @@ public static partial class StoreService
     /// <summary>A picture larger than this is not taken (a screenshot is 50 … 500 KB).</summary>
     internal const int MaxPictureBytes = 8 * 1024 * 1024;
 
+    /// <summary>Where the logos of the catalog lie in the launcher's repository (&lt;id&gt;.png).</summary>
+    public const string LogoFolder = "src/MatLauncher/Assets/apps";
+
+    private const int MaxLogoBytes = 1024 * 1024;
+
     /// <summary>The most changes shown of an app.</summary>
     public const int MaxChanges = 12;
 
@@ -122,7 +127,7 @@ public static partial class StoreService
             return Task.FromResult<string?>(null);
         }
 
-        var key =$"{app.Id}|{picture.File}|{dark}";
+        var key = $"{app.Id}|{picture.File}|{dark}";
         var task = Loading.GetOrAdd(key, _ => LoadPictureAsync(app, picture.File, dark));
         if (task.IsCompleted)
         {
@@ -137,6 +142,56 @@ public static partial class StoreService
     }
 
     /// <summary>
+    /// The local file of the logo of an app that is newer than the launcher (<see cref="ThixApp.LogoSha256"/>): fetched once from the
+    /// launcher's repository, where the logos of the catalog lie, and taken only with the checksum the catalog names; null for an app whose
+    /// logo is an asset, for a personal app (<see cref="CatalogService.LogoFile"/>), and while it cannot be fetched. Never throws.
+    /// </summary>
+    public static Task<string?> LogoAsync(ThixApp app)
+    {
+        if (app.IsPersonal || app.LogoSha256 is not { } sha256)
+        {
+            return Task.FromResult<string?>(null);
+        }
+
+        return Loading.GetOrAdd($"logo|{app.Id}|{sha256}", _ => Task.Run(() => LoadLogoAsync(app, sha256)));
+    }
+
+    private static async Task<string?> LoadLogoAsync(ThixApp app, string sha256)
+    {
+        var path = Path.Combine(PictureFolder, app.Id, $"logo-{sha256[..16]}.png");
+        try
+        {
+            if (File.Exists(path) && PersonalAppRules.Sha256Of(await File.ReadAllBytesAsync(path)) == sha256)
+            {
+                return path;
+            }
+
+            using var timeout = new CancellationTokenSource(RequestTimeout);
+            using var response = await ReleaseFeed.Http.GetAsync(LogoUrl(app.Id), timeout.Token);
+            response.EnsureSuccessStatusCode();
+            var bytes = await response.Content.ReadAsByteArrayAsync(timeout.Token);
+            if (bytes.Length > MaxLogoBytes || !bytes.AsSpan().StartsWith(PngSignature) || PersonalAppRules.Sha256Of(bytes) != sha256)
+            {
+                throw new InvalidDataException("not the logo the catalog names");
+            }
+
+            Directory.CreateDirectory(Path.GetDirectoryName(path)!);
+            await File.WriteAllBytesAsync(path + ".tmp", bytes);
+            File.Move(path + ".tmp", path, overwrite: true);
+            return path;
+        }
+        catch (Exception exception) when (exception is HttpRequestException or OperationCanceledException or IOException or UnauthorizedAccessException or InvalidDataException)
+        {
+            Log.Warning($"Logo of {app.Id}: {exception.Message}");
+            Loading.TryRemove($"logo|{app.Id}|{sha256}", out _); // asked again when a page shows it the next time
+            return null;
+        }
+    }
+
+    /// <summary>The address of an app's logo: every logo of the catalog lies in the launcher's repository.</summary>
+    public static string LogoUrl(string appId) => $"https://raw.githubusercontent.com/{AppInfo.Repository}/{ImagesBranch}/{LogoFolder}/{appId}.png";
+
+    /// <summary>
     /// The newest changes of <paramref name="app"/> (commits of the branch of the channel, newest first, at most
     /// <see cref="MaxChanges"/>). Kept 6 hours. Throws <see cref="BusinessException"/> when GitHub cannot be read.
     /// </summary>
@@ -148,7 +203,7 @@ public static partial class StoreService
             return [];
         }
 
-        var url =$"https://github.com/{app.Repository}/commits/{ChangesBranch}.atom";
+        var url = $"https://github.com/{app.Repository}/commits/{ChangesBranch}.atom";
         if (ChangesCache.TryGetValue(url, out var cached) && AppClock.UtcNow - cached.At < ChangesMaxAge)
         {
             return cached.Changes;

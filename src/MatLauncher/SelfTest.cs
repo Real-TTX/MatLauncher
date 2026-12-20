@@ -225,6 +225,20 @@ internal static class SelfTest
             });
         }
 
+        await Check("catalog (the launcher's own copy, a newer one from GitHub)", async () =>
+        {
+            Ensure(AppCatalog.Bundled.Apps.Count > 30 && AppCatalog.Bundled.Categories.Count > 0, "the embedded catalog was not read");
+            await using var stream = typeof(AppCatalog).Assembly.GetManifestResourceStream("catalog.json")!;
+            using var reader = new StreamReader(stream);
+            var json = await reader.ReadToEndAsync();
+            var time = AppCatalog.Bundled.UpdatedAt.UtcDateTime;
+            github.Catalog = json.Replace(time.ToString("yyyy-MM-ddTHH:mm:ssZ", System.Globalization.CultureInfo.InvariantCulture),
+                time.AddDays(1).ToString("yyyy-MM-ddTHH:mm:ssZ", System.Globalization.CultureInfo.InvariantCulture), StringComparison.Ordinal);
+            await LiveCatalog.RefreshAsync();
+            Ensure(AppCatalog.Current.UpdatedAt > AppCatalog.Bundled.UpdatedAt && AppCatalog.Apps.Count == AppCatalog.Bundled.Apps.Count, "the catalog of GitHub was not taken");
+            return $"{AppCatalog.Apps.Count} apps";
+        });
+
         await Check("store (pictures and changes from GitHub, PNG decoding)", async () =>
         {
             var clip = AppCatalog.Find("thixclip")!;
@@ -247,8 +261,13 @@ internal static class SelfTest
             Ensure(Tray.TrayIcon.StartItems().Select(item => item.AppId).SequenceEqual(["thixclip"]), "the tray does not start the installed favourite");
             window.ShowStore();
             await Settle();
+            Ensure(window.Store.HeroAppId is not null && window.Store.HomeRows.Count > 0 && window.Store.CollectionCards.Count > 0, "the start page of the store is not complete");
+            window.Store.SearchBox.Text = "excel";
+            await Settle();
+            Ensure(window.Store.Hits.Count > 0 && window.Store.Hits[0].App.Id == "thixcalc", "the search of the store does not find ThixCalc for Excel");
+            window.Store.ShowAll();
+            await Settle();
             Ensure(window.Store.Cards.Count == AppCatalog.Apps.Count, "the store does not show every app of the catalog");
-            Ensure(window.Store.HeroAppId is not null, "the store shows no app big");
             window.ShowDetails("thixclip");
             await Settle();
             Ensure(window.Detail.ThumbnailButtons.Count == AppCatalog.Find("thixclip")!.Screenshots.Count, "the gallery has not every picture");

@@ -60,6 +60,7 @@ public static class SettingsService
                 WindowMode = WindowModes.Contains(next.WindowMode) ? next.WindowMode : "Normal",
                 IsSidebarCollapsed = next.IsSidebarCollapsed,
                 AppsView = Enum.IsDefined(next.AppsView) ? next.AppsView : AppsView.Tiles,
+                SeenApps = next.SeenApps,
             };
         });
 

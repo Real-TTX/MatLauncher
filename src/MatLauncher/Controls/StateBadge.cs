@@ -4,6 +4,7 @@ using Avalonia.Controls.Shapes;
 using Avalonia.Layout;
 using Avalonia.Media;
 using MatDesktop;
+using MatLauncher.Core.Business;
 using MatLauncher.Core.Models;
 
 namespace MatLauncher.Controls;
@@ -46,6 +47,9 @@ public sealed class StateBadge : Border
         }
     }
 
+    /// <summary>The app is new in the store and not installed: on a picture the badge says that instead of "Nicht installiert".</summary>
+    public static bool IsNews(AppStatus status) => status is { State: AppState.NotInstalled, Latest: not null } && StoreFront.IsNew(status.App);
+
     public void Show(AppStatus status)
     {
         _status = status;
@@ -62,14 +66,15 @@ public sealed class StateBadge : Border
         _dot.IsVisible = _onPicture;
         if (_onPicture)
         {
-            _text.Text = status.State == AppState.UpdateAvailable && Ui.ShortVersion(status.Latest?.Version.Text) is { Length: > 0 } latest
+            var isNew = IsNews(status);
+            _text.Text = isNew ? T("Neu", "New") : status.State == AppState.UpdateAvailable && Ui.ShortVersion(status.Latest?.Version.Text) is { Length: > 0 } latest
                 ? F("Update auf {0}", "Update to {0}", latest)
                 : Ui.StateTextOnPicture(status);
             Padding = new Thickness(8, 3, 10, 3);
             BorderThickness = new Thickness(1);
             this.Use(BackgroundProperty, "Mat.Surface");
             this.Use(BorderBrushProperty, "Mat.Border");
-            _dot.Use(Shape.FillProperty, Ui.StateDotColor(status));
+            _dot.Use(Shape.FillProperty, isNew ? "Mat.Accent" : Ui.StateDotColor(status));
             _text.Use(TextBlock.ForegroundProperty, "Mat.Text");
             return;
         }

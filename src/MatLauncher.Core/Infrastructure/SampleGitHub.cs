@@ -35,7 +35,7 @@ internal sealed class SampleGitHub(IReadOnlyList<ThixApp>? apps = null) : HttpMe
     };
 
     /// <summary>The apps it publishes: the catalog, or the apps a test gives (e.g. two apps of one repository).</summary>
-    public IReadOnlyList<ThixApp> Apps { get; } = apps ?? AppCatalog.Apps;
+    public IReadOnlyList<ThixApp> Apps { get; set; } = apps ?? AppCatalog.Apps;
 
     /// <summary>The newest version per app id and channel ("thixclip", "release" → "0.1.12-20261115"); missing = the channel has none.</summary>
     public Dictionary<(string AppId, string Channel), string> Versions { get; } = new();
@@ -72,6 +72,15 @@ internal sealed class SampleGitHub(IReadOnlyList<ThixApp>? apps = null) : HttpMe
     /// (<see cref="SamplePicture"/>) for every light picture of the catalog, no dark ones.
     /// </summary>
     public Func<ThixApp, string, byte[]?>? Pictures { get; set; }
+
+    /// <summary>The catalog of the store on GitHub (<see cref="LiveCatalog"/>); null = none is published (404): the launcher's own copy counts.</summary>
+    public string? Catalog { get; set; }
+
+    /// <summary>How often a tag was still right (304).</summary>
+    public int NotModifiedAnswers { get; private set; }
+
+    /// <summary>The logos of the catalog's apps on GitHub by id (<see cref="StoreService.LogoAsync"/>).</summary>
+    public Dictionary<string, byte[]> Logos { get; } = new(StringComparer.Ordinal);
 
     /// <summary>The commits every repository's feed lists (newest first): the message and how many hours before <see cref="PublishedAt"/>.</summary>
     public List<(string Message, int HoursBefore)> Commits { get; } =
@@ -166,6 +175,14 @@ internal sealed class SampleGitHub(IReadOnlyList<ThixApp>? apps = null) : HttpMe
         github.Versions[("thixtunnel", AppVersion.Nightly)] = "nightly-7-20261117";
         github.Versions[("thixwrite", AppVersion.Release)] = "0.1.1-20261119";
         github.Versions[("thixwrite", AppVersion.Nightly)] = "nightly-12-20261119";
+
+        // every other app of the catalog has its first builds: a new app needs no line here
+        foreach (var app in github.Apps.Where(app => !github.Versions.ContainsKey((app.Id, AppVersion.Release))))
+        {
+            github.Versions[(app.Id, AppVersion.Release)] = "0.1.1-20261201";
+            github.Versions[(app.Id, AppVersion.Nightly)] = "nightly-1-20261201";
+        }
+
         return github;
     }
 
@@ -200,6 +217,16 @@ internal sealed class SampleGitHub(IReadOnlyList<ThixApp>? apps = null) : HttpMe
     {
         var uri = request.RequestUri!;
         var path = uri.AbsolutePath.Trim('/').Split('/');
+
+        if (uri.AbsoluteUri == LiveCatalog.Url)
+        {
+            return Catalog is { } catalog ? WithTag(request, Encoding.UTF8.GetBytes(catalog)) : null;
+        }
+
+        if (Logos.Keys.FirstOrDefault(id => StoreService.LogoUrl(id) == uri.AbsoluteUri) is { } logo)
+        {
+            return WithTag(request, Logos[logo]);
+        }
 
         // Each store picture comes from the directory the app's repository publishes.
         if (uri.Host == "raw.githubusercontent.com" && path is [_, var pictureRepo, _, .., var picture])
@@ -348,14 +375,15 @@ internal sealed class SampleGitHub(IReadOnlyList<ThixApp>? apps = null) : HttpMe
                 : app.Screenshots.Any(picture => picture.File == file) ? SamplePicture.Png(app.Id + file) : null;
         }
 
-        if (bytes is null)
-        {
-            return null;
-        }
+        return bytes is null ? null : WithTag(request, bytes);
+    }
 
+    private HttpResponseMessage WithTag(HttpRequestMessage request, byte[] bytes)
+    {
         var etag = $"\"{Convert.ToHexString(SHA256.HashData(bytes))[..16]}\"";
         if (request.Headers.IfNoneMatch.Any(tag => tag.Tag == etag))
         {
+            NotModifiedAnswers++;
             return new HttpResponseMessage(HttpStatusCode.NotModified);
         }
 

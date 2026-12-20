@@ -107,9 +107,31 @@ public sealed record ThixApp
     /// </summary>
     public IReadOnlyList<AppScreenshot> Screenshots { get; init; } = [];
 
+    /// <summary>The area of the store the app is in (an id of <see cref="StoreCatalog.Categories"/>), null for a personal app.</summary>
+    public string? Category { get; init; }
+
+    /// <summary>How prominent the store shows the app.</summary>
+    public AppRelevance Relevance { get; init; } = AppRelevance.Normal;
+
     /// <summary>
-    /// The SHA-256 of the logo of a personal app (<see cref="Business.CatalogService.LogoFile"/>), null for a built-in app (its logo is an
-    /// asset) and for a personal app without one. Part of the value: a new logo makes a new entry.
+    /// The words people look for the app with that its texts do not say: programs it replaces ("Excel"), tasks ("PDF unterschreiben"), in
+    /// both languages (<see cref="Business.StoreSearch"/>).
+    /// </summary>
+    public IReadOnlyList<string> Keywords { get; init; } = [];
+
+    /// <summary>The main colour of the app, the lower end of its logo's gradient ("#1450b0": white text reads on it); null: the launcher's accent.</summary>
+    public string? Accent { get; init; }
+
+    /// <summary>The day the app came into the store, null when nobody knows.</summary>
+    public DateOnly? Added { get; init; }
+
+    /// <summary>The store does not offer the app any more; an installed one stays in the library and can be started, updated and removed.</summary>
+    public bool IsRetired { get; init; }
+
+    /// <summary>
+    /// The SHA-256 of a logo that does not come with the launcher: of a personal app (<see cref="Business.CatalogService.LogoFile"/>; null
+    /// without one) and of an app that is newer than the launcher (<see cref="Business.StoreService.LogoAsync"/>); null for an app whose
+    /// logo is an asset. Part of the value: a new logo makes a new entry.
     /// </summary>
     public string? LogoSha256 { get; init; }
 

@@ -218,7 +218,8 @@ public static class CloudService
     {
         var settings = SettingsService.Get();
         var cloud = settings.Cloud;
-        if (app.CloudApp is not { } cloudApp || !cloud.IsConnected || !settings.ConnectInstalledApps || AccessPolicy.IsCloudDisabled
+        // an app newer than this launcher may have an id its copy of the contract does not know: it signs in by itself
+        if (app.CloudApp is not { } cloudApp || !CloudApps.IsKnown(cloudApp) || !cloud.IsConnected || !settings.ConnectInstalledApps || AccessPolicy.IsCloudDisabled
             || ReadToken(cloud) is not { } token)
         {
             return null;
@@ -369,7 +370,7 @@ public static class CloudService
     /// <summary>The app was removed: a sign-in it never took goes too.</summary>
     public static void ForgetHandoff(ThixApp app)
     {
-        if (app.CloudApp is { } cloudApp)
+        if (app.CloudApp is { } cloudApp && CloudApps.IsKnown(cloudApp))
         {
             CloudHandoff.Remove(cloudApp);
         }

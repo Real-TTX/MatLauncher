@@ -184,11 +184,15 @@ public static class AppService
     public static IReadOnlyList<AppStatus> InstalledFavorites() =>
         SettingsService.Favorites().Select(Get).Where(status => status.IsInstalled).ToList();
 
-    /// <summary>The list of the toolbar: search over name, line and description, the filter and the order.</summary>
+    /// <summary>The list of the toolbar: the filter and the order; with a search what it finds, the best hit first (<see cref="StoreSearch"/>).</summary>
     public static IReadOnlyList<AppStatus> Query(AppQuery query)
     {
-        var search = query.Search.Trim();
-        var matches = All().Where(status => Fits(status, query.Filter) && (search.Length == 0 || Mentions(status.App, search)));
+        var matches = All().Where(status => Fits(status, query.Filter)).ToList();
+        if (query.Search.Trim().Length > 0)
+        {
+            return StoreSearch.Find(query.Search, matches).Hits.Select(hit => hit.Status).ToList();
+        }
+
         return (query.Sort == AppSort.State
                 ? matches.OrderBy(Rank).ThenBy(status => status.App.Name, StringComparer.CurrentCultureIgnoreCase)
                 : matches.OrderBy(status => status.App.Name, StringComparer.CurrentCultureIgnoreCase))
@@ -727,8 +731,8 @@ public static class AppService
     }
 
     /// <summary>
-    /// The personal apps changed (a catalog, the cache, a sign-in or sign-out): apps the launcher has not looked for yet are detected on a
-    /// worker thread (a cached app installed before a restart shows again), and the pages hear of it.
+    /// The apps changed (a new catalog of the store, the personal apps, a sign-in or sign-out): apps the launcher has not looked for yet are
+    /// detected on a worker thread (a cached app installed before a restart shows again), and the pages hear of it.
     /// </summary>
     private static void OnCatalogChanged()
     {
@@ -737,7 +741,9 @@ public static class AppService
         lock (Gate)
         {
             generation = _generation;
-            undetected = CatalogService.KnownApps.Where(app => !Entries.TryGetValue(app.Id, out var entry) || !entry.Detected).ToList();
+            undetected = _hasDetected || CatalogService.KnownApps.Count > 0
+                ? Everything().Where(app => !Entries.TryGetValue(app.Id, out var entry) || !entry.Detected).ToList()
+                : []; // before the first detection of everything there is nothing to catch up on
         }
 
         if (undetected.Count > 0)
@@ -1107,11 +1113,6 @@ public static class AppService
         AppFilter.NotInstalled => !status.IsInstalled,
         _ => true,
     };
-
-    private static bool Mentions(ThixApp app, string search) =>
-        app.Name.Contains(search, StringComparison.CurrentCultureIgnoreCase) ||
-        app.Tagline.Contains(search, StringComparison.CurrentCultureIgnoreCase) ||
-        app.Description.Contains(search, StringComparison.CurrentCultureIgnoreCase);
 
     /// <summary>What needs attention first: updates and running actions, then installed apps, then the rest.</summary>
     private static int Rank(AppStatus status) => status.State switch

@@ -43,6 +43,7 @@ internal sealed class TestData : IDisposable
         StoreApi.HandlerForTests = Store;
         ReleaseSignature.KeysForTests = SampleStore.ReleaseKeys;
         LegacyLauncher.UseLocationsForTests(Path.Combine(Folder, "legacy"));
+        LiveCatalog.ResetForTests();
         CatalogService.ResetForTests();
         AppService.ResetForTests();
     }
@@ -67,6 +68,7 @@ internal sealed class TestData : IDisposable
 
     public void Dispose()
     {
+        LiveCatalog.ResetForTests();
         CatalogService.ResetForTests();
         AppService.ResetForTests();
         CloudService.ResetForTests();

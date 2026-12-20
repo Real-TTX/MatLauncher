@@ -52,9 +52,11 @@ public sealed class UiTests
 
         // the store: every app with its state and action
         window.ShowStore();
+        window.Store.ShowAll();
         Settle(window);
         var rows = window.Store.Cards;
-        Assert.Equal(["KommasKorrektus", "MatBill", "MatDesk", "MatDo", "MatDrive", "MatGate", "MatNote", "MatPaper", "MatPhoto", "TapSale", "ThixBar", "ThixCalc", "ThixCalendar", "ThixCleaner", "ThixClip", "ThixContacts", "ThixData", "ThixDock", "ThixFlash", "ThixFred", "ThixGit", "ThixGlide", "ThixMail", "ThixPdf", "ThixRescue", "ThixScribe", "ThixSense", "ThixShot", "ThixShow", "ThixShred", "ThixSpace", "ThixSync", "ThixTunnel", "ThixWrite"], rows.Select(row => row.App.Name));
+        Assert.Equal(AppCatalog.Apps.Count, rows.Count);
+        Assert.Equal(rows.OrderByDescending(row => row.App.Relevance).ThenBy(row => row.App.Name, StringComparer.CurrentCultureIgnoreCase), rows); // the important ones first
         var clip = rows.Single(row => row.App.Name == "ThixClip");
         Assert.Equal("Aktualisieren", clip.ActionText);
         Assert.Equal("Update auf 0.1.12", clip.Badge.Text); // a tile names the waiting version on its badge
@@ -77,7 +79,7 @@ public sealed class UiTests
         await WaitUntil(window, () => data.System.Launched.Count == 1); // the start runs on a worker thread
         Assert.Equal(["thixclip"], data.System.Launched);
 
-        Assert.StartsWith("34 Apps · 33 noch nicht installiert", window.Store.SubtitleText.Text);
+        Assert.StartsWith($"{AppCatalog.Apps.Count} Apps · {AppCatalog.Apps.Count - 1} noch nicht installiert", window.Store.SubtitleText.Text);
         window.Close();
     }
 
@@ -88,6 +90,7 @@ public sealed class UiTests
         await AppService.RefreshAsync();
         var window = Open();
         Assert.Empty(window.Apps.Cards);
+        window.Store.ShowAll();
         var note = window.Store.Cards.Single(row => row.App.Id == "matnote");
 
         // MatNote offers install options (SETUP-08): they are asked first, set to its defaults
@@ -167,8 +170,9 @@ public sealed class UiTests
         {
             var window = Open();
             window.ShowStore();
-            Settle(window);
             var store = window.Store;
+            store.ShowAll();
+            Settle(window);
             data.GitHub.BreakChecksums = true;
 
             // the install button of a tile far down, the store scrolled to its end: the message stands above the scrolling part, in sight
@@ -375,7 +379,9 @@ public sealed class UiTests
         window.KeyPressQwerty(PhysicalKey.Digit2, RawCommand);
         Settle(window);
         Assert.Same(window.Store, window.PageHost.Content);
-        window.Store.Select("thixclip");
+        window.Store.ShowAll();
+        Settle(window);
+        Assert.True(window.Store.Select("thixclip"));
         window.Store.FocusList();
         window.KeyPressQwerty(PhysicalKey.Enter, RawInputModifiers.None);
         Settle(window);
@@ -390,7 +396,7 @@ public sealed class UiTests
         Settle(window);
         window.KeyTextInput("clip");
         Settle(window);
-        Assert.Equal(["ThixClip"], window.Store.Cards.Select(row => row.App.Name));
+        Assert.Equal("ThixClip", window.Store.Hits[0].App.Name);
         Assert.Null(window.Store.HeroAppId);
 
         window.KeyPressQwerty(PhysicalKey.Digit1, RawCommand);
@@ -433,14 +439,18 @@ public sealed class UiTests
         window.ShowStore();
         Settle(window);
 
-        // the first app not installed is big; ‹ › go round the catalog
-        Assert.Equal("kommaskorrektus", window.Store.HeroAppId);
+        // the spotlights of the catalog are on the banner one after the other, round and round
+        var spotlights = AppCatalog.Current.Spotlights.Select(spotlight => spotlight.AppId).ToList();
+        Assert.Equal(spotlights[0], window.Store.HeroAppId);
         window.Store.MoveHero(1);
-        Assert.Equal("thixbar", window.Store.HeroAppId);
-        window.Store.MoveHero(-3);
-        Assert.Equal("thixtunnel", window.Store.HeroAppId);
+        Assert.Equal(spotlights[1], window.Store.HeroAppId);
+        Assert.Equal(AppCatalog.Current.Spotlights[1].Title.De, window.Store.HeroTitle.Text);
+        window.Store.MoveHero(-2);
+        Assert.Equal(spotlights[^1], window.Store.HeroAppId);
 
         // every tile gets its cover from the app's repository
+        window.Store.ShowAll();
+        Settle(window);
         var clip = window.Store.Cards.Single(card => card.App.Id == "thixclip");
         await WaitUntil(window, () => clip.Cover.HasPicture);
         Assert.Contains("https://raw.githubusercontent.com/Real-TTX/ThixClip/main/docs/images/main-history-light.png", data.GitHub.Requests);
@@ -478,6 +488,8 @@ public sealed class UiTests
         window.ShowStore();
         Settle(window);
         const string cloud = "Synchronisiert über MatCloud auf allen Geräten";
+        window.Store.ShowAll();
+        Settle(window);
 
         // a tile: the chip on its band with what it means as the tool tip; an app without features shows none
         var clip = window.Store.Cards.Single(card => card.App.Id == "thixclip");
@@ -498,7 +510,8 @@ public sealed class UiTests
         Assert.True(clip.Features.IsEffectivelyVisible);
         clip.ShowView(AppsView.Tiles);
 
-        // the big app of the store
+        // the app on the store's banner
+        window.Store.ShowHome();
         window.Store.ShowHero("thixclip");
         Assert.Equal(["Cloud"], window.Store.HeroFeatures.Texts);
         Assert.True(window.Store.HeroFeatures.IsVisible);
@@ -768,6 +781,9 @@ public sealed class UiTests
             Settle(window);
             Assert.Equal("https://thixapps.de/apps/note", window.Store.Share!.Url);
             window.Store.Share.Hide();
+
+            window.Store.ShowAll();
+            Settle(window);
 
             // every store tile has the round link chip beside Info (first in the Tab order of its buttons); a library tile has none
             var noteTile = window.Store.Cards.Single(card => card.App.Id == "matnote");
@@ -1061,6 +1077,7 @@ public sealed class UiTests
 
         // the store: an app not installed has Teilen, Info and its install button, no star; an installed one Teilen, Info and the star
         window.ShowStore();
+        window.Store.ShowAll();
         Settle(window);
         var note = window.Store.Cards.Single(card => card.App.Id == "matnote");
         Assert.True(window.Store.Select("matnote"));
@@ -1228,6 +1245,7 @@ public sealed class UiTests
         await AppService.RefreshAsync();
         var window = Open();
         window.ShowStore();
+        window.Store.ShowAll();
         Settle(window);
         var store = window.Store.Cards;
 
@@ -1526,6 +1544,7 @@ public sealed class UiTests
         await AppService.RefreshAsync();
         var window = Open();
 
+        window.Store.ShowAll();
         var rows = window.Store.Cards;
         Assert.Equal("Öffnen", rows.Single(row => row.App.Id == "thixclip").ActionText);
         Assert.Null(rows.Single(row => row.App.Id == "matnote").MainAction.Action);
@@ -1701,6 +1720,9 @@ public sealed class UiTests
         await AppService.RefreshAsync();
         var window = Open();
         window.ShowStore();
+        Settle(window);
+        Assert.DoesNotContain(window.Store.Shelves, shelf => Avalonia.Automation.AutomationProperties.GetName(shelf.List) == "Für dich freigegeben");
+        window.Store.ShowAll();
         Settle(window);
         Assert.Equal(AppCatalog.Apps.Count, window.Store.Cards.Count);
 

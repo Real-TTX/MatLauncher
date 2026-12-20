@@ -3,13 +3,19 @@
 # MatLauncher
 
 Der Launcher für die Thix-Apps unter **Windows und macOS**: installieren mit einem Klick, aktuell halten, starten – und
-wieder entfernen. Dabei sind **KommasKorrektus** (Lektorat und Korrektorat; nur für Konten, denen der Store es freigibt), **ThixBar** (Widgets für Taskleiste und Menüleiste), **ThixCalc** (Tabellenkalkulation für Zahlen, Listen und Auswertungen), **ThixCalendar** (alle Kalender, keine verpasste Erinnerung), **ThixCleaner** (Computer reinigen und pflegen: alles vorher gesichert, protokolliert und mit einem Klick rückgängig), **ThixClip** (Zwischenablage-Verlauf), **ThixContacts** (Adressbuch für Kontakte und Kontaktgruppen), **ThixDock** (Docker für Windows und macOS: Container, Images, Volumes und Stacks), **ThixFlash** (USB-Sticks und SD-Karten erstellen: Windows- und Linux-Installer, Raspberry Pi, Unraid, Images von Windows bis Proxmox und TrueNAS herunterladen, Sichern und Wiederherstellen), **ThixFred** (Launcher für Programme und Befehle), **ThixGlide** (eine Maus und Tastatur für alle Computer, über den Rand des Bildschirms), **MatGate** (Remote-Verbindungen: Remote Desktop, VNC und SSH), **ThixMail** (E-Mail, Kalender und Personen in einem Fenster), **MatNote** (Notizen als Dateien), **MatPaper** (Dokumente verwalten, Bibliothek auch auf der NAS oder in MatPaper), **ThixPdf** (PDFs ansehen, kommentieren, ausfüllen und unterschreiben), **MatPhoto** (Fotos verwalten und entwickeln, Bibliothek auch auf der NAS oder in MatPhoto), **ThixRescue** (findet heraus, welche Platte zu welchem RAID gehört, und rettet Daten), **ThixScribe** (Schreibprogramm für Romane und Geschichten), **ThixSense** (Hardware-Monitor: alle Sensoren mit Minimum, Maximum und Durchschnitt, Kompaktansicht, Protokolle und Warnungen), **ThixShot** (Screenshots und Bildschirmvideos mit Zoom-Editor), **ThixShow** (Präsentationen mit Folien, Designs und Bildschirmpräsentation), **ThixShred** (löscht Festplatten und SSDs sicher, viele gleichzeitig, mit Löschzertifikat), **ThixSpace** (Speicheranalyse mit interaktiver Karte), **ThixSync** (Synchronisation und Backup zwischen Computer, NAS, Server und Cloud), **TapSale** (die Kasse für Vereine und Veranstaltungen), **ThixTunnel** (SSH-Tunnel) und **ThixWrite** (Textverarbeitung für Dokumente, Briefe und Berichte).
+wieder entfernen. Welche Apps es gibt, sagt der **Katalog** ([docs/catalog.json](docs/catalog.json)), den MatLauncher live liest: Eine neue App
+steht wenige Minuten nach ihrem Eintrag im Store, ohne ein Update von MatLauncher ([docs/CATALOG.md](docs/CATALOG.md)).
 Läuft im Infobereich bzw. in der Menüleiste, ohne Administratorrechte. Aufgebaut wie ein Store: die **Bibliothek** mit den
-installierten Apps, der **Store** mit allen Apps – mit ihren Screenshots und Änderungen direkt aus ihren GitHub-Repositorys.
+installierten Apps, der **Store** mit allen Apps nach Kategorien, mit einer Suche, die versteht, was gemeint ist – und mit den
+Screenshots und Änderungen direkt aus den GitHub-Repositorys der Apps.
 
-![Der Store: eine App groß, darunter alle Apps](docs/images/main-store-light.png)
+![Der Store: eine App groß auf ihrer Farbe, darunter Neues, Sammlungen und Kategorien](docs/images/main-store-light.png)
 
 ## Screenshots
+
+| Store: Sammlungen und Kategorien | Suche: der beste Treffer groß, mit Grund |
+|---|---|
+| ![Sammlungen und die Apps der Kategorien](docs/images/main-store-sections-dark.png) | ![Die Suche nach Termine findet ThixCalendar](docs/images/main-store-search-light.png) |
 
 | Bibliothek (Startseite) | Seite einer App: Bilder von GitHub |
 |---|---|
@@ -17,7 +23,7 @@ installierten Apps, der **Store** mit allen Apps – mit ihren Screenshots und �
 
 | Bibliothek: Klick aufs Bild startet, Info und Stern in der Ecke, Favoriten oben | Store: ein Klick aufs Bild startet, der runde Knopf installiert |
 |---|---|
-| ![Unter dem Mauszeiger der Start-Knopf in der Mitte, Info und Stern oben rechts, der Favorit ThixClip in der Titelleiste](docs/images/main-apps-hover-light.png) | ![Im Store der Start-Knopf auf dem Bild von ThixFred, der Installieren-Knopf von ThixDock](docs/images/main-store-hover-dark.png) |
+| ![Unter dem Mauszeiger der Start-Knopf in der Mitte, Info und Stern oben rechts, der Favorit ThixClip in der Titelleiste](docs/images/main-apps-hover-light.png) | ![Die Kategorie Alltag: der Start-Knopf auf dem Bild von ThixFred, der Installieren-Knopf von ThixBar](docs/images/main-store-category-dark.png) |
 
 | Änderungen auf GitHub | Eine App installiert sich |
 |---|---|
@@ -73,10 +79,11 @@ Nightlies aus dem Branch `dev` stehen im Pre-Release `nightly-channel`.
 
 ## So funktioniert es
 
-- **Die Apps** stehen im Katalog (`AppCatalog`): wo sie ihre Builds veröffentlichen und wie ihr Setup läuft. MatLauncher
+- **Die Apps** stehen im Katalog (`docs/catalog.json`): wo sie ihre Builds veröffentlichen, wie ihr Setup läuft und wo der Store sie
+  einordnet. MatLauncher liest ihn live von GitHub und behält ihn für den nächsten Start; ohne Verbindung gilt die Kopie im Programm. Er
   liest bei jedem Start und alle 6 Stunden, was installiert ist und was der gewählte Kanal anbietet (Release oder
   Nightly) – direkt aus den GitHub-Releases der Apps:
-  - **KommasKorrektus**, **ThixBar**, **ThixCalc**, **ThixCalendar**, **ThixCleaner**, **ThixClip**, **ThixContacts**, **ThixDock**, **ThixFlash**, **ThixFred**, **ThixGlide**, **MatGate**, **ThixMail**, **MatNote**, **MatPaper**, **ThixPdf**, **MatPhoto**, **ThixRescue**, **ThixScribe**, **ThixSense**, **ThixShot**, **ThixShow**, **ThixShred**, **ThixSpace**, **ThixSync**, **TapSale**, **ThixTunnel** und **ThixWrite:** das Manifest (`kommaskorrektus-update.json`, `thixcalc-update.json`, `thixcalendar-update.json`, `thixclip-update.json`, `thixcontacts-update.json`, `thixdock-update.json`, `thixflash-update.json`, `thixfred-update.json`, `thixglide-update.json`, `matgate-update.json`, `thixmail-update.json`, `matnote-update.json`, `matpaper-update.json`, `thixpdf-update.json`, `matphoto-update.json`, `thixrescue-update.json`, `thixscribe-update.json`, `thixsense-update.json`, `thixshot-update.json`, `thixshow-update.json`, `thixspace-update.json`, `thixsync-update.json`, `tapsale-update.json`, `thixtunnel-update.json`, `thixwrite-update.json`) im Release
+  - Jede App veröffentlicht ein Manifest mit der Prüfsumme jedes Pakets in die rollenden Releases
     `release-channel` / `nightly-channel`. Mehrere Apps aus einem Repository (ThixOffice) teilen sich diese Releases, jede mit
     eigenem Manifest. Eine App, die nur einzelne Releases veröffentlicht, liest MatLauncher auch
     (`FeedKind.GitHubReleases`: `v…` für Release, Pre-Release `nightly-…` für Nightly, das Paket über seinen Dateinamen).
@@ -116,11 +123,15 @@ Nightlies aus dem Branch `dev` stehen im Pre-Release `nightly-channel`.
 - **Favoriten:** Der Stern (auf der Kachel, in der Liste, auf der Seite der App: „Zu Favoriten“ / „Favorit“) setzt eine
   installierte App in die **Titelleiste** und in das **Tray-Menü** – in der Reihenfolge, in der sie einen Stern bekam. Ohne
   Favoriten gibt es dort keine Starter. Eine entfernte App behält ihren Stern und ist nach einer neuen Installation wieder da.
-- **Store:** eine App groß (zuerst die erste, die noch nicht installiert ist; ‹ › blättert durch alle) und darunter alle Apps als
-  Kacheln mit ihrem ersten Screenshot. Eine noch nicht installierte App hat unten rechts den runden **Installieren**-Knopf
-  (ein Klick, auch die Leertaste); eine installierte startet wie in der Bibliothek mit einem Klick auf ihr Bild. Ein Klick auf
-  die übrige Kachel oder Info öffnet die **Seite der App**: ihre Screenshots (eins groß, die anderen zum Anklicken), Übersicht,
-  **Änderungen** und Details, mit Installieren / Aktualisieren / Öffnen / Deinstallieren.
+- **Store:** Die Startseite zeigt eine App groß auf ihrer eigenen Farbe (die Punkte wechseln, von selbst alle 9 Sekunden), dann die
+  persönlichen Apps des Kontos, **Neu im Store**, die **Sammlungen** („Grundausstattung“, „Das ganze Büro“ …), jede Kategorie mit ihren
+  wichtigsten Apps und zuletzt **Für besondere Fälle** – Spezialwerkzeuge, die man selten braucht. Die Leiste oben führt in jede Kategorie und zu
+  **Alle Apps** (wichtige zuerst, nach Name oder die neuesten; auf Wunsch nur, was noch fehlt). Ein Klick auf eine App öffnet ihre **Seite**:
+  Screenshots, Übersicht, **Änderungen**, Details und was gut dazu passt. Der runde Knopf installiert, aktualisiert oder öffnet mit einem
+  Klick. Kommt eine App neu in den Store, steht ihre Zahl im Menü („Store (1 neu)“), und sie trägt zwei Wochen lang „Neu“.
+- **Suche:** einfach lostippen. Sie findet Apps über ihren Namen, über die Aufgabe („PDF unterschreiben“), den Dateityp („.docx“) oder das
+  Programm, das man ersetzen will („Excel“), deutsch und englisch, mit Tippfehlern („Exel“) und ohne Umlaute. Der beste Treffer steht groß,
+  bei den anderen steht, warum sie passen. Findet die Suche der Bibliothek nichts, führt ein Knopf zu den Treffern im Store.
 - **Funktionen einer App** (`ThixApp.Features`) stehen als kleine Chips auf ihrer Kachel, neben ihrem Namen und in der Übersicht
   ihrer Seite – der Tooltip sagt, was sie bedeuten: **Cloud** (synchronisiert über MatCloud auf allen Geräten – jede App, die sich
   bei der MatCloud anmeldet) und **MCP** (KI-Assistenten können die App über das Model Context Protocol nutzen – noch keine App).

@@ -36,8 +36,14 @@ internal static class Snapshot
 
     public const string MachineName = "ANNA-PC";
 
-    /// <summary>"Now" in every picture (local time): Monday, 16 November 2026, 14:32.</summary>
-    public static readonly DateTimeOffset Moment = new(new DateTime(2026, 11, 16, 14, 32, 0, DateTimeKind.Local));
+    /// <summary>"--only store" draws only the pictures of the store (while working on it).</summary>
+    public const string OnlyArgument = "--only";
+
+    /// <summary>"--theme light" (or dark) draws the pictures of one theme: the two can be drawn at the same time by two processes.</summary>
+    public const string ThemeArgument = "--theme";
+
+    /// <summary>"Now" in every picture (local time): Sunday, 20 December 2026, 14:32.</summary>
+    public static readonly DateTimeOffset Moment = new(new DateTime(2026, 12, 20, 14, 32, 0, DateTimeKind.Local));
 
     private const string ProgramFolder = @"C:\Users\Anna\AppData\Local\Programs\MatLauncher";
     private const string DataFolder = @"C:\Users\Anna\AppData\Local\MatLauncher";
@@ -50,7 +56,7 @@ internal static class Snapshot
     private static readonly string[] ThemedPictures =
     [
         "setup-welcome", "setup-options", "setup-progress", "setup-finish", "setup-update", "setup-uninstall",
-        "main-apps", "main-apps-hover", "main-list", "main-list-hover", "main-apps-small", "main-apps-small-hover", "main-store", "main-installing", "main-store-tiles", "main-store-hover", "main-updating", "main-detail", "main-detail-changes", "main-settings", "main-settings-cloud-code", "main-settings-cloud", "main-store-personal", "main-detail-personal-revoked", "main-about", "main-folded", "dialog-install-options", "dialog-uninstall", "dialog-update-before-start", "toast",
+        "main-apps", "main-apps-hover", "main-list", "main-list-hover", "main-apps-small", "main-apps-small-hover", "main-store", "main-store-sections", "main-store-search", "main-store-search-none", "main-installing", "main-store-tiles", "main-store-category", "main-updating", "main-detail", "main-detail-changes", "main-detail-related", "main-settings", "main-settings-cloud-code", "main-settings-cloud", "main-store-personal", "main-detail-personal-revoked", "main-about", "main-folded", "dialog-install-options", "dialog-uninstall", "dialog-update-before-start", "toast",
     ];
 
     /// <summary>Every file a snapshot writes (the tray icons are the same in both themes).</summary>
@@ -83,7 +89,10 @@ internal static class Snapshot
         int exitCode;
         try
         {
-            var report = Render(folder);
+            var onlyStore = ValueOf(args, OnlyArgument) == "store";
+            var onlyTheme = ValueOf(args, ThemeArgument) is { } theme && Themes.Contains(theme) ? theme : null;
+            var expected = onlyTheme is null ? FileNames : FileNamesOf(onlyTheme);
+            var report = Render(folder, onlyTheme, onlyStore);
             foreach (var file in report.Written)
             {
                 Console.WriteLine($"written  {Path.Combine(folder, file)}");
@@ -94,7 +103,7 @@ internal static class Snapshot
                 Console.WriteLine($"skipped  {file}: {reason}");
             }
 
-            exitCode = report.Written.Count + report.Skipped.Count == FileNames.Count ? 0 : 1;
+            exitCode = onlyStore || report.Written.Count + report.Skipped.Count == expected.Count ? 0 : 1;
         }
         catch (Exception exception)
         {
@@ -113,6 +122,8 @@ internal static class Snapshot
         return exitCode;
     }
 
+    private static string? ValueOf(string[] args, string name) => Array.IndexOf(args, name) is var at and >= 0 && at + 1 < args.Length ? args[at + 1] : null;
+
     /// <summary>The files of one theme's pass (<see cref="Render"/> with <c>onlyTheme</c>): its pictures, and the tray icons with the light one.</summary>
     public static IReadOnlyList<string> FileNamesOf(string theme) =>
         FileNames.Where(name => name.EndsWith($"-{theme}.png", StringComparison.Ordinal) || (theme == "light" && name.StartsWith("tray-icon-", StringComparison.Ordinal))).ToList();
@@ -123,7 +134,7 @@ internal static class Snapshot
     /// <paramref name="onlyTheme"/> only that theme's pictures (the tray icons with "light"): the UI tests draw one theme per test,
     /// so each stays well inside CI's limit for a single test on the slowest runner.
     /// </summary>
-    public static SnapshotReport Render(string folder, string? onlyTheme = null)
+    public static SnapshotReport Render(string folder, string? onlyTheme = null, bool onlyStore = false)
     {
         Directory.CreateDirectory(folder);
         _step = "before the first picture";
@@ -136,13 +147,22 @@ internal static class Snapshot
             {
                 Application.Current.RequestedThemeVariant = theme == "dark" ? ThemeVariant.Dark : ThemeVariant.Light;
                 ResetSample(system);
+                if (onlyStore)
+                {
+                    var window = NewWindow();
+                    RenderStore(window, folder, theme, report);
+                    window.IsExiting = true;
+                    window.Close();
+                    continue;
+                }
+
                 RenderSetup(folder, theme, report);
                 RenderMainWindow(folder, theme, report, system);
                 ResetSample(system); // the small tiles installed more apps
                 RenderToast(folder, theme, report);
             }
 
-            if (onlyTheme is null or "light")
+            if (!onlyStore && onlyTheme is null or "light")
             {
                 RenderTrayIcons(folder, report);
             }
@@ -284,13 +304,19 @@ internal static class Snapshot
         window.Close();
     }
 
-    private static void RenderMainWindow(string folder, string theme, SnapshotReport report, SampleAppSystem system)
+    private static MainWindow NewWindow()
     {
         var window = new MainWindow();
         window.ShowWindow();
         window.Width = 1180;
         window.Height = 760;
         Settle(window, waitLonger: true);
+        return window;
+    }
+
+    private static void RenderMainWindow(string folder, string theme, SnapshotReport report, SampleAppSystem system)
+    {
+        var window = NewWindow();
 
         // The library: the installed apps as app tiles, "Apps hinzufügen" last; then the same as a list.
         window.Apps.ShowView(AppsView.Tiles, remember: false);
@@ -321,10 +347,7 @@ internal static class Snapshot
         window.Apps.ShowView(AppsView.Tiles, remember: false);
         Settle(window);
 
-        // The store: ThixCalc big (the first app not installed), every app below.
-        window.ShowStore();
-        SettlePictures(window);
-        Save(window, folder, $"main-store-{theme}.png", report);
+        RenderStore(window, folder, theme, report);
 
         // The install options of MatNote (SETUP-08) before its first install; closed again without installing.
         var asking = AppActions.RunAsync(AppAction.Install, AppService.Get("matnote"), window);
@@ -336,31 +359,34 @@ internal static class Snapshot
         Wait(asking);
         Settle(window);
 
-        // MatNote while it installs, big in the store: its download held at a fixed share (a moving bar would be caught anywhere).
+        // MatNote while it installs, on the banner of the store: its download held at a fixed share (a moving bar would be caught anywhere).
         var github = (SampleGitHub)ReleaseFeed.HandlerForTests!;
         github.HoldDownloads = new TaskCompletionSource();
         var installing = AppService.InstallAsync("matnote");
         SettleUntil(window, () => AppService.Get("matnote").Progress?.Fraction > 0);
+        window.Store.ShowHome();
         window.Store.ShowHero("matnote");
         SettlePictures(window);
         Save(window, folder, $"main-installing-{theme}.png", report);
 
-        // The tiles of the store further down: MatNote installing on its tile, MatPaper beside it chosen with its link chip, Info and its
-        // install button (the Mat apps stand together at the top: ThixFred is too far away to share the picture).
+        // Every app as a tile: MatNote installing on its tile, MatPhoto beside it chosen with its link chip, Info and its install button.
+        window.Store.ShowAll();
         window.Store.Select("matnote");
         Settle(window, waitLonger: true);
-        window.Store.Select("matpaper");
+        window.Store.Select("matphoto");
         SettlePictures(window);
         Save(window, folder, $"main-store-tiles-{theme}.png", report);
 
-        // The same tiles with the pointer on ThixFred's cover (installed: the play mark in its middle) and ThixDock chosen (not
+        // The tiles of a category with the pointer on ThixFred's cover (installed: the play mark in its middle) and ThixBar chosen (not
         // installed: its round install button).
-        window.Store.Select("thixdock");
+        window.Store.ShowCategory("everyday");
+        Settle(window, waitLonger: true);
+        window.Store.Select("thixbar");
         PointAt(window, window.Store.Cards.Single(card => card.App.Id == "thixfred").PictureArea);
         SettlePictures(window);
-        Save(window, folder, $"main-store-hover-{theme}.png", report);
+        Save(window, folder, $"main-store-category-{theme}.png", report);
         window.MouseMove(new Point(window.Width - 200, 30));
-        window.Store.Select("thixfred");
+        window.Store.ShowHome();
         Settle(window, waitLonger: true);
 
         // The library while ThixClip updates (ThixFred chosen with Info and its star); the update is called off again.
@@ -386,7 +412,6 @@ internal static class Snapshot
         github.HoldDownloads = null;
         Settle(window);
         window.ShowStore();
-        window.Store.ShowHero("thixcalc");
 
         // The page of ThixClip opened from the store: its pictures, then its changes on GitHub.
         window.ShowDetails("thixclip");
@@ -397,6 +422,13 @@ internal static class Snapshot
         window.Detail.Tabs.BringIntoView();
         Settle(window, waitLonger: true);
         Save(window, folder, $"main-detail-changes-{theme}.png", report);
+
+        // Its foot: what goes well with it.
+        window.Detail.SelectDetailsTab();
+        Settle(window, waitLonger: true);
+        window.Detail.Scroller.ScrollToEnd();
+        SettlePictures(window);
+        Save(window, folder, $"main-detail-related-{theme}.png", report);
 
         window.ShowSettings(Pages.SettingsPage.AppsTab);
         Settle(window);
@@ -415,12 +447,12 @@ internal static class Snapshot
         Settle(window, waitLonger: true);
         Save(window, folder, $"main-settings-cloud-{theme}.png", report);
 
-        // The personal apps: ThixLab big in the store (its logo, no pictures), ThixBeta – taken away – on its tile and on its page.
+        // The personal apps: ThixLab on the banner of the store (its logo, no pictures) and on their shelf, ThixBeta – taken away – there and on its page.
         window.ShowStore();
+        window.Store.ShowHome();
         window.Store.ShowHero("thixlab");
-        window.Store.Select("thixbeta");
         SettlePictures(window);
-        window.Store.Scroller.Offset = default; // the top: ThixLab big, the first tiles (ThixBeta) under it
+        window.Store.Scroller.Offset = new Vector(0, 160);
         Settle(window, waitLonger: true);
         Save(window, folder, $"main-store-personal-{theme}.png", report);
         window.ShowDetails("thixbeta");
@@ -471,6 +503,33 @@ internal static class Snapshot
         RenderSmallTiles(window, folder, theme, report, system);
         window.IsExiting = true;
         window.Close();
+    }
+
+    /// <summary>
+    /// The store: its start page from the top, its sections further down (the collections and the first categories), a search with its best hit
+    /// and why the others fit, and a search that finds nothing.
+    /// </summary>
+    private static void RenderStore(MainWindow window, string folder, string theme, SnapshotReport report)
+    {
+        window.ShowStore();
+        window.Store.ShowHome();
+        window.Store.ShowHero("matphoto");
+        SettlePictures(window);
+        Save(window, folder, $"main-store-{theme}.png", report);
+
+        window.Store.Scroller.Offset = new Vector(0, 640);
+        SettlePictures(window);
+        Save(window, folder, $"main-store-sections-{theme}.png", report);
+        window.Store.Scroller.Offset = default;
+
+        window.Store.SearchBox.Text = "Termine";
+        SettlePictures(window);
+        Save(window, folder, $"main-store-search-{theme}.png", report);
+        window.Store.SearchBox.Text = "Kaffeemaschine";
+        Settle(window, waitLonger: true);
+        Save(window, folder, $"main-store-search-none-{theme}.png", report);
+        window.Store.SearchBox.Text = "";
+        Settle(window);
     }
 
     private static void RenderToast(string folder, string theme, SnapshotReport report)
@@ -633,10 +692,14 @@ internal static class Snapshot
             var repository = app.Repository.Split('/')[^1];
             for (var directory = new DirectoryInfo(folder); directory is not null; directory = directory.Parent)
             {
-                var path = Path.Combine(directory.FullName, repository, app.ScreenshotFolder, file);
-                if (File.Exists(path))
+                // the checkouts of the renamed repositories keep their old folder: MatPhotoDesktop lies in ThixPhoto
+                foreach (var name in new[] { repository, repository.Replace("Mat", "Thix", StringComparison.Ordinal).Replace("Desktop", "", StringComparison.Ordinal) })
                 {
-                    return File.ReadAllBytes(path);
+                    var path = Path.Combine(directory.FullName, name, app.ScreenshotFolder, file);
+                    if (File.Exists(path))
+                    {
+                        return File.ReadAllBytes(path);
+                    }
                 }
             }
 

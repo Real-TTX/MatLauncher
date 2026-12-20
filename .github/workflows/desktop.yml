@@ -16,6 +16,11 @@ name: desktop
 on:
   push:
     branches: ['**']
+    # The catalog of the store and its logos are data: every launcher reads them live from main (docs/CATALOG.md), so a push of only
+    # these builds and releases nothing – catalog.yml checks them.
+    paths-ignore:
+      - docs/catalog.json
+      - src/MatLauncher/Assets/apps/**
   pull_request:
     branches: [main, dev]
   workflow_dispatch:

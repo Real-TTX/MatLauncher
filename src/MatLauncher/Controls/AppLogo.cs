@@ -7,8 +7,8 @@ using MatDesktop;
 namespace MatLauncher.Controls;
 
 /// <summary>
-/// The logo of an app of the catalog at a size (its own tile, Assets/apps/&lt;id&gt;.png). An app without a logo gets a tile in
-/// the accent tint with its icon of the sprite. Several on one page are independent (no shared state).
+/// The logo of an app of the catalog at a size (its own tile, Assets/apps/&lt;id&gt;.png; of an app newer than the launcher from GitHub,
+/// <see cref="Ui.LiveLogoAsync"/>). An app without a logo gets a tile in the accent tint with its icon of the sprite. Several on one page are independent (no shared state).
 /// </summary>
 public sealed class AppLogo : Decorator
 {
@@ -60,6 +60,7 @@ public sealed class AppLogo : Decorator
         if ((AppId is null ? null : Ui.AppLogo(AppId)) is { } logo)
         {
             ShowPicture(logo);
+            LoadLive();
             return;
         }
 
@@ -85,6 +86,17 @@ public sealed class AppLogo : Decorator
                 return;
             }
 
+            _ = ShowWhenLoadedAsync(appId, loading);
+        }
+
+        LoadLive();
+    }
+
+    /// <summary>An app newer than the launcher, or one with a new logo: the one the catalog names comes from GitHub; until then what is there stands.</summary>
+    private void LoadLive()
+    {
+        if (AppId is { } appId && Ui.LiveLogoAsync(appId) is { } loading)
+        {
             _ = ShowWhenLoadedAsync(appId, loading);
         }
     }

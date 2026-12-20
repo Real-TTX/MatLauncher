@@ -79,6 +79,18 @@ internal static class Ui
         return loading;
     }
 
+    /// <summary>
+    /// The logo of an app of the store that is newer than the launcher (<see cref="Core.Business.StoreService.LogoAsync"/>: fetched once, then
+    /// from the data folder); null for an app whose logo is an asset and for a personal app. UI thread.
+    /// </summary>
+    public static Task<Bitmap?>? LiveLogoAsync(string appId)
+    {
+        return Core.Business.AppService.Find(appId) is { IsPersonal: false, LogoSha256: not null } app ? LoadAsync(app) : null;
+
+        static async Task<Bitmap?> LoadAsync(ThixApp app) =>
+            await Core.Business.StoreService.LogoAsync(app) is { } path ? await PictureAsync(path, 256) : null;
+    }
+
     /// <summary>The icon of every window of MatLauncher (the task bar, Alt+Tab): MatThemeOptions.Icon gives it to every MatWindow.</summary>
     public static WindowIcon AppIcon => _appIcon ??= new WindowIcon(AssetLoader.Open(new Uri("avares://MatLauncher/Assets/matlauncher.ico")));
 
