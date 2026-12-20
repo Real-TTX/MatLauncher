@@ -56,7 +56,7 @@ internal static class Snapshot
     private static readonly string[] ThemedPictures =
     [
         "setup-welcome", "setup-options", "setup-progress", "setup-finish", "setup-update", "setup-uninstall",
-        "main-apps", "main-apps-hover", "main-list", "main-list-hover", "main-apps-small", "main-apps-small-hover", "main-store", "main-store-sections", "main-store-search", "main-store-search-none", "main-installing", "main-store-tiles", "main-store-category", "main-updating", "main-detail", "main-detail-changes", "main-detail-related", "main-settings", "main-settings-cloud-code", "main-settings-cloud", "main-store-personal", "main-detail-personal-revoked", "main-about", "main-folded", "dialog-install-options", "dialog-uninstall", "dialog-update-before-start", "toast",
+        "main-apps", "main-apps-hover", "main-list", "main-list-hover", "main-apps-small", "main-apps-small-hover", "main-store", "main-store-sections", "main-store-search", "main-store-search-none", "main-installing", "main-store-tiles", "main-store-category", "main-updating", "main-detail", "main-detail-changes", "main-detail-related", "main-settings", "main-settings-cloud-code", "main-settings-cloud", "main-store-personal", "main-detail-personal-revoked", "main-about", "main-folded", "dialog-install-options", "dialog-uninstall", "dialog-update-before-start", "dialog-app-open", "toast",
     ];
 
     /// <summary>Every file a snapshot writes (the tray icons are the same in both themes).</summary>
