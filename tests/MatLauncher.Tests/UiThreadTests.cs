@@ -56,15 +56,15 @@ public sealed class UiThreadTests
         await AppService.RefreshAsync();
         Assert.True(Dispatcher.UIThread.CheckAccess());
 
-        await AppService.InstallAsync("thixnote");
-        Assert.Equal("1.1.1-20261116", AppService.Get("thixnote").Installed?.VersionText);
-        Assert.Equal(AppState.Installed, AppService.Get("thixnote").State);
+        await AppService.InstallAsync("matnote");
+        Assert.Equal("1.1.1-20261116", AppService.Get("matnote").Installed?.VersionText);
+        Assert.Equal(AppState.Installed, AppService.Get("matnote").State);
 
-        await AppService.LaunchAsync("thixnote");
-        Assert.Equal(["thixnote"], data.System.Launched);
+        await AppService.LaunchAsync("matnote");
+        Assert.Equal(["matnote"], data.System.Launched);
 
-        await AppService.UninstallAsync("thixnote");
-        Assert.False(AppService.Get("thixnote").IsInstalled);
+        await AppService.UninstallAsync("matnote");
+        Assert.False(AppService.Get("matnote").IsInstalled);
 
         await AppService.DetectInstalledAsync();
         Assert.Contains("Detect", watched.Calls);
@@ -139,9 +139,9 @@ public sealed class UiThreadTests
         AppSystem.UseForTests(watched);
         await AppService.RefreshAsync();
 
-        // the detection has looked at ThixNote (not installed) and waits at the last app of the catalog
+        // the detection has looked at MatNote (not installed) and waits at the last app of the catalog
         watched.HoldOnly = AppCatalog.Apps[^1].Id;
-        Assert.NotEqual("thixnote", watched.HoldOnly);
+        Assert.NotEqual("matnote", watched.HoldOnly);
         watched.HoldDetection = true;
         var detection = AppService.DetectInstalledAsync();
         for (var round = 0; round < 500 && watched.WaitingDetections == 0; round++)
@@ -150,10 +150,10 @@ public sealed class UiThreadTests
         }
 
         Assert.Equal(1, watched.WaitingDetections);
-        await AppService.InstallAsync("thixnote");
+        await AppService.InstallAsync("matnote");
         watched.Release();
         await detection;
-        Assert.Equal("1.1.1-20261116", AppService.Get("thixnote").Installed?.VersionText);
+        Assert.Equal("1.1.1-20261116", AppService.Get("matnote").Installed?.VersionText);
     }
 
     private static void Settle(Avalonia.Controls.Window window)

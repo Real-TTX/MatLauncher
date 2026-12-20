@@ -86,9 +86,9 @@ public sealed partial class LanguageTests : IDisposable
             window.Apps.ShowView(AppsView.Tiles, remember: false);
             window.ShowApps(AppFilter.Updates);
             await Look(window, $"Updates, {signedIn}");
-            window.ShowStore("thixnote");
+            window.ShowStore("matnote");
             await Look(window, $"Store, {signedIn}");
-            foreach (var app in new[] { "thixclip", "thixnote", "thixlab" }.Where(id => AppService.Find(id) is not null))
+            foreach (var app in new[] { "thixclip", "matnote", "thixlab" }.Where(id => AppService.Find(id) is not null))
             {
                 window.ShowDetails(app);
                 await Look(window, $"Details of {app}, {signedIn}");
@@ -113,8 +113,8 @@ public sealed partial class LanguageTests : IDisposable
 
         await Pages("signed out");
 
-        // the dialogs: the install options of ThixNote, the question before starting ThixClip (its update waits), removing ThixFred
-        var install = AppActions.RunAsync(AppAction.Install, AppService.Get("thixnote"), window);
+        // the dialogs: the install options of MatNote, the question before starting ThixClip (its update waits), removing ThixFred
+        var install = AppActions.RunAsync(AppAction.Install, AppService.Get("matnote"), window);
         var options = await DialogAsync<Dialogs.InstallOptionsDialog>(window);
         await Look(options, "Install options");
         options.Close();

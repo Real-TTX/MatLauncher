@@ -289,6 +289,47 @@
       ]
     },
     {
+      "id": "matnote",
+      "shortName": "note",
+      "name": "MatNote",
+      "tagline": "Notizen als Dateien",
+      "description": "MatNote für Windows und macOS: eine bewusst einfache Notiz-App – Markdown, Text und kennwortgeschützte Notizen als normale Dateien, mit Tabs wie in einem Editor. Bibliotheken auf diesem Computer, auf dem eigenen MatNote-Server oder in der MatCloud, mit Freigaben, Links zwischen Notizen und Platzhaltern. Bis 1.1 hieß sie ThixNote.",
+      "repository": "Real-TTX/MatNoteDesktop",
+      "manifest": "https://github.com/Real-TTX/MatNoteDesktop/releases/download/release-channel/matnote-update.json",
+      "icon": "https://raw.githubusercontent.com/Real-TTX/MatLauncher/main/src/MatLauncher/Assets/apps/matnote.png",
+      "project": "https://github.com/Real-TTX/MatNoteDesktop",
+      "cloud": true,
+      "features": [
+        {
+          "id": "cloud",
+          "name": "Cloud",
+          "description": "Synchronisiert über MatCloud auf allen Geräten"
+        }
+      ],
+      "screenshots": [
+        {
+          "url": "https://raw.githubusercontent.com/Real-TTX/MatNoteDesktop/main/docs/images/main-notes-light.png",
+          "caption": "Notizen als Dateien",
+          "dark": "https://raw.githubusercontent.com/Real-TTX/MatNoteDesktop/main/docs/images/main-notes-dark.png"
+        },
+        {
+          "url": "https://raw.githubusercontent.com/Real-TTX/MatNoteDesktop/main/docs/images/main-preview-light.png",
+          "caption": "Markdown mit Vorschau",
+          "dark": "https://raw.githubusercontent.com/Real-TTX/MatNoteDesktop/main/docs/images/main-preview-dark.png"
+        },
+        {
+          "url": "https://raw.githubusercontent.com/Real-TTX/MatNoteDesktop/main/docs/images/main-compact-light.png",
+          "caption": "Kompakt neben der Arbeit",
+          "dark": "https://raw.githubusercontent.com/Real-TTX/MatNoteDesktop/main/docs/images/main-compact-dark.png"
+        },
+        {
+          "url": "https://raw.githubusercontent.com/Real-TTX/MatNoteDesktop/main/docs/images/main-settings-connections-light.png",
+          "caption": "Bibliotheken auf dem Server oder in der MatCloud",
+          "dark": "https://raw.githubusercontent.com/Real-TTX/MatNoteDesktop/main/docs/images/main-settings-connections-dark.png"
+        }
+      ]
+    },
+    {
       "id": "matpaper",
       "shortName": "paper",
       "name": "MatPaper",
@@ -375,7 +416,7 @@
       "shortName": "tapsale",
       "name": "TapSale",
       "tagline": "Die Kasse für Vereine und Veranstaltungen",
-      "description": "Produkte antippen, kassieren, Rückgeld sehen: die Kasse für Sommerfest, Vereinsheim und Basar, für Finger und Tastatur und im Vollbild für eine feste Theke. Bezahlen mit Ziffernblock, Scheinen und „Passend“, Pfand und Pfandrückgabe, Belege auf jedem Drucker (auch auf einem Bondrucker), Barcode-Scanner, Steuersätze je Produkt, Schichten mit gezähltem Geld und Differenz. Verkaufslisten mit Kategorien, Farben, Symbolen und Bildern, Verkäufe mit Storno und CSV-Export, die Auswertung nach Produkt, Tag, Person, Steuersatz und Schicht. Ein Verkauf liegt immer zuerst auf dem Computer, auch ohne Internet. Ganz ohne Konto auf diesem Computer, oder in MatCloud bzw. auf einem eigenen TapSale-Server auf allen Geräten und mit anderen geteilt, als Verkäufer oder Verwalter. TapSale hat keine zertifizierte technische Sicherheitseinrichtung (TSE). Wer in Deutschland seine Einnahmen für die Steuer aufzeichnen muss, darf Barverkäufe damit nicht erfassen (§ 146a AO): Dafür braucht es eine Kasse mit TSE oder eine offene Ladenkasse, die auf Papier gezählt wird. Andere Länder haben eigene Regeln.",
+      "description": "Produkte antippen, kassieren, Rückgeld sehen: die Kasse für Sommerfest, Vereinsheim und Basar, für Finger und Tastatur und im Vollbild für eine feste Theke. Bezahlen mit Ziffernblock, Scheinen und „Passend“, Pfand und Pfandrückgabe, Belege auf jedem Drucker (auch auf einem Bondrucker), Barcode-Scanner, Steuersätze je Produkt, Schichten mit gezähltem Geld und Differenz. Verkaufslisten mit Kategorien, Farben, Symbolen und Bildern, Verkäufe mit Storno und CSV-Export, die Auswertung nach Produkt, Tag, Person, Steuersatz und Schicht. Ein Verkauf liegt immer zuerst auf dem Computer, auch ohne Internet. Ganz ohne Konto auf diesem Computer, oder in MatCloud bzw. auf einem eigenen TapSale-Server auf allen Geräten und mit anderen geteilt, als Verkäufer oder Verwalter. Wer in Deutschland seine Einnahmen für die Steuer aufzeichnen muss, darf Barverkäufe nur mit einer Kasse erfassen, die eine zertifizierte technische Sicherheitseinrichtung (TSE) hat (§ 146a AO). TapSale hat selbst keine; eine Verkaufsliste in MatCloud oder auf einem Server lässt sich mit der Cloud-TSE von fiskaly verbinden, bisher nur mit Testgeräten. Bis sich das ändert, darf TapSale für solche Einnahmen nicht benutzt werden. Andere Länder haben eigene Regeln.",
       "repository": "Real-TTX/TapSaleDesktop",
       "manifest": "https://github.com/Real-TTX/TapSaleDesktop/releases/download/release-channel/tapsale-update.json",
       "icon": "https://raw.githubusercontent.com/Real-TTX/MatLauncher/main/src/MatLauncher/Assets/apps/tapsale.png",
@@ -418,6 +459,11 @@
           "url": "https://raw.githubusercontent.com/Real-TTX/TapSaleDesktop/main/docs/images/list-receipt-light.png",
           "caption": "Der Beleg einer Verkaufsliste mit eigenem Kopf und Fuß",
           "dark": "https://raw.githubusercontent.com/Real-TTX/TapSaleDesktop/main/docs/images/list-receipt-dark.png"
+        },
+        {
+          "url": "https://raw.githubusercontent.com/Real-TTX/TapSaleDesktop/main/docs/images/till-receipt-light.png",
+          "caption": "Nach dem Verkauf: der Beleg, hier mit einer Test-TSE",
+          "dark": "https://raw.githubusercontent.com/Real-TTX/TapSaleDesktop/main/docs/images/till-receipt-dark.png"
         },
         {
           "url": "https://raw.githubusercontent.com/Real-TTX/TapSaleDesktop/main/docs/images/list-products-light.png",
@@ -1043,47 +1089,6 @@
           "url": "https://raw.githubusercontent.com/Real-TTX/ThixOffice/main/docs/images/thixmail-main-invitation-light.png",
           "caption": "Einladungen zusagen oder absagen",
           "dark": "https://raw.githubusercontent.com/Real-TTX/ThixOffice/main/docs/images/thixmail-main-invitation-dark.png"
-        }
-      ]
-    },
-    {
-      "id": "thixnote",
-      "shortName": "note",
-      "name": "ThixNote",
-      "tagline": "Notizen als Dateien",
-      "description": "Eine bewusst einfache Notiz-App: Markdown, Text und kennwortgeschützte Notizen als normale Dateien, mit Tabs wie in einem Editor. Breit eine kleine Notizbibliothek, schmal ein Editor wie Notepad.",
-      "repository": "Real-TTX/ThixNote",
-      "manifest": "https://github.com/Real-TTX/ThixNote/releases/download/release-channel/thixnote-update.json",
-      "icon": "https://raw.githubusercontent.com/Real-TTX/MatLauncher/main/src/MatLauncher/Assets/apps/thixnote.png",
-      "project": "https://github.com/Real-TTX/ThixNote",
-      "cloud": true,
-      "features": [
-        {
-          "id": "cloud",
-          "name": "Cloud",
-          "description": "Synchronisiert über MatCloud auf allen Geräten"
-        }
-      ],
-      "screenshots": [
-        {
-          "url": "https://raw.githubusercontent.com/Real-TTX/ThixNote/main/docs/images/main-notes-light.png",
-          "caption": "Notizen als Dateien",
-          "dark": "https://raw.githubusercontent.com/Real-TTX/ThixNote/main/docs/images/main-notes-dark.png"
-        },
-        {
-          "url": "https://raw.githubusercontent.com/Real-TTX/ThixNote/main/docs/images/main-preview-light.png",
-          "caption": "Markdown mit Vorschau",
-          "dark": "https://raw.githubusercontent.com/Real-TTX/ThixNote/main/docs/images/main-preview-dark.png"
-        },
-        {
-          "url": "https://raw.githubusercontent.com/Real-TTX/ThixNote/main/docs/images/main-compact-light.png",
-          "caption": "Kompakt neben der Arbeit",
-          "dark": "https://raw.githubusercontent.com/Real-TTX/ThixNote/main/docs/images/main-compact-dark.png"
-        },
-        {
-          "url": "https://raw.githubusercontent.com/Real-TTX/ThixNote/main/docs/images/main-settings-cloud-light.png",
-          "caption": "Mit der MatCloud auf allen Computern",
-          "dark": "https://raw.githubusercontent.com/Real-TTX/ThixNote/main/docs/images/main-settings-cloud-dark.png"
         }
       ]
     },

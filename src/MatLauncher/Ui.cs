@@ -4,6 +4,7 @@ using Avalonia.Media.Imaging;
 using Avalonia.Platform;
 using Avalonia.Styling;
 using Avalonia.Threading;
+using MatLauncher.Controls;
 using MatLauncher.Core.Infrastructure;
 using MatLauncher.Core.Models;
 
@@ -141,6 +142,28 @@ internal static class Ui
     /// <summary>The window that hosts a control (null while it is not shown).</summary>
     public static Window? WindowOf(Control control) => TopLevel.GetTopLevel(control) as Window;
 
+    /// <summary>Whether a control can be seen now: shown on its page, the page in a window that is open and not minimised.</summary>
+    public static bool IsOnScreen(Control control) =>
+        control.IsEffectivelyVisible && WindowOf(control) is { IsVisible: true } window && window.WindowState != WindowState.Minimized;
+
+    /// <summary>
+    /// The outcome of an action on an app in the InfoBar of the page it was started on, scrolled into view – and when that page is no
+    /// longer on the screen (another page was opened or the window went to the tray while the app installed) as a notification too
+    /// (<paramref name="title"/>: <see cref="AppActions.OutcomeTitle"/>): an install never ends without a word the user can see.
+    /// </summary>
+    public static void ShowOutcome(InfoBar bar, string title, string message, InfoSeverity severity)
+    {
+        bar.Show(message, severity);
+        if (IsOnScreen(bar))
+        {
+            Dispatcher.UIThread.Post(() => bar.BringIntoView(), DispatcherPriority.Loaded);
+            return;
+        }
+
+        Log.Info($"Shown as a notification, its page is not on the screen: {title}");
+        (Application.Current as App)?.Notify(title, message, isWarning: severity is InfoSeverity.Error or InfoSeverity.Warning);
+    }
+
     /// <summary>Ctrl on Windows, Cmd on macOS: the modifier of the app's own shortcuts.</summary>
     public static KeyModifiersName CommandKey => OperatingSystem.IsMacOS() ? new("⌘", Avalonia.Input.KeyModifiers.Meta) : new(T("Strg", "Ctrl"), Avalonia.Input.KeyModifiers.Control);
 
@@ -235,8 +258,8 @@ internal static class Ui
 
     /// <summary>
     /// What a busy app is doing, short, without the words of its badge (the line of a tile, under the badge "Wird installiert"):
-    /// the step with its share ("Herunterladen · 42 %"), a step of its own ("Paket entpacken", "Das Setup von ThixNote ist
-    /// geöffnet …"); a step that only repeats the state ("ThixNote wird installiert") gives way to the versions ("0.1.9 → 0.1.12",
+    /// the step with its share ("Herunterladen · 42 %"), a step of its own ("Paket entpacken", "Das Setup von MatNote ist
+    /// geöffnet …"); a step that only repeats the state ("MatNote wird installiert") gives way to the versions ("0.1.9 → 0.1.12",
     /// "Version 1.1.1 · 12 MB").
     /// </summary>
     public static string BusyLine(AppStatus status) => status.Progress switch

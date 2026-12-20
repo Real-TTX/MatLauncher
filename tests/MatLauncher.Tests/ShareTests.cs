@@ -23,7 +23,7 @@ public sealed class ShareTests
         Assert.Equal(WebPageState.NotPublic, await StoreService.CheckWebPageAsync(komma));
 
         // no connection: the website cannot say – not kept, asked again next time
-        var note = AppCatalog.Find("thixnote")!;
+        var note = AppCatalog.Find("matnote")!;
         data.Store.IsReachable = false;
         Assert.Equal(WebPageState.Unknown, await StoreService.CheckWebPageAsync(note));
         data.Store.IsReachable = true;

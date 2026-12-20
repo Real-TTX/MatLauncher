@@ -105,8 +105,8 @@ public sealed class CloudTests
         await AppService.RefreshAsync();
         data.Cloud.IsReachable = false;
 
-        Assert.Null(await AppService.InstallAsync("thixnote"));
-        Assert.True(AppService.Get("thixnote").IsInstalled);
+        Assert.Null(await AppService.InstallAsync("matnote"));
+        Assert.True(AppService.Get("matnote").IsInstalled);
         Assert.Null(CloudHandoff.Find(CloudApps.Note));
         Assert.Equal(CloudState.Offline, CloudService.Status.State);
         Assert.True(CloudService.IsConnected);
@@ -128,7 +128,7 @@ public sealed class CloudTests
 
         await SignInAsync();
         SettingsService.Update(settings => settings with { ConnectInstalledApps = false });
-        Assert.Null(await AppService.InstallAsync("thixnote"));
+        Assert.Null(await AppService.InstallAsync("matnote"));
 
         // an app the administrator switched off in the cloud signs in by itself (and is refused there)
         SettingsService.Update(settings => settings with { ConnectInstalledApps = true });
@@ -165,10 +165,10 @@ public sealed class CloudTests
         using var data = new TestData();
         await SignInAsync();
         await AppService.RefreshAsync();
-        await AppService.InstallAsync("thixnote");
+        await AppService.InstallAsync("matnote");
         Assert.True(CloudHandoff.Exists(CloudApps.Note));
 
-        await AppService.UninstallAsync("thixnote");
+        await AppService.UninstallAsync("matnote");
         Assert.False(CloudHandoff.Exists(CloudApps.Note));
     }
 

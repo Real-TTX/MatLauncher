@@ -61,13 +61,13 @@ public sealed class BuiltInRulesTests
     {
         using var data = new TestData();
         data.System.Add(AppCatalog.Find("thixclip")!, "0.1.9-20261110");
-        data.Store.PublicHidden.UnionWith(["thixclip", "thixnote"]);
+        data.Store.PublicHidden.UnionWith(["thixclip", "matnote"]);
         await CatalogService.RefreshAsync(manual: true);
         await AppService.DetectInstalledAsync();
         await AppService.RefreshAsync();
 
         Assert.True(Shown("thixclip"));
-        Assert.False(Shown("thixnote"));
+        Assert.False(Shown("matnote"));
         var clip = AppService.Get("thixclip");
         Assert.Equal(AppState.UpdateAvailable, clip.State);
         Assert.Null(await AppService.InstallAsync("thixclip"));   // the update installs

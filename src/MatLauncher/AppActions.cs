@@ -63,6 +63,19 @@ internal static class AppActions
     public static AppButton? Start(AppStatus status) =>
         status.CanLaunch ? new AppButton(AppAction.Open, T("Starten", "Start"), "play", F("{0} starten", "Start {0}", status.App.Name)) : null;
 
+    /// <summary>The title of an action's outcome when it comes as a notification (<see cref="Ui.ShowOutcome"/>): "ThixPaper nicht installiert".</summary>
+    public static string OutcomeTitle(AppAction action, ThixApp app, bool failed) => (action, failed) switch
+    {
+        (AppAction.Install, false) => F("{0} installiert", "{0} installed", app.Name),
+        (AppAction.Install, true) => F("{0} nicht installiert", "{0} not installed", app.Name),
+        (AppAction.Update, false) => F("{0} aktualisiert", "{0} updated", app.Name),
+        (AppAction.Update, true) => F("{0} nicht aktualisiert", "{0} not updated", app.Name),
+        (AppAction.Uninstall, false) => F("{0} entfernt", "{0} removed", app.Name),
+        (AppAction.Uninstall, true) => F("{0} nicht entfernt", "{0} not removed", app.Name),
+        (_, false) => F("{0} gestartet", "{0} started", app.Name),
+        _ => F("{0} nicht gestartet", "{0} not started", app.Name),
+    };
+
     /// <summary>The words of the star: "Zu Favoriten hinzufügen" or "Aus Favoriten entfernen".</summary>
     public static string FavoriteTip(bool isFavorite) =>
         isFavorite ? T("Aus Favoriten entfernen", "Remove from favorites") : T("Zu Favoriten hinzufügen", "Add to favorites");
@@ -140,6 +153,7 @@ internal static class AppActions
 
             case AppAction.Install:
             case AppAction.Update:
+                AppService.EnsureActionsAllowed(); // MatLauncher's own update is about to end it: said now, not after the questions
                 // a first install of an app that offers install options (SETUP-08) asks them first
                 InstallChoices? choices = null;
                 if (action == AppAction.Install && AppService.InstallOptionsOf(app.Id) is { } offered)
@@ -164,6 +178,7 @@ internal static class AppActions
                         "{0} {1} is installed and signs in to MatCloud when it first starts ({2}).", app.Name, now.Installed?.VersionText, cloudAccount);
 
             case AppAction.Uninstall:
+                AppService.EnsureActionsAllowed();
                 if (!await ConfirmDialog.AskAsync(owner, F("{0} deinstallieren?", "Uninstall {0}?", app.Name),
                         F("{0} wird von diesem Computer entfernt. Deine Daten und Einstellungen der App bleiben erhalten – eine spätere Installation findet sie wieder.",
                             "{0} will be removed from this computer. Your data and the app's settings are kept – a later installation finds them again.", app.Name),
