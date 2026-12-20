@@ -314,6 +314,11 @@ internal static class Ui
         };
     }
 
+    /// <summary>The apps that were open: "ThixClip wird aktualisiert, sobald es geschlossen ist." / "… sobald sie geschlossen sind."</summary>
+    public static string WaitingSentence(IReadOnlyList<string> apps) => apps.Count == 1
+        ? F("{0} ist geöffnet und wird aktualisiert, sobald es geschlossen ist.", "{0} is open and is updated as soon as it is closed.", apps[0])
+        : F("{0} sind geöffnet und werden aktualisiert, sobald sie geschlossen sind.", "{0} are open and are updated as soon as they are closed.", string.Join(", ", apps));
+
     /// <summary>The short line of a tile: "0.1.9 → 0.1.12", "Version 1.1.1 · 12 MB" (the versions without their build date).</summary>
     public static string ShortVersionLine(AppStatus status)
     {

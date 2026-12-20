@@ -50,6 +50,8 @@ internal static class TestRun
         AutostartService.UseInMemoryEntry(false);
         TokenStore.UseMemoryForTests(true);
         CloudHandoff.Folder = Path.Combine(Folder, "handoff");
+        ManagedApps.Folder = Path.Combine(Folder, "managed");
+        ManagedApps.LauncherForTests = null;
         ReleaseFeed.HandlerForTests = new OfflineHandler();
         StoreApi.HandlerForTests = new OfflineHandler();
         CloudService.HandlerForTests = () => new OfflineHandler();

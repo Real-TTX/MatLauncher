@@ -39,6 +39,8 @@ internal sealed class TestData : IDisposable
         CloudService.ResetForTests();
         TokenStore.UseMemoryForTests(true);
         CloudHandoff.Folder = Path.Combine(Folder, "handoff");
+        ManagedApps.Folder = Path.Combine(Folder, "managed");
+        ManagedApps.LauncherForTests = Path.Combine(Folder, "program", "MatLauncher.exe"); // the installed launcher of the tests
         Store = new SampleStore(Cloud);
         StoreApi.HandlerForTests = Store;
         ReleaseSignature.KeysForTests = SampleStore.ReleaseKeys;

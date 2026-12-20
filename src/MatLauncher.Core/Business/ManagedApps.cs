@@ -1,0 +1,200 @@
+using System.Text.Json;
+using MatLauncher.Core.Infrastructure;
+using MatLauncher.Core.Models;
+
+namespace MatLauncher.Core.Business;
+
+/// <summary>
+/// Tells the apps that MatLauncher keeps them up to date (docs/MANAGED-APPS.md): one small file per installed app in
+/// %LOCALAPPDATA%\Thix\MatLauncher\managed\&lt;app id&gt;.json (macOS: ~/Library/Application Support/Thix/MatLauncher/managed). While its file is
+/// there and names a launcher that exists, an app does not update itself: its own updater says "Updates kommen über den MatLauncher" and
+/// opens the app's page in the launcher with <c>&lt;executable&gt; --show-app &lt;app id&gt;</c>. The launcher writes the file after every detection
+/// for every installed app and removes it for every app that is gone; removing the launcher removes the folder, and a launcher that is gone
+/// anyway (deleted on macOS) makes the apps update themselves again. Only the installed launcher writes: a development run or one with a data
+/// folder of its own leaves the files alone. Never throws: a file that cannot be written only means the app keeps updating itself.
+/// </summary>
+public static class ManagedApps
+{
+    /// <summary>The format of the file; an app takes only this one.</summary>
+    public const int Format = 1;
+
+    /// <summary>The argument that opens an app's page in the launcher (a second start hands it to the one that runs).</summary>
+    public const string ShowAppArgument = "--show-app";
+
+    /// <summary>The folder of the files; tests set a folder of their own.</summary>
+    public static string Folder { get; set; } = DefaultFolder();
+
+    /// <summary>%LOCALAPPDATA%\Thix\MatLauncher\managed on Windows, ~/Library/Application Support/Thix/MatLauncher/managed on macOS.</summary>
+    public static string DefaultFolder() =>
+        Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData, Environment.SpecialFolderOption.DoNotVerify),
+            "Thix", "MatLauncher", "managed");
+
+    /// <summary>Tests and the self test: the launcher the files name (null: the real decision of <see cref="Launcher"/>).</summary>
+    internal static string? LauncherForTests { get; set; }
+
+    /// <summary>
+    /// The program the apps hand over to – this MatLauncher when it is the installed one (Windows: the exe of the program folder; macOS:
+    /// the executable inside an app bundle of a release or nightly), else null and nothing is written.
+    /// </summary>
+    public static string? Launcher
+    {
+        get
+        {
+            if (LauncherForTests is not null)
+            {
+                return LauncherForTests;
+            }
+
+            if (AppPaths.HasOverride || AppInfo.IsLocalBuild || Environment.ProcessPath is not { Length: > 0 } executable)
+            {
+                return null;
+            }
+
+            if (OperatingSystem.IsWindows())
+            {
+                return InstallService.IsInstalledExecutable(executable) ? executable : null;
+            }
+
+            return OperatingSystem.IsMacOS() && MacAppBundle.Current is not null ? executable : null;
+        }
+    }
+
+    /// <summary>The file of <paramref name="appId"/>.</summary>
+    public static string PathOf(string appId) => Path.Combine(Folder, appId + ".json");
+
+    /// <summary>
+    /// After a detection: a file for every installed app, none for the others. Only the installed launcher changes anything (a development
+    /// run would otherwise point the apps at itself, or take their files away).
+    /// </summary>
+    public static void Sync(IEnumerable<(ThixApp App, bool IsInstalled)> apps)
+    {
+        if (Launcher is not { } launcher)
+        {
+            return;
+        }
+
+        foreach (var (app, isInstalled) in apps)
+        {
+            if (isInstalled)
+            {
+                Write(app, launcher);
+            }
+            else
+            {
+                Forget(app.Id);
+            }
+        }
+    }
+
+    /// <summary>Right after an install or update: the app's file (it may start before the next detection).</summary>
+    public static void Mark(ThixApp app)
+    {
+        if (Launcher is { } launcher)
+        {
+            Write(app, launcher);
+        }
+    }
+
+    /// <summary>The app was removed: its file goes (only the installed launcher, like <see cref="Sync"/>).</summary>
+    public static void Forget(string appId)
+    {
+        if (Launcher is null || !IsSafeId(appId))
+        {
+            return;
+        }
+
+        try
+        {
+            File.Delete(PathOf(appId));
+        }
+        catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
+        {
+            Log.Warning($"Could not remove the managed file of {appId}: {exception.Message}");
+        }
+    }
+
+    /// <summary>MatLauncher is uninstalled: every app updates itself again.</summary>
+    public static void ForgetAll()
+    {
+        try
+        {
+            if (Directory.Exists(Folder))
+            {
+                Directory.Delete(Folder, recursive: true);
+            }
+        }
+        catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
+        {
+            Log.Warning($"Could not remove the managed files: {exception.Message}");
+        }
+    }
+
+    /// <summary>The file as an app reads it: the launcher named, or null (none, another format, broken).</summary>
+    public static string? Read(string appId)
+    {
+        try
+        {
+            if (!IsSafeId(appId) || !File.Exists(PathOf(appId)))
+            {
+                return null;
+            }
+
+            using var document = JsonDocument.Parse(File.ReadAllText(PathOf(appId)));
+            var root = document.RootElement;
+            return root.ValueKind == JsonValueKind.Object
+                   && root.TryGetProperty("format", out var format) && format.ValueKind == JsonValueKind.Number && format.GetInt32() == Format
+                   && root.TryGetProperty("app", out var app) && app.GetString() == appId
+                   && root.TryGetProperty("launcher", out var launcher) && launcher.ValueKind == JsonValueKind.String
+                ? launcher.GetString()
+                : null;
+        }
+        catch (Exception exception) when (exception is IOException or UnauthorizedAccessException or JsonException or InvalidOperationException or FormatException)
+        {
+            return null;
+        }
+    }
+
+    private static void Write(ThixApp app, string launcher)
+    {
+        if (!IsSafeId(app.Id))
+        {
+            return;
+        }
+
+        try
+        {
+            if (Read(app.Id) == launcher)
+            {
+                return; // unchanged: no write after every detection
+            }
+
+            Directory.CreateDirectory(Folder);
+            var file = PathOf(app.Id);
+            var temporary = file + ".tmp";
+            using (var stream = File.Create(temporary))
+            using (var json = new Utf8JsonWriter(stream, new JsonWriterOptions { Indented = true }))
+            {
+                json.WriteStartObject();
+                json.WriteNumber("format", Format);
+                json.WriteString("app", app.Id);
+                json.WriteString("launcher", launcher);
+                json.WriteStartArray("showApp");
+                json.WriteStringValue(ShowAppArgument);
+                json.WriteStringValue(app.Id);
+                json.WriteEndArray();
+                json.WriteString("writtenAt", AppClock.Now.ToString("O", System.Globalization.CultureInfo.InvariantCulture));
+                json.WriteEndObject();
+            }
+
+            File.Move(temporary, file, overwrite: true);
+        }
+        catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
+        {
+            Log.Warning($"Could not write the managed file of {app.Id}: {exception.Message}");
+        }
+    }
+
+    /// <summary>An id is a file name here: letters, digits and "-" only.</summary>
+    private static bool IsSafeId(string appId) =>
+        appId.Length is > 0 and <= 64 && appId.All(c => char.IsAsciiLetterOrDigit(c) || c == '-');
+}

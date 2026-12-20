@@ -70,7 +70,7 @@ public enum AppAccess
 
 /// <summary>
 /// An app with what the launcher knows about it: the installation, the newest build, the state, and – for a personal app – whether the
-/// signed-in account may have it (<see cref="AppAccess"/>).
+/// signed-in account may have it (<see cref="AppAccess"/>). <see cref="WaitsForClose"/>: its update waits until the app is closed (AppService.UpdateWhenClosed).
 /// </summary>
 public sealed record AppStatus(
     ThixApp App,
@@ -79,7 +79,8 @@ public sealed record AppStatus(
     AppState State,
     string? FeedError = null,
     AppProgress? Progress = null,
-    AppAccess Access = AppAccess.Public)
+    AppAccess Access = AppAccess.Public,
+    bool WaitsForClose = false)
 {
     public bool IsInstalled => Installed is not null;
 

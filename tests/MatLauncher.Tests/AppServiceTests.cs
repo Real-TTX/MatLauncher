@@ -340,20 +340,118 @@ public sealed class AppServiceTests
         data.System.Running.UnionWith(["thixrescue", "thixclip"]);
         await AppService.RefreshAsync();
 
-        // the automatic update says nothing about it, the others are updated while they run
+        // the automatic update leaves both until they are closed – no open app is updated
         var report = await AppService.UpdateAllAsync(quietOnly: true);
-        Assert.Equal(["ThixClip"], report.Updated);
+        Assert.Empty(report.Updated);
         Assert.Empty(report.Failed);
+        Assert.Equal(["ThixClip", "ThixRescue"], report.Waiting.Order().ToList());
 
-        // asked for, it says why
+        // asked for, it says why – and "Beenden und aktualisieren" never ends an app with jobs of hours
         Assert.Contains("läuft gerade", (await Assert.ThrowsAsync<BusinessException>(() => AppService.InstallAsync("thixrescue"))).Message);
-        var failed = Assert.Single((await AppService.UpdateAllAsync(quietOnly: false)).Failed);
-        Assert.Equal("ThixRescue", failed.App);
+        Assert.Contains("läuft gerade", (await Assert.ThrowsAsync<BusinessException>(() => AppService.InstallAsync("thixrescue", closeIfOpen: true))).Message);
         Assert.Equal("0.1.1-20261201", AppService.Get("thixrescue").Installed!.VersionText);
 
         data.System.Running.Clear();
-        await AppService.InstallAsync("thixrescue");
+        await AppService.UpdateClosedAppsAsync();
         Assert.Equal("0.1.14-20261219", AppService.Get("thixrescue").Installed!.VersionText);
+    }
+
+    [Fact]
+    public async Task An_open_app_is_updated_only_when_closed_or_when_the_user_says_quit_and_update()
+    {
+        using var data = new TestData();
+        data.System.Add(AppCatalog.Find("thixclip")!, "0.1.9-20261110");
+        data.System.Add(AppCatalog.Find("matnote")!, "1.0.1-20261115");
+        data.System.Running.Add("thixclip");
+        await AppService.RefreshAsync();
+        Assert.True(await AppService.IsOpenAsync("thixclip"));
+        Assert.False(await AppService.IsOpenAsync("matnote"));
+
+        // asked for while it is open: refused with its own field (the UI asks then), nothing downloaded or run
+        var setups = data.System.Setups.Count;
+        var refused = await Assert.ThrowsAsync<BusinessException>(() => AppService.InstallAsync("thixclip"));
+        Assert.Equal(AppService.AppIsOpen, refused.Field);
+        Assert.Contains("ist geöffnet", refused.Message);
+        Assert.Equal(setups, data.System.Setups.Count);
+
+        // "Alle aktualisieren": the closed one now, the open one waits for its closing
+        var report = await AppService.UpdateAllAsync(quietOnly: false);
+        Assert.Equal(["MatNote"], report.Updated);
+        Assert.Equal(["ThixClip"], report.Waiting);
+        Assert.True(AppService.Get("thixclip").WaitsForClose);
+        Assert.Equal(["thixclip"], AppService.WaitingUntilClosed());
+
+        // still open: it keeps waiting
+        Assert.Empty((await AppService.UpdateClosedAppsAsync()).Updated);
+        Assert.Equal("0.1.9-20261110", AppService.Get("thixclip").Installed!.VersionText);
+
+        // closed: updated, and let go
+        data.System.Running.Clear();
+        Assert.Equal(["ThixClip"], (await AppService.UpdateClosedAppsAsync()).Updated);
+        Assert.Equal("0.1.12-20261115", AppService.Get("thixclip").Installed!.VersionText);
+        Assert.Empty(AppService.WaitingUntilClosed());
+        Assert.False(AppService.Get("thixclip").WaitsForClose);
+    }
+
+    [Fact]
+    public async Task Quit_and_update_runs_the_setup_of_an_open_app_and_a_waiting_update_goes_when_the_app_is_removed()
+    {
+        using var data = new TestData();
+        data.System.Add(AppCatalog.Find("thixclip")!, "0.1.9-20261110");
+        data.System.Running.Add("thixclip");
+        await AppService.RefreshAsync();
+
+        await AppService.InstallAsync("thixclip", closeIfOpen: true);
+        Assert.Equal("0.1.12-20261115", AppService.Get("thixclip").Installed!.VersionText);
+
+        data.System.Add(AppCatalog.Find("matnote")!, "1.0.1-20261115");
+        data.System.Running.Add("matnote");
+        await AppService.DetectInstalledAsync();
+        await AppService.RefreshAsync();
+        AppService.UpdateWhenClosed("matnote");
+        await AppService.UninstallAsync("matnote");
+        Assert.Empty(AppService.WaitingUntilClosed());
+    }
+
+    [Fact]
+    public async Task Every_installed_app_gets_its_managed_file_and_loses_it_when_removed()
+    {
+        using var data = new TestData();
+        data.System.Add(AppCatalog.Find("thixclip")!, "0.1.9-20261110");
+        await AppService.DetectInstalledAsync();
+
+        // found installed: its file names the installed launcher; an app that is not installed has none
+        Assert.Equal(ManagedApps.LauncherForTests, ManagedApps.Read("thixclip"));
+        Assert.Null(ManagedApps.Read("matnote"));
+        using (var json = System.Text.Json.JsonDocument.Parse(File.ReadAllText(ManagedApps.PathOf("thixclip"))))
+        {
+            Assert.Equal(1, json.RootElement.GetProperty("format").GetInt32());
+            Assert.Equal(["--show-app", "thixclip"], json.RootElement.GetProperty("showApp").EnumerateArray().Select(a => a.GetString()!).ToList());
+        }
+
+        // installed by the launcher: the file is there right after the setup
+        await AppService.RefreshAsync();
+        await AppService.InstallAsync("matnote");
+        Assert.Equal(ManagedApps.LauncherForTests, ManagedApps.Read("matnote"));
+
+        // removed: the file goes; a file left by a launcher no longer there is found again on the next detection and taken away
+        await AppService.UninstallAsync("matnote");
+        Assert.Null(ManagedApps.Read("matnote"));
+        File.WriteAllText(ManagedApps.PathOf("matnote"), File.ReadAllText(ManagedApps.PathOf("thixclip")).Replace("thixclip", "matnote"));
+        await AppService.DetectInstalledAsync();
+        Assert.Null(ManagedApps.Read("matnote"));
+
+        // a development run (no installed launcher) changes nothing
+        ManagedApps.LauncherForTests = null;
+        data.System.Installed.Remove("thixclip");
+        await AppService.DetectInstalledAsync();
+        Assert.True(File.Exists(ManagedApps.PathOf("thixclip")));
+
+        // a broken file or another format is no file
+        File.WriteAllText(ManagedApps.PathOf("thixclip"), "{\"format\":2,\"app\":\"thixclip\",\"launcher\":\"x\"}");
+        Assert.Null(ManagedApps.Read("thixclip"));
+        File.WriteAllText(ManagedApps.PathOf("thixclip"), "nicht json");
+        Assert.Null(ManagedApps.Read("thixclip"));
     }
 
     [Fact]

@@ -83,6 +83,9 @@ public sealed class TestIsolationTests
         Assert.IsType<SampleAppSystem>(AppSystem.Current);
         Assert.StartsWith(TestRun.Folder, CloudHandoff.Folder);
         Assert.NotEqual(CloudHandoff.DefaultFolder(), CloudHandoff.Folder);
+        Assert.StartsWith(TestRun.Folder, ManagedApps.Folder);
+        Assert.NotEqual(ManagedApps.DefaultFolder(), ManagedApps.Folder);
+        Assert.Null(ManagedApps.LauncherForTests);
         Assert.NotNull(ReleaseFeed.HandlerForTests);
         Assert.NotNull(StoreApi.HandlerForTests);
         Assert.NotNull(CloudService.HandlerForTests);

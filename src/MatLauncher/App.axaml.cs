@@ -92,6 +92,18 @@ public partial class App : Application
         Start(args);
     }
 
+    /// <summary>
+    /// "--show-app &lt;app id&gt;" (ManagedApps.ShowAppArgument): an app MatLauncher keeps up to date asks for its page (its own updater says
+    /// "Updates kommen über den MatLauncher"); null without it or for an app the launcher does not know.
+    /// </summary>
+    internal static Action<MainWindow>? ShowAppOf(string[] args)
+    {
+        var at = Array.IndexOf(args, ManagedApps.ShowAppArgument);
+        return at >= 0 && at + 1 < args.Length && AppService.Find(args[at + 1]) is { } app
+            ? window => window.ShowDetails(app.Id)
+            : null;
+    }
+
     /// <summary>Opens the main window (tray, second start, Dock) and optionally navigates.</summary>
     public void ShowMainWindow(Action<MainWindow>? navigate = null)
     {
@@ -194,10 +206,11 @@ public partial class App : Application
         // After an update asked for in the window (or with the window open) the window comes back, even though the restart says "--tray".
         // Without the tray a start in the background would leave nothing to see: then the window shows.
         var startHidden = (args.Contains(TrayArgument) || args.Contains(AutostartService.StartupArgument)) && !UpdateService.TakeShowWindowAfterUpdate()
-                          && TrayBehavior.MinimizeToTray;
+                          && TrayBehavior.MinimizeToTray && ShowAppOf(args) is null;
         if (!startHidden)
         {
             _mainWindow.ShowWindow();
+            ShowAppOf(args)?.Invoke(_mainWindow);
         }
 
         // Crashed or hung last time: say so, with the report.
@@ -411,7 +424,7 @@ public partial class App : Application
     private bool TakeSingleInstance()
     {
         _instance = new MatSingleInstance(AppInfo.ProductName, AppPaths.HasOverride ? AppPaths.DataDirectory : null);
-        _instance.SecondStart += (_, _) => Ui.Post(() => ShowMainWindow());
+        _instance.SecondStart += (_, args) => Ui.Post(() => ShowMainWindow(ShowAppOf(args)));
         if (!_instance.TryClaim(_desktop?.Args ?? []))
         {
             Log.Info("MatLauncher runs already: its window was asked to show");

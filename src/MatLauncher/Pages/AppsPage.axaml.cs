@@ -249,15 +249,20 @@ public partial class AppsPage : UserControl
         try
         {
             var report = await AppService.UpdateAllAsync(quietOnly: false);
-            if (report.Failed.Count > 0)
+            if (report.Failed.Count > 0 || report.Waiting.Count > 0)
             {
                 var lines = report.Failed.Select(failed => $"{failed.App}: {failed.Reason}").ToList();
+                if (report.Waiting.Count > 0)
+                {
+                    lines.Insert(0, Ui.WaitingSentence(report.Waiting));
+                }
+
                 if (report.Updated.Count > 0)
                 {
                     lines.Insert(0, F("Aktualisiert: {0}.", "Updated: {0}.", string.Join(", ", report.Updated)));
                 }
 
-                PageMessage.Show(string.Join(Environment.NewLine, lines), InfoSeverity.Warning);
+                PageMessage.Show(string.Join(Environment.NewLine, lines), report.Failed.Count > 0 ? InfoSeverity.Warning : InfoSeverity.Info);
             }
             else if (report.Updated.Count > 0)
             {

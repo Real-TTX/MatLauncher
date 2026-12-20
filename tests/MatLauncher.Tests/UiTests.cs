@@ -1407,6 +1407,59 @@ public sealed class UiTests
     }
 
     [AvaloniaFact]
+    public async Task Updating_an_open_app_asks_to_update_it_when_closed_to_quit_and_update_or_to_cancel()
+    {
+        using var data = new TestData();
+        data.System.Add(AppCatalog.Find("thixclip")!, "0.1.9-20261110");
+        data.System.Add(AppCatalog.Find("thixrescue")!, "0.1.1-20261201");
+        data.System.Running.UnionWith(["thixclip", "thixrescue"]);
+        await AppService.RefreshAsync();
+        var window = Open();
+
+        // Abbrechen: nothing happens
+        var run = AppActions.RunAsync(AppAction.Update, AppService.Get("thixclip"), window);
+        var question = await OpenQuestion(window);
+        Assert.True(question.CanQuit);
+        Assert.Contains("Ein Update würde ThixClip beenden", question.MessageText);
+        question.Choose(Dialogs.AppOpenChoice.Cancel);
+        Assert.Null(await run);
+        Assert.False(AppService.Get("thixclip").WaitsForClose);
+
+        // "Nach dem Schließen aktualisieren" (the default): it waits, the button says so
+        run = AppActions.RunAsync(AppAction.Update, AppService.Get("thixclip"), window);
+        question = await OpenQuestion(window);
+        question.Choose(Dialogs.AppOpenChoice.UpdateWhenClosed);
+        Assert.Equal("ThixClip wird aktualisiert, sobald du es schließt.", await run);
+        Assert.True(AppService.Get("thixclip").WaitsForClose);
+        Assert.Contains("sobald ThixClip geschlossen ist", AppActions.Primary(AppService.Get("thixclip")).Tip);
+        Assert.Equal("0.1.9-20261110", AppService.Get("thixclip").Installed!.VersionText);
+
+        // "Beenden und aktualisieren": the setup runs now (it ends the app)
+        run = AppActions.RunAsync(AppAction.Update, AppService.Get("thixclip"), window);
+        question = await OpenQuestion(window);
+        question.Choose(Dialogs.AppOpenChoice.QuitAndUpdate);
+        Assert.Equal("ThixClip wurde auf 0.1.12-20261115 aktualisiert.", await run);
+        Assert.False(AppService.Get("thixclip").WaitsForClose);
+
+        // an app with jobs of hours is never ended from here: no "Beenden und aktualisieren"
+        run = AppActions.RunAsync(AppAction.Update, AppService.Get("thixrescue"), window);
+        question = await OpenQuestion(window);
+        Assert.False(question.CanQuit);
+        Assert.Contains("ein laufender Auftrag würde abbrechen", question.MessageText);
+        question.Choose(Dialogs.AppOpenChoice.Cancel);
+        await run;
+        window.Close();
+
+        static async Task<Dialogs.AppOpenDialog> OpenQuestion(Window window)
+        {
+            await WaitUntil(window, () => window.OwnedWindows.OfType<Dialogs.AppOpenDialog>().Any());
+            var dialog = window.OwnedWindows.OfType<Dialogs.AppOpenDialog>().Single();
+            Settle(dialog);
+            return dialog;
+        }
+    }
+
+    [AvaloniaFact]
     public async Task Starting_an_app_whose_update_waits_asks_first_to_update_and_start_to_start_without_or_to_cancel()
     {
         using var data = new TestData();

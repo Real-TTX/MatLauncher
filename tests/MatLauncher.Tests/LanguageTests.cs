@@ -149,6 +149,14 @@ public sealed partial class LanguageTests : IDisposable
         question.Choose(Dialogs.UpdateBeforeStartChoice.Cancel);
         await start;
 
+        _data.System.Running.Add("thixclip");
+        var update = AppActions.RunAsync(AppAction.Update, AppService.Get("thixclip"), window);
+        var open = await DialogAsync<Dialogs.AppOpenDialog>(window);
+        await Look(open, "App is open");
+        open.Choose(Dialogs.AppOpenChoice.Cancel);
+        await update;
+        _data.System.Running.Clear();
+
         var uninstall = AppActions.RunAsync(AppAction.Uninstall, AppService.Get("thixfred"), window);
         var confirm = await DialogAsync<Dialogs.ConfirmDialog>(window);
         await Look(confirm, "Uninstall");

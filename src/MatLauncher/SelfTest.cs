@@ -54,6 +54,8 @@ internal static class SelfTest
         CloudService.HandlerForTests = () => cloud;
         TokenStore.UseMemoryForTests(!OperatingSystem.IsWindows());
         CloudHandoff.Folder = Path.Combine(AppPaths.DataDirectory, "handoff");
+        ManagedApps.Folder = Path.Combine(AppPaths.DataDirectory, "managed");
+        ManagedApps.LauncherForTests = Path.Combine(AppPaths.DataDirectory, "MatLauncher.exe");
         var store = new SampleStore(cloud);
         StoreApi.HandlerForTests = store;
         ReleaseSignature.KeysForTests = SampleStore.ReleaseKeys;
@@ -121,10 +123,12 @@ internal static class SelfTest
             await AppService.InstallAsync("matnote");
             Ensure(AppService.Get("matnote").Installed?.VersionText == "1.1.1-20261116", "not installed");
             Ensure(system.Setups[^1].Setup.WindowsArguments is ["--quiet", ..], "the install options of the manifest were not passed");
+            Ensure(ManagedApps.Read("matnote") == ManagedApps.LauncherForTests, "no managed file for the app (it would update itself)");
             await AppService.LaunchAsync("matnote");
             Ensure(system.Launched.SequenceEqual(["matnote"]), "not started");
             await AppService.UninstallAsync("matnote");
             Ensure(!AppService.Get("matnote").IsInstalled, "not removed");
+            Ensure(ManagedApps.Read("matnote") is null, "the managed file stayed after removing");
             return "";
         });
 

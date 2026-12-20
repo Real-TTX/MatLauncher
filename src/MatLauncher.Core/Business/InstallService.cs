@@ -112,6 +112,7 @@ public static class InstallService
         {
             AutostartService.RemoveEntry();
             log(T("Autostart entfernt", "Autostart removed"));
+            ManagedApps.ForgetAll(); // the apps update themselves again
         }
 
         DeleteFile(StartMenuShortcut);

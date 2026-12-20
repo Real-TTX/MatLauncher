@@ -37,7 +37,9 @@ internal static class AppActions
         return status.State switch
         {
             AppState.UpdateAvailable when !locked => new AppButton(AppAction.Update, T("Aktualisieren", "Update"), "download",
-                F("Auf {0} aktualisieren", "Update to {0}", status.Latest?.Version.Text)),
+                status.WaitsForClose
+                    ? F("Wird auf {0} aktualisiert, sobald {1} geschlossen ist", "Updates to {0} as soon as {1} is closed", status.Latest?.Version.Text, status.App.Name)
+                    : F("Auf {0} aktualisieren", "Update to {0}", status.Latest?.Version.Text)),
             AppState.UpdateAvailable or AppState.Installed => status.CanLaunch
                 ? new AppButton(AppAction.Open, T("Öffnen", "Open"), "play", F("{0} starten", "Start {0}", status.App.Name))
                 : new AppButton(null, T("Öffnen", "Open"), "play", T("Die Programmdatei wurde nicht gefunden.", "The program file was not found.")),
@@ -102,7 +104,8 @@ internal static class AppActions
     {
         status = AppService.Get(status.App.Id); // a card's status may be a moment old
         var app = status.App;
-        if (askForUpdate && AsksForUpdateBeforeStart(status))
+        // an app that runs already only comes to the front: an update could not go into it now anyway
+        if (askForUpdate && AsksForUpdateBeforeStart(status) && !await AppService.IsOpenAsync(app.Id))
         {
             // null: the question for this app is open already (another start of it, e.g. the tray and the window) – it was brought to the front
             var dialog = await UpdateBeforeStartDialog.AskAsync(owner, status);
@@ -165,7 +168,24 @@ internal static class AppActions
                     }
                 }
 
-                var cloudAccount = await AppService.InstallAsync(app.Id, choices);
+                // an update never goes into an open app unasked (its setup would end it): later, now, or not at all
+                var closeIfOpen = false;
+                if (action == AppAction.Update && await AppService.IsOpenAsync(app.Id))
+                {
+                    switch (await AppOpenDialog.AskAsync(owner, status))
+                    {
+                        case AppOpenChoice.UpdateWhenClosed:
+                            AppService.UpdateWhenClosed(app.Id);
+                            return F("{0} wird aktualisiert, sobald du es schließt.", "{0} is updated as soon as you close it.", app.Name);
+                        case AppOpenChoice.QuitAndUpdate:
+                            closeIfOpen = true;
+                            break;
+                        default:
+                            return null;
+                    }
+                }
+
+                var cloudAccount = await AppService.InstallAsync(app.Id, choices, closeIfOpen: closeIfOpen);
                 var now = AppService.Get(app.Id);
                 if (action == AppAction.Update)
                 {

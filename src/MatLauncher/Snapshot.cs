@@ -500,6 +500,22 @@ internal static class Snapshot
         question.Close();
         Settle(window);
 
+        // "Aktualisieren" while ThixClip is open: update it when it is closed, quit and update, or cancel; cancelled.
+        system.Running.Add("thixclip");
+        _ = AppActions.RunAsync(AppAction.Update, AppService.Get("thixclip"), window);
+        for (var i = 0; i < 100 && !window.OwnedWindows.OfType<Dialogs.AppOpenDialog>().Any(); i++)
+        {
+            Settle(window);
+            Thread.Sleep(10);
+        }
+
+        var open = window.OwnedWindows.OfType<Dialogs.AppOpenDialog>().Single();
+        Settle(open);
+        Save(open, folder, $"dialog-app-open-{theme}.png", report);
+        open.Close();
+        system.Running.Remove("thixclip");
+        Settle(window);
+
         RenderSmallTiles(window, folder, theme, report, system);
         window.IsExiting = true;
         window.Close();
@@ -656,6 +672,7 @@ internal static class Snapshot
         CloudService.ResetForTests();
         TokenStore.UseMemoryForTests(true);
         CloudHandoff.Folder = Path.Combine(AppPaths.DataDirectory, "handoff");
+        ManagedApps.Folder = Path.Combine(AppPaths.DataDirectory, "managed");
         StoreApi.HandlerForTests = new SampleStore(cloud);
         ReleaseSignature.KeysForTests = SampleStore.ReleaseKeys;
         CatalogService.ResetForTests();
@@ -668,6 +685,7 @@ internal static class Snapshot
             StoreApi.HandlerForTests = null;
             _cloud = null;
             CloudHandoff.Folder = CloudHandoff.DefaultFolder();
+            ManagedApps.Folder = ManagedApps.DefaultFolder();
             TokenStore.UseMemoryForTests(false);
             CloudService.ResetForTests();
             CloudService.HandlerForTests = null;

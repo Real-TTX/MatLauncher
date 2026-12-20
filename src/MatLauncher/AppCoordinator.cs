@@ -11,11 +11,17 @@ namespace MatLauncher;
 /// An update is installed by itself when the user chose "Apps automatisch aktualisieren" and the app installs without a
 /// window; otherwise it is offered once (a notification, the badge of the tray and the menu). Beside it, it asks MatCloud whether the launcher
 /// is still signed in – apart from the apps, so that a cloud that does not answer never holds them up.
+/// An update never goes into an open app: it waits until the app is closed (AppService.UpdateWhenClosed), and every minute the apps that
+/// wait are looked at again (<see cref="ClosedTimer"/>).
 /// </summary>
 internal static class AppCoordinator
 {
     private static readonly DispatcherTimer Timer = new() { Interval = UpdateService.CheckInterval };
     private static readonly HashSet<string> Announced = [];
+
+    /// <summary>Every minute: the updates that wait for their app to be closed (only while one waits; asks the system on a worker).</summary>
+    private static readonly DispatcherTimer ClosedTimer = new() { Interval = TimeSpan.FromMinutes(1) };
+    private static bool _updatingClosed;
     private static AppChannel _channel;
     private static bool _started;
     private static bool _wasConnected;
@@ -51,6 +57,8 @@ internal static class AppCoordinator
             }
         };
         Timer.Start();
+        ClosedTimer.Tick += async (_, _) => await UpdateClosedAppsAsync();
+        ClosedTimer.Start();
 
         SettingsService.Changed += (_, settings) => Ui.Post(() =>
         {
@@ -82,7 +90,38 @@ internal static class AppCoordinator
         DispatcherTimer.RunOnce(() => _ = CloudService.CheckAsync(), TimeSpan.FromSeconds(3));
     }
 
-    public static void Stop() => Timer.Stop();
+    public static void Stop()
+    {
+        Timer.Stop();
+        ClosedTimer.Stop();
+    }
+
+    /// <summary>The apps whose update waited until they were closed: those closed now are updated (one run at a time).</summary>
+    private static async Task UpdateClosedAppsAsync()
+    {
+        if (_updatingClosed || AppService.WaitingUntilClosed().Count == 0)
+        {
+            return;
+        }
+
+        _updatingClosed = true;
+        try
+        {
+            var report = await AppService.UpdateClosedAppsAsync();
+            if (report.Updated.Count + report.Failed.Count > 0)
+            {
+                AppsUpdated?.Invoke(null, report);
+            }
+        }
+        catch (Exception exception) when (exception is BusinessException or IOException or UnauthorizedAccessException)
+        {
+            Log.Warning($"Updating the closed apps: {exception.Message}");
+        }
+        finally
+        {
+            _updatingClosed = false;
+        }
+    }
 
     private static async Task LoadAndDetectAsync()
     {

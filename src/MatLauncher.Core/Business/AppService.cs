@@ -23,7 +23,15 @@ public static class AppService
     private static bool _hasDetected;
     private static bool _isUpdatingAll;
     private static bool _actionsPaused;
+    /// <summary>Apps whose update waits until they are closed (<see cref="UpdateWhenClosed"/>), in the order they were put aside.</summary>
+    private static readonly List<string> WaitingForClose = [];
     private static IReadOnlyList<ThixApp> _lastApps = AppCatalog.Apps;
+
+    /// <summary>
+    /// <see cref="BusinessException.Field"/> of the refusal to update an app that is open (<see cref="InstallAsync"/> without closeIfOpen):
+    /// the UI asks then – close it and update, update it when it is closed, or leave it.
+    /// </summary>
+    public const string AppIsOpen = "app-is-open";
 
     private static string PausedMessage => T("MatLauncher wird gerade aktualisiert und startet gleich neu – bitte danach noch einmal.", "MatLauncher is being updated and restarts in a moment – please try again after that.");
 
@@ -313,13 +321,16 @@ public static class AppService
     /// them (the app keeps what it has), and so does an app without install options.
     /// Runs on a worker thread from the start (detection, download, the package check and the setup ask the system). Every refusal
     /// and failure is in the log with the sentence the user is shown – also the checks before the download.
+    /// An update never goes into an app that is open (its setup would end it): without <paramref name="closeIfOpen"/> it is refused with
+    /// <see cref="AppIsOpen"/> as the field – before the download and once more right before the setup. With it the setup ends the app as before
+    /// (what "Beenden und aktualisieren" asked for); an app with jobs of hours (<see cref="ThixApp.IsLeftAloneWhileRunning"/>) is never ended.
     /// </summary>
-    public static Task<string?> InstallAsync(string appId, InstallChoices? choices = null, CancellationToken cancellationToken = default) =>
+    public static Task<string?> InstallAsync(string appId, InstallChoices? choices = null, CancellationToken cancellationToken = default, bool closeIfOpen = false) =>
         Task.Run(async () =>
         {
             try
             {
-                return await InstallOnWorkerAsync(appId, choices, cancellationToken);
+                return await InstallOnWorkerAsync(appId, choices, closeIfOpen, cancellationToken);
             }
             catch (BusinessException exception)
             {
@@ -328,11 +339,110 @@ public static class AppService
             }
         }, CancellationToken.None);
 
+    /// <summary>The app runs right now (asks the system: on a worker thread). False when it is not installed.</summary>
+    public static Task<bool> IsOpenAsync(string appId) =>
+        Task.Run(() => Find(appId) is { } app && IsOpenNow(app, Detect(app)));
+
+    /// <summary>
+    /// "Nach dem Schließen aktualisieren": the update of the app waits until it is closed (<see cref="UpdateClosedAppsAsync"/> looks every minute).
+    /// Also the automatic update puts an open app aside this way. An app without an update is not put aside.
+    /// </summary>
+    public static void UpdateWhenClosed(string appId)
+    {
+        var app = Find(appId) ?? throw new BusinessException(T("Diese App gibt es nicht.", "This app does not exist."));
+        AccessPolicy.EnsureAppChangesAllowed();
+        lock (Gate)
+        {
+            if (!WaitingForClose.Contains(app.Id, StringComparer.OrdinalIgnoreCase))
+            {
+                WaitingForClose.Add(app.Id);
+            }
+        }
+
+        Log.Info($"{app.Id} is open: its update waits until it is closed");
+        RaiseChanged();
+    }
+
+    /// <summary>The apps whose update waits until they are closed.</summary>
+    public static IReadOnlyList<string> WaitingUntilClosed()
+    {
+        lock (Gate)
+        {
+            return WaitingForClose.ToList();
+        }
+    }
+
+    /// <summary>
+    /// Updates every app put aside by <see cref="UpdateWhenClosed"/> that is closed now; one that is still open keeps waiting, one without an
+    /// update any more (updated meanwhile, removed) is let go, a failure too (it is in the report). Never while another action of all apps runs.
+    /// </summary>
+    public static async Task<AppUpdateReport> UpdateClosedAppsAsync(CancellationToken cancellationToken = default)
+    {
+        var report = new AppUpdateReport();
+        foreach (var appId in WaitingUntilClosed())
+        {
+            var status = Find(appId) is { } app ? StatusOf(app) : null;
+            if (status is null || !status.HasUpdate || AccessPolicy.AreAppChangesDisabled)
+            {
+                LetGo(appId);
+                continue;
+            }
+
+            if (status.IsBusy || IsActionsPaused || await Task.Run(() => IsOpenNow(status.App, status.Installed), cancellationToken))
+            {
+                continue;
+            }
+
+            try
+            {
+                await InstallAsync(appId, cancellationToken: cancellationToken);
+                report.Updated.Add(status.App.Name);
+                LetGo(appId);
+            }
+            catch (BusinessException exception) when (exception.Field == AppIsOpen)
+            {
+                // opened again in the meantime: it keeps waiting
+            }
+            catch (BusinessException exception)
+            {
+                report.Failed.Add((status.App.Name, exception.Message));
+                LetGo(appId);
+            }
+        }
+
+        return report;
+    }
+
+    private static bool IsActionsPaused
+    {
+        get
+        {
+            lock (Gate)
+            {
+                return _actionsPaused;
+            }
+        }
+    }
+
+    private static void LetGo(string appId)
+    {
+        bool removed;
+        lock (Gate)
+        {
+            removed = WaitingForClose.RemoveAll(id => string.Equals(id, appId, StringComparison.OrdinalIgnoreCase)) > 0;
+        }
+
+        if (removed)
+        {
+            RaiseChanged();
+        }
+    }
+
     /// <summary>Removes the app with its own uninstaller (the quiet one when it has one). Its user data stays. Runs on a worker thread.</summary>
     public static Task UninstallAsync(string appId, CancellationToken cancellationToken = default) =>
         Task.Run(() => UninstallOnWorkerAsync(appId, cancellationToken), CancellationToken.None);
 
-    private static async Task<string?> InstallOnWorkerAsync(string appId, InstallChoices? choices, CancellationToken cancellationToken)
+    private static async Task<string?> InstallOnWorkerAsync(string appId, InstallChoices? choices, bool closeIfOpen, CancellationToken cancellationToken)
     {
         var app = Find(appId) ?? throw new BusinessException(T("Diese App gibt es nicht.", "This app does not exist."));
         AccessPolicy.EnsureAppChangesAllowed();
@@ -346,6 +456,7 @@ public static class AppService
         }
 
         EnsureNotLeftAlone(app, installed);
+        EnsureClosed(app, installed, closeIfOpen);
 
         // A personal app: only while it is granted, and always a fresh answer of the store with the short-lived address (never the one of a refresh).
         var latest = app.IsPersonal
@@ -425,6 +536,7 @@ public static class AppService
             }
 
             EnsureNotLeftAlone(app, installed); // started while its package was on the way
+            EnsureClosed(app, installed, closeIfOpen);
             await AppSystem.Current.InstallAsync(app, packageFile, installed, setup, new Reporter<string>(step => Report(app, new AppProgress(step))), cancellationToken);
 
             var now = Detect(app);
@@ -439,6 +551,8 @@ public static class AppService
             }
 
             Log.Info($"{app.Id} is installed: {now.VersionText} in {now.Location}");
+            ManagedApps.Mark(app);
+            LetGo(app.Id);
             return cloudAccount;
         }
         catch (Exception exception) when (exception is FeedException or AppSystemException or IOException or UnauthorizedAccessException)
@@ -486,6 +600,8 @@ public static class AppService
 
             Log.Info($"{app.Id} was removed");
             CloudService.ForgetHandoff(app);
+            ManagedApps.Forget(app.Id);
+            LetGo(app.Id);
             if (app.IsPersonal)
             {
                 ReportInstalledToCatalog();
@@ -567,9 +683,12 @@ public static class AppService
         {
             foreach (var status in All().Where(status => status.HasUpdate && !status.IsBusy && (!quietOnly || status.App.InstallsQuietly)))
             {
-                if (quietOnly && await Task.Run(() => IsLeftAloneNow(status.App, status.Installed), cancellationToken))
+                // an open app is never updated from here: its update waits until it is closed
+                if (await Task.Run(() => IsOpenNow(status.App, status.Installed), cancellationToken))
                 {
-                    Log.Info($"{status.App.Id} is running: the automatic update leaves it alone");
+                    Log.Info($"{status.App.Id} is open: {(quietOnly ? "the automatic update" : "\"Alle aktualisieren\"")} leaves it until it is closed");
+                    UpdateWhenClosed(status.App.Id);
+                    report.Waiting.Add(status.App.Name);
                     continue;
                 }
 
@@ -577,6 +696,11 @@ public static class AppService
                 {
                     await InstallAsync(status.App.Id, cancellationToken: cancellationToken);
                     report.Updated.Add(status.App.Name);
+                }
+                catch (BusinessException exception) when (exception.Field == AppIsOpen)
+                {
+                    UpdateWhenClosed(status.App.Id);
+                    report.Waiting.Add(status.App.Name);
                 }
                 catch (BusinessException exception)
                 {
@@ -609,6 +733,7 @@ public static class AppService
             _hasDetected = false;
             _isUpdatingAll = false;
             _actionsPaused = false;
+            WaitingForClose.Clear();
             _lastApps = AppCatalog.Apps;
             LastRefresh = null;
         }
@@ -770,10 +895,11 @@ public static class AppService
         RaiseChanged();
     }
 
-    /// <summary>After a detection: the catalog keeps a retained personal app only while it is installed (never under <see cref="Gate"/>).</summary>
+    /// <summary>After a detection: the catalog keeps a retained personal app only while it is installed, and every detected app gets its managed file or loses it (<see cref="ManagedApps"/>; never under <see cref="Gate"/>).</summary>
     private static void ReportInstalledToCatalog()
     {
         HashSet<string> installed;
+        HashSet<string> detected;
         lock (Gate)
         {
             if (!_hasDetected)
@@ -782,9 +908,11 @@ public static class AppService
             }
 
             installed = InstalledIdsUnderGate();
+            detected = Entries.Where(pair => pair.Value.Detected).Select(pair => pair.Key).ToHashSet(StringComparer.OrdinalIgnoreCase);
         }
 
         CatalogService.ForgetUninstalled(installed);
+        ManagedApps.Sync(Everything().Where(app => detected.Contains(app.Id)).Select(app => (app, installed.Contains(app.Id))));
     }
 
     /// <summary>Every app the launcher may find on this computer: the built-in ones and every personal one it knows (also hidden ones).</summary>
@@ -987,7 +1115,13 @@ public static class AppService
             feedError = null;
         }
 
-        var status = new AppStatus(app, installed, latest, busy ?? StateOf(installed, latest), feedError, progress, access);
+        bool waits;
+        lock (Gate)
+        {
+            waits = WaitingForClose.Contains(app.Id, StringComparer.OrdinalIgnoreCase);
+        }
+
+        var status = new AppStatus(app, installed, latest, busy ?? StateOf(installed, latest), feedError, progress, access, waits);
         if (startDetection)
         {
             _ = DetectInstalledAsync();
@@ -1020,6 +1154,20 @@ public static class AppService
     /// <summary>An app with jobs of hours (<see cref="ThixApp.IsLeftAloneWhileRunning"/>) is running: an update would end it.</summary>
     private static bool IsLeftAloneNow(ThixApp app, InstalledApp? installed) =>
         app.IsLeftAloneWhileRunning && installed is not null && AppSystem.Current.IsRunning(app, installed);
+
+    /// <summary>The installed app runs right now (asks the system).</summary>
+    private static bool IsOpenNow(ThixApp app, InstalledApp? installed) =>
+        installed is not null && AppSystem.Current.IsRunning(app, installed);
+
+    /// <summary>An update into an open app only when the user said so ("Beenden und aktualisieren"); a first install is never refused.</summary>
+    private static void EnsureClosed(ThixApp app, InstalledApp? installed, bool closeIfOpen)
+    {
+        if (!closeIfOpen && IsOpenNow(app, installed))
+        {
+            throw new BusinessException(F("{0} ist geöffnet. Ein Update würde es beenden – schließe {0} zuerst, oder lass es nach dem Schließen aktualisieren.",
+                "{0} is open. An update would quit it – close {0} first, or let it update once it is closed.", app.Name), AppIsOpen);
+        }
+    }
 
     private static void EnsureNotLeftAlone(ThixApp app, InstalledApp? installed)
     {
@@ -1197,4 +1345,7 @@ public sealed class AppUpdateReport
     public List<string> Updated { get; } = [];
 
     public List<(string App, string Reason)> Failed { get; } = [];
+
+    /// <summary>Apps that were open: their update waits until they are closed (<see cref="AppService.UpdateWhenClosed"/>).</summary>
+    public List<string> Waiting { get; } = [];
 }
