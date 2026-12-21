@@ -62,15 +62,18 @@ for (const repo of process.argv.slice(2)) {
       const at = xaml.text.split(BAR);
       if (at.length !== 2) { problem(`${page}: no single ${BAR}`); continue; }
       const indent = xaml.text.slice(0, xaml.text.indexOf(BAR)).match(/[ \t]*$/)[0];
+      // a page without {mat:T} speaks German only (KommasKorrektus): its card too
+      const bilingual = xaml.text.includes('{mat:T ');
+      const t = (de, en) => bilingual ? `{mat:T '${de}', '${en}'}` : de;
       const card = [
         `<!-- an app MatLauncher installed: its updates come from there (MatLauncher docs/MANAGED-APPS.md, LauncherLink) -->`,
         `<Border x:Name="LauncherManagedCard" Theme="{StaticResource MatCard}" MaxWidth="560" HorizontalAlignment="Left" Margin="0,0,0,14" IsVisible="False">`,
         `  <StackPanel Spacing="10">`,
-        `    <TextBlock FontWeight="SemiBold" Text="{mat:T 'Updates kommen über den MatLauncher', 'Updates come through MatLauncher'}" />`,
+        `    <TextBlock FontWeight="SemiBold" Text="${t('Updates kommen über den MatLauncher', 'Updates come through MatLauncher')}" />`,
         `    <TextBlock TextWrapping="Wrap" Theme="{StaticResource MatText.Muted}"`,
-        `               Text="{mat:T 'Der MatLauncher hat diese App installiert und hält sie aktuell. Er spielt ein Update ein, sobald die App geschlossen ist.', 'MatLauncher installed this app and keeps it up to date. It installs an update as soon as the app is closed.'}" />`,
+        `               Text="${t('Der MatLauncher hat diese App installiert und hält sie aktuell. Er spielt ein Update ein, sobald die App geschlossen ist.', 'MatLauncher installed this app and keeps it up to date. It installs an update as soon as the app is closed.')}" />`,
         `    <Button x:Name="ShowInLauncherButton" Click="OnShowInLauncherClick" HorizontalAlignment="Left">`,
-        `      <controls:IconLabel Icon="external" Text="{mat:T 'Im MatLauncher öffnen', 'Open in MatLauncher'}" />`,
+        `      <controls:IconLabel Icon="external" Text="${t('Im MatLauncher öffnen', 'Open in MatLauncher')}" />`,
         `    </Button>`,
         `  </StackPanel>`,
         `</Border>`,
