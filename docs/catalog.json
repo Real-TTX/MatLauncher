@@ -1,6 +1,6 @@
 {
   "format": 1,
-  "updatedAt": "2026-12-19T23:35:14Z",
+  "updatedAt": "2026-12-21T12:57:52Z",
   "launcher": {
     "name": "MatLauncher",
     "repository": "Real-TTX/MatLauncher",
@@ -933,6 +933,62 @@
           "url": "https://raw.githubusercontent.com/Real-TTX/MatPhotoDesktop/main/docs/images/main-library-connection-light.png",
           "caption": "Eine Bibliothek auf der NAS",
           "dark": "https://raw.githubusercontent.com/Real-TTX/MatPhotoDesktop/main/docs/images/main-library-connection-dark.png"
+        }
+      ]
+    },
+    {
+      "id": "mattalk",
+      "shortName": "talk",
+      "name": "MatTalk",
+      "tagline": "Gespräche aufnehmen, verschriftlichen und zusammenfassen",
+      "description": "Nimm ein Gespräch auf oder öffne eine Audio- oder Videodatei. MatTalk erstellt auf deinem Computer ein durchsuchbares Transkript mit Zeitmarken. Auf Wunsch erkennt es gespeicherte Stimmen wieder und gleicht ihre Profile über MatCloud zwischen deinen PCs ab. Schreibe dein Protokoll selbst oder lass dir mit Ollama oder MatAI eine Zusammenfassung erstellen. Exportiere das Ergebnis als Word-Datei, PDF oder Untertitel.",
+      "category": "organize",
+      "relevance": "normal",
+      "keywords": [
+        "Transkription",
+        "Meeting",
+        "Sprache zu Text",
+        "Stimmerkennung",
+        "Sprechertrennung",
+        "Mikrofon",
+        "Besprechung",
+        "Whisper",
+        "Audio",
+        "transcription",
+        "speech to text"
+      ],
+      "accent": "#04685f",
+      "added": "2026-12-21",
+      "symbol": "activity",
+      "repository": "Real-TTX/MatTalkDesktop",
+      "manifest": "https://github.com/Real-TTX/MatTalkDesktop/releases/download/release-channel/mattalk-update.json",
+      "icon": "https://raw.githubusercontent.com/Real-TTX/MatLauncher/main/src/MatLauncher/Assets/apps/mattalk.png",
+      "iconSha256": "a01828af539c8cd7f69b461f3017ec9bfa34a5010bc90fc475bb66c28089bd16",
+      "project": "https://github.com/Real-TTX/MatTalkDesktop",
+      "windows": {
+        "executable": "MatTalk.exe",
+        "uninstallKey": "MatTalk",
+        "msiUpgradeCode": "8fdba524-3f38-4330-a912-d86bc667611a"
+      },
+      "mac": {
+        "bundle": "MatTalk.app",
+        "bundleId": "info.schmoldt.mattalk.desktop"
+      },
+      "leaveAloneWhileRunning": true,
+      "cloud": false,
+      "features": [],
+      "screenshots": [
+        {
+          "url": "https://raw.githubusercontent.com/Real-TTX/MatTalkDesktop/main/docs/images/recognized.png",
+          "caption": "Transkript mit Zeitmarken und erkannten Stimmen"
+        },
+        {
+          "url": "https://raw.githubusercontent.com/Real-TTX/MatTalkDesktop/main/docs/images/remember.png",
+          "caption": "Eine Stimme mit Einverständnis der Person speichern"
+        },
+        {
+          "url": "https://raw.githubusercontent.com/Real-TTX/MatTalkDesktop/main/docs/images/profiles.png",
+          "caption": "Gespeicherte Stimmen verwalten"
         }
       ]
     },
