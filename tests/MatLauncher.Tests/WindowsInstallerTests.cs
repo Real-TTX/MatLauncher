@@ -33,6 +33,39 @@ public sealed class WindowsInstallerTests
         var setup = AppInstallOptions.SetupFor(MsiApp, null, null, isUpdate: false);
         Assert.True(setup.WindowsQuiet);
         Assert.Empty(setup.WindowsArguments);
+        Assert.Null(setup.WindowsConfigureArguments);
+        Assert.Null(AppInstallOptions.SetupFor(MsiApp, new InstallerConfig(), null, isUpdate: false).WindowsConfigureArguments);
+    }
+
+    [Fact]
+    public async Task MatTalk_offers_startup_options_on_first_install_and_keeps_them_on_update()
+    {
+        using var data = new TestData();
+        data.GitHub.Versions[("mattalk", AppVersion.Release)] = "1.0.0-20261220";
+        data.GitHub.Installers["mattalk"] = new InstallerConfig
+        {
+            DesktopShortcut = new InstallerSwitch { Default = true },
+            Autostart = new InstallerSwitch { Default = false },
+            MinimizeToTray = new InstallerSwitch { Default = false },
+        };
+        await AppService.RefreshAsync();
+        var offered = AppService.InstallOptionsOf("mattalk")!;
+        Assert.Equal(OperatingSystem.IsWindows(), offered.DesktopShortcut is not null);
+        Assert.False(offered.Autostart!.Default);
+        Assert.False(offered.MinimizeToTray!.Default);
+        Assert.Null(offered.AutomaticUpdates);
+        await AppService.InstallAsync("mattalk", new InstallChoices(DesktopShortcut: false, Autostart: true, MinimizeToTray: true));
+        var setup = Assert.Single(data.System.Setups).Setup;
+        Assert.Empty(setup.WindowsArguments);
+        Assert.Equal(["--configure", "--desktop-shortcut=no", "--autostart=yes", "--minimize-to-tray=yes"], setup.WindowsConfigureArguments);
+        Assert.Equal(["--configure", "--autostart=yes", "--minimize-to-tray=yes"], setup.MacConfigureArguments);
+
+        data.GitHub.Versions[("mattalk", AppVersion.Release)] = "1.0.1-20261221";
+        await AppService.RefreshAsync();
+        Assert.Null(AppService.InstallOptionsOf("mattalk"));
+        await AppService.InstallAsync("mattalk");
+        Assert.Null(data.System.Setups.Last().Setup.WindowsConfigureArguments);
+        Assert.Null(data.System.Setups.Last().Setup.MacConfigureArguments);
     }
 
     [Fact]

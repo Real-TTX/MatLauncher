@@ -11,6 +11,82 @@ public sealed class CloudTests
     private static Task SignInAsync() => CloudService.ConnectAsync(SampleCloud.Address, SampleCloud.UserName, SampleCloud.Password, "ANNA-PC");
 
     [Fact]
+    public async Task MatTalk_gets_a_single_sign_in_on_install_but_not_on_update()
+    {
+        using var data = new TestData();
+        data.GitHub.Versions[("mattalk", AppVersion.Release)] = "1.0.0-20261220";
+        await SignInAsync();
+        await AppService.RefreshAsync();
+        Assert.Equal("Anna Beispiel (anna)", await AppService.InstallAsync("mattalk"));
+        var handoff = CloudHandoff.Find(CloudApps.Talk)!;
+        using var app = new MatCloudClient(handoff.ServerUrl, null, "MatTalk/1.0 (Windows)", data.Cloud);
+        var login = await app.RedeemHandoffAsync(handoff, CancellationToken.None);
+        Assert.Equal(CloudApps.Talk, login!.Account.App);
+        Assert.Null(await app.RedeemHandoffAsync(handoff, CancellationToken.None));
+
+        data.GitHub.Versions[("mattalk", AppVersion.Release)] = "9.0.0-20261221";
+        await AppService.RefreshAsync();
+        Assert.Null(await AppService.InstallAsync("mattalk"));
+        Assert.Equal([CloudApps.Talk], data.Cloud.HandedOver);
+    }
+
+    [Fact]
+    public async Task An_existing_MatTalk_can_request_only_its_own_sign_in_after_approval()
+    {
+        using var data = new TestData();
+        data.GitHub.Versions[("mattalk", AppVersion.Release)] = "1.0.0-20261220";
+        string[] request = ["--connect-app", "mattalk"];
+        Assert.Null(ManagedApps.ConnectTarget(["--connect-app", "thixclip"]));
+        Assert.Null(ManagedApps.ConnectTarget(["--connect-app", "mattalk", "https://example.org"]));
+        Assert.Null(ManagedApps.ConnectTarget(["--show-app", "mattalk"]));
+        await AppService.RefreshAsync();
+        await AppService.InstallAsync("mattalk");
+        await SignInAsync();
+        Assert.Null(await AppService.ConnectInstalledAsync(request, (_, _) => Task.FromResult(false)));
+        Assert.Empty(data.Cloud.HandedOver);
+        var account = await AppService.ConnectInstalledAsync(request, (app, cloud) =>
+        {
+            Assert.Equal("mattalk", app.Id);
+            Assert.Equal(CloudApps.Talk, app.CloudApp);
+            Assert.Equal(SettingsService.Get().Cloud, cloud);
+            return Task.FromResult(true);
+        });
+        Assert.Equal("Anna Beispiel (anna)", account);
+        Assert.Equal([CloudApps.Talk], data.Cloud.HandedOver);
+        Assert.Equal(SampleCloud.UserName, CloudHandoff.Find(CloudApps.Talk)!.UserName);
+    }
+
+    [Fact]
+    public async Task A_new_MatTalk_sign_in_requires_a_managed_installation_and_the_same_enabled_account()
+    {
+        using var data = new TestData();
+        data.GitHub.Versions[("mattalk", AppVersion.Release)] = "1.0.0-20261220";
+        string[] request = ["--connect-app", "mattalk"];
+        Task RefusedAsync() => Assert.ThrowsAsync<BusinessException>(() =>
+            AppService.ConnectInstalledAsync(request, (_, _) => throw new InvalidOperationException("Unexpected prompt.")));
+        await AppService.RefreshAsync();
+        await AppService.InstallAsync("mattalk");
+        await RefusedAsync();
+        await SignInAsync();
+        data.Policies.Add("DisableCloud");
+        await RefusedAsync();
+        data.Policies.Remove("DisableCloud");
+        SettingsService.Update(settings => settings with { ConnectInstalledApps = false });
+        await RefusedAsync();
+        SettingsService.Update(settings => settings with { ConnectInstalledApps = true });
+        await Assert.ThrowsAsync<BusinessException>(() => AppService.ConnectInstalledAsync(request, async (_, _) =>
+        {
+            await CloudService.DisconnectAsync();
+            return true;
+        }));
+        await SignInAsync();
+        ManagedApps.Forget("mattalk");
+        await RefusedAsync();
+        Assert.Empty(data.Cloud.HandedOver);
+        Assert.Null(CloudHandoff.Find(CloudApps.Talk));
+    }
+
+    [Fact]
     public async Task The_launcher_signs_in_with_a_password_and_out_again()
     {
         using var data = new TestData();

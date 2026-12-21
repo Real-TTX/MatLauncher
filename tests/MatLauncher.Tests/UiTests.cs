@@ -1874,7 +1874,7 @@ public sealed class UiTests
         Core.Business.CloudService.ForgetStoreTicket();
         await FetchPersonalAppsAsync();
         await WaitUntil(window, () => page.PersonalAppsStatusText == "Diese MatCloud ist für persönliche Apps nicht freigeschaltet.");
-        Assert.StartsWith("MatCloud.Contract 1.40.0 ", File.ReadLines(Path.Combine(Repository.Root, "src", "MatLauncher.Core", "MatCloud", "matcloud.version")).First());
+        Assert.StartsWith("MatCloud.Contract 1.41.0 ", File.ReadLines(Path.Combine(Repository.Root, "src", "MatLauncher.Core", "MatCloud", "matcloud.version")).First());
         window.Close();
     }
 

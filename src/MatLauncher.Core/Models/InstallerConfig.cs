@@ -103,6 +103,8 @@ public sealed record SetupRequest(SetupAction Action, InstallChoices Choices, bo
 /// <summary>
 /// How the platform runs the package of an app the launcher installs (built by <see cref="Business.AppInstallOptions"/>, so
 /// tests see it): on Windows the arguments of the app's setup and whether it runs without a window; on macOS the arguments of
-/// <c>&lt;App&gt;.app/Contents/MacOS/&lt;App&gt;</c> after the bundle was copied (null: it is not called).
+/// <c>&lt;App&gt;.app/Contents/MacOS/&lt;App&gt;</c> after the bundle was copied. An MSI with install options likewise
+/// configures the installed executable afterwards, without passing app flags to msiexec (null: it is not called).
 /// </summary>
-public sealed record AppSetupCommand(IReadOnlyList<string> WindowsArguments, bool WindowsQuiet, IReadOnlyList<string>? MacConfigureArguments = null);
+public sealed record AppSetupCommand(IReadOnlyList<string> WindowsArguments, bool WindowsQuiet, IReadOnlyList<string>? MacConfigureArguments = null,
+    IReadOnlyList<string>? WindowsConfigureArguments = null);

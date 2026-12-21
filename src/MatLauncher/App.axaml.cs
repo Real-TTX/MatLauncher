@@ -98,10 +98,53 @@ public partial class App : Application
     /// </summary>
     internal static Action<MainWindow>? ShowAppOf(string[] args)
     {
+        if (args.Contains(ManagedApps.ConnectAppArgument))
+        {
+            return ManagedApps.ConnectTarget(args) is { } target ? window =>
+            {
+                window.ShowDetails(target.Id);
+                _ = ConnectAppAsync(window, args);
+            } : null;
+        }
+
         var at = Array.IndexOf(args, ManagedApps.ShowAppArgument);
         return at >= 0 && at + 1 < args.Length && AppService.Find(args[at + 1]) is { } app
             ? window => window.ShowDetails(app.Id)
             : null;
+    }
+
+    private static bool _connectingApp;
+
+    private static async Task ConnectAppAsync(MainWindow window, string[] args)
+    {
+        if (_connectingApp || Dialogs.DialogHost.IsAnyOpen)
+        {
+            return;
+        }
+
+        _connectingApp = true;
+        try
+        {
+            var account = await AppService.ConnectInstalledAsync(args, (app, cloud) => Dialogs.ConfirmDialog.AskAsync(window,
+                F("{0} mit MatCloud verbinden?", "Connect {0} to MatCloud?", app.Name),
+                F("{0} auf diesem Computer als {1} bei {2} anmelden? Bitte nur bestätigen, wenn du die Anmeldung selbst angefordert hast.",
+                    "Sign in to {0} on this computer as {1} on {2}? Confirm only if you requested this sign-in.",
+                    app.Name, cloud.AccountText, cloud.ServerUrl), T("Verbinden", "Connect"), defaultCancel: true));
+            if (account is not null)
+            {
+                await Dialogs.ConfirmDialog.ShowMessageAsync(window, T("Anmeldung bereit", "Sign-in ready"),
+                    F("Wechsle zurück zu MatTalk, um die Anmeldung als {0} abzuschließen.",
+                        "Return to MatTalk to finish signing in as {0}.", account));
+            }
+        }
+        catch (BusinessException exception)
+        {
+            await Dialogs.ConfirmDialog.ShowMessageAsync(window, T("MatTalk mit MatCloud verbinden", "Connect MatTalk to MatCloud"), exception.Message);
+        }
+        finally
+        {
+            _connectingApp = false;
+        }
     }
 
     /// <summary>Opens the main window (tray, second start, Dock) and optionally navigates.</summary>

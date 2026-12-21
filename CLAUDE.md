@@ -23,7 +23,8 @@ shared rolling releases. KommasKorrektus is offered only to the accounts it is g
 straight from their GitHub releases (public, no token), every package is checked by **SHA-256** before it runs. The launcher has no token: an app's repository must be public and have a release in `release-channel` before its entry goes to main, else the store shows an app that does not install.
 With **MatCloud** (`../MatCloud`, the cloud of the Thix apps) the launcher signs in once and
 hands its sign-in to every app it installs (`CloudService`, contract `POST /api/v1/devices/handoff` + `CloudHandoff`); the cloud never holds up
-an installation. Signed in, it also shows the **personal apps** the store on thixapps.de (MatCMS plugin `thix-store`) grants to that
+an installation. For managed MatTalk, `--connect-app mattalk` requests a new handoff with explicit account approval (docs/MANAGED-APPS.md).
+Signed in, it also shows the **personal apps** the store on thixapps.de (MatCMS plugin `thix-store`) grants to that
 account – only in the launcher, never on the website (`CatalogService`, `StoreApi`, `ReleaseSignature`; the binding interfaces of
 MatCloud, store and launcher: **docs/PERSONAL-APPS.md**). The store also rules the **built-in** apps (§12 there): per app who sees it
 (Öffentlich | Alle Angemeldeten | Nur freigegeben | Ausgeblendet), grants per account and the systems it is offered on – the launcher asks
@@ -76,7 +77,7 @@ apps is read from the system and GitHub; settings are `settings.json`.
   every compiled-in key (its id is its thumbprint, x and y 32 bytes each).
 - Icons: `cd tools && npm install && node render-icons.js` renders `branding/*.svg` (Playwright's headless shell) into
   `branding/png` and `src/MatLauncher/Assets`.
-- **MatCloud contract** (`src/MatLauncher.Core/MatCloud/`: routes, DTOs, `MatCloudClient`, `CloudHandoff`, `Store/` – contract 1.40.0) is a COPY from MatCloud
+- **MatCloud contract** (`src/MatLauncher.Core/MatCloud/`: routes, DTOs, `MatCloudClient`, `CloudHandoff`, `Store/` – contract 1.41.0) is a COPY from MatCloud
   (`src/MatCloud.Contract`): never edit it here. Copy it again with `node ../MatCloud/tools/contract-copy.js src/MatLauncher.Core`;
   `UiTests.The_copy_of_the_MatCloud_contract_is_unchanged` holds the files to `matcloud.version`.
 - **MatDesktop** (`src/MatLauncher/MatDesktop/`) is a COPY from MatDesign (branch `dev`,
@@ -91,7 +92,7 @@ apps is read from the system and GitHub; settings are `settings.json`.
 
 ```
 src/MatLauncher.Core   (no UI) models, business layer (static classes), infrastructure, platforms
-  MatCloud/             COPY of MatCloud's contract (never edited here, 1.40.0): CloudContract, CloudApps, the sign-in DTOs, DeviceHandoff*, MatCloudClient,
+  MatCloud/             COPY of MatCloud's contract (never edited here, 1.41.0): CloudContract, CloudApps, the sign-in DTOs, DeviceHandoff*, MatCloudClient,
                         CloudHandoff (the hand-over file per app in %LOCALAPPDATA%ThixMatCloudhandoff), Store/ (StoreContract, StoreTicket,
                         RequestStoreTicketAsync: the ticket of MatCloud for the store)
   Models/               StoreModels (StoreCatalog = docs/catalog.json as records: apps, StoreCategory, StoreCollection, StoreSpotlight, LocalText, AppRelevance),

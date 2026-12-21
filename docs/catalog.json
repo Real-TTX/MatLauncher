@@ -1,6 +1,6 @@
 {
   "format": 1,
-  "updatedAt": "2026-12-21T12:57:52Z",
+  "updatedAt": "2026-12-21T13:38:23Z",
   "launcher": {
     "name": "MatLauncher",
     "repository": "Real-TTX/MatLauncher",
@@ -975,8 +975,15 @@
         "bundleId": "info.schmoldt.mattalk.desktop"
       },
       "leaveAloneWhileRunning": true,
-      "cloud": false,
-      "features": [],
+      "cloud": true,
+      "cloudApp": "talk",
+      "features": [
+        {
+          "id": "cloud",
+          "name": "Cloud",
+          "description": "Synchronisiert über MatCloud auf allen Geräten"
+        }
+      ],
       "screenshots": [
         {
           "url": "https://raw.githubusercontent.com/Real-TTX/MatTalkDesktop/main/docs/images/recognized.png",

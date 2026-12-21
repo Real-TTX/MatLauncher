@@ -1,4 +1,4 @@
-// MatCloud.Contract 1.40.0 – a copy from MatCloud, do not edit here
+// MatCloud.Contract 1.41.0 – a copy from MatCloud, do not edit here
 using System.Net.Http.Headers;
 using MatCloud.Contract.Backups;
 

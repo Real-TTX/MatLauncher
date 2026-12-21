@@ -11,8 +11,9 @@ public sealed class ConfirmDialog : MatWindow
 {
     private bool _confirmed;
 
-    private ConfirmDialog(string title, string message, string confirmText, bool isDestructive, bool hasCancel)
+    private ConfirmDialog(string title, string message, string confirmText, bool isDestructive, bool hasCancel, bool defaultCancel = false)
     {
+        defaultCancel |= isDestructive;
         Title = title;
         Width = 440;
         SizeToContent = SizeToContent.Height;
@@ -24,7 +25,7 @@ public sealed class ConfirmDialog : MatWindow
         var confirm = new Button
         {
             Content = new IconLabel { Icon = isDestructive ? "trash" : "check", Text = confirmText },
-            IsDefault = !isDestructive,
+            IsDefault = !defaultCancel,
             Theme = Ui.Theme(isDestructive ? "MatButton.Danger" : "MatButton.Primary"),
         };
         confirm.Click += (_, _) =>
@@ -36,7 +37,7 @@ public sealed class ConfirmDialog : MatWindow
         var actions = new ActionBar { Children = { confirm } };
         if (hasCancel)
         {
-            var cancel = new Button { Content = new IconLabel { Icon = "x", Text = T("Abbrechen", "Cancel") }, IsCancel = true, IsDefault = isDestructive };
+            var cancel = new Button { Content = new IconLabel { Icon = "x", Text = T("Abbrechen", "Cancel") }, IsCancel = true, IsDefault = defaultCancel };
             cancel.Click += (_, _) => Close();
             actions.Children.Add(cancel);
         }
@@ -45,12 +46,12 @@ public sealed class ConfirmDialog : MatWindow
         var text = new SelectableTextBlock { Text = message, TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 0, 0, 22) }.Use(SelectableTextBlock.ForegroundProperty, "Mat.TextMuted");
 
         Content = new StackPanel { Margin = new Thickness(24, 22), Children = { heading, text, actions } };
-        Opened += (_, _) => (hasCancel && isDestructive ? actions.Children[1] : confirm).Focus();
+        Opened += (_, _) => (hasCancel && defaultCancel ? actions.Children[1] : confirm).Focus();
     }
 
     /// <summary>Asks the question; true when the user confirmed.</summary>
-    public static Task<bool> AskAsync(Window? owner, string title, string message, string confirmText, bool isDestructive = false) =>
-        ShowAsync(new ConfirmDialog(title, message, confirmText, isDestructive, hasCancel: true), owner);
+    public static Task<bool> AskAsync(Window? owner, string title, string message, string confirmText, bool isDestructive = false, bool defaultCancel = false) =>
+        ShowAsync(new ConfirmDialog(title, message, confirmText, isDestructive, hasCancel: true, defaultCancel), owner);
 
     /// <summary>A message with only an "OK" button.</summary>
     public static Task ShowMessageAsync(Window? owner, string title, string message) =>

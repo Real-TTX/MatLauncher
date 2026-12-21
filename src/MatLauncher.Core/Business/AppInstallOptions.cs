@@ -10,6 +10,7 @@ namespace MatLauncher.Core.Business;
 /// <list type="bullet">
 /// <item>Windows: <c>&lt;App&gt;Setup.exe --quiet --desktop-shortcut=yes|no --autostart=yes|no --automatic-updates=yes|no
 /// --file-types=.a,.b|none [--start]</c> (<c>--start</c> when it starts at sign-in, so it runs right away).</item>
+/// <item>Windows MSI: after installation <c>&lt;App&gt;.exe --configure …</c> with the options advertised by this build.</item>
 /// <item>macOS: after the bundle was copied <c>&lt;App&gt;.app/Contents/MacOS/&lt;App&gt; --configure …</c>.</item>
 /// </list>
 /// Updates, and apps without the block (older builds, apps of single GitHub releases), keep the old way exactly
@@ -43,6 +44,15 @@ public static class AppInstallOptions
         }
 
         var wanted = Offered(choices ?? new InstallChoices(), installer).Over(InstallerOptions.DefaultsOf(installer));
+        var mac = new List<string> { InstallerOptions.ConfigureArgument };
+        mac.AddRange(InstallerOptions.ToArguments(wanted with { DesktopShortcut = null }));
+        if (app.WindowsMsiUpgradeCode.HasValue)
+        {
+            var options = InstallerOptions.ToArguments(wanted);
+            return new AppSetupCommand([], WindowsQuiet: true, mac.Count > 1 ? mac : null,
+                options.Count > 0 ? [InstallerOptions.ConfigureArgument, .. options] : null);
+        }
+
         var windows = new List<string> { InstallerOptions.QuietArgument };
         windows.AddRange(InstallerOptions.ToArguments(wanted));
         if (wanted.Autostart == true)
@@ -50,9 +60,7 @@ public static class AppInstallOptions
             windows.Add(InstallerOptions.StartArgument);
         }
 
-        var mac = new List<string> { InstallerOptions.ConfigureArgument };
-        mac.AddRange(InstallerOptions.ToArguments(wanted with { DesktopShortcut = null }));
-        return new AppSetupCommand(app.WindowsMsiUpgradeCode.HasValue ? [] : windows, WindowsQuiet: true, mac);
+        return new AppSetupCommand(windows, WindowsQuiet: true, mac);
     }
 
     /// <summary>Only what <paramref name="installer"/> offers; file types by the spelling of the block, each once.</summary>
