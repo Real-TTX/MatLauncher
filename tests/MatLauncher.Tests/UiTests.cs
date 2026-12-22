@@ -1738,6 +1738,7 @@ public sealed class UiTests
             Assert.False(page.CloudConnected.IsVisible);
             Assert.Equal(Core.Infrastructure.AppInfo.MachineName, page.DeviceNameBox.Text);
 
+            Assert.Equal("https://matcloud.info", page.ServerUrlBox.Text); // nobody has to know the address
             page.ServerUrlBox.Text = "cloud.example.com";
             page.BrowserConnectButton.RaiseEvent(new Avalonia.Interactivity.RoutedEventArgs(Button.ClickEvent));
             await WaitUntil(window, () => page.BrowserCode.IsVisible);
@@ -1764,6 +1765,18 @@ public sealed class UiTests
         {
             Ui.OpenExternalForTests = null;
         }
+    }
+
+    [AvaloniaFact]
+    public void The_cloud_tab_keeps_the_address_of_a_cloud_used_before()
+    {
+        using var data = new TestData();
+        SettingsService.UpdateCloud(_ => new Core.Models.CloudSettings { ServerUrl = "https://cloud.example.com", UserName = "anna" });
+        var window = Open();
+        window.ShowSettings(SettingsPage.CloudTab);
+        Settle(window);
+        Assert.Equal("https://cloud.example.com", ((SettingsPage)window.PageHost.Content!).ServerUrlBox.Text);
+        window.Close();
     }
 
     [AvaloniaFact]

@@ -236,7 +236,7 @@ public partial class SettingsPage : UserControl
         {
             if (string.IsNullOrEmpty(ServerUrlBox.Text))
             {
-                ServerUrlBox.Text = cloud.ServerUrl;
+                ServerUrlBox.Text = cloud.ServerUrl.Length > 0 ? cloud.ServerUrl : CloudService.DefaultServerUrl;
             }
 
             if (string.IsNullOrEmpty(UserNameBox.Text))

@@ -297,7 +297,7 @@ src/MatLauncher        (Avalonia app)
                         tabs Übersicht | Änderungen (StoreService.ChangesAsync, a row opens the commit) | Details; a personal app: the chip
                         "Persönlich", no Änderungen, no project link, Quelle "Persönliche App über thixapps.de", the InfoBar of its access;
                         goes back when its app goes, rebuilds when its value changes), SettingsPage (tabs Allgemein | Apps | Cloud | Updates | Erweitert;
-                        Cloud like ThixClip: the code in a card or user name and password; connected: the account, Abmelden, "Neue Apps gleich verbinden";
+                        Cloud like ThixClip: the address starts with CloudService.DefaultServerUrl = https://matcloud.info, the one used before stays; the code in a card or user name and password; connected: the account, Abmelden, "Neue Apps gleich verbinden";
                         the card "Persönliche Apps" with CatalogService.Status and "Jetzt abrufen"), AboutPage
   Controls/             ONE code base per control: AppColors + BannerBrushes (the app's own colour from the catalog: the banner, a collection, the wash behind a logo;
                         white on it in both themes – the only colours that are no tokens), StoreRow (an app as a compact row, a search result with Explain),
