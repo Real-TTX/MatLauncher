@@ -68,3 +68,17 @@ Ausgerollt mit `node tools/managed-rollout.mjs <Repo-Ordner> …` (legt `Launche
 - Einstellungen › Updates: die Karte „Updates kommen über den MatLauncher“ mit dem Knopf „Im MatLauncher öffnen“; „Nach Updates suchen“ und die
   Schalter für automatische Updates sind gesperrt, solange die App verwaltet ist.
 - Das ändert nichts an Richtlinien (`DisableUpdates`) und lokalen Builds: beide schalten die Updates weiter selbst ab.
+
+## MatTalk und MatCloud
+
+Bei der Erstinstallation erhält MatTalk wie die anderen Cloud-Apps eine einmalige Anmeldung für die App-ID `talk`, wenn
+der Launcher angemeldet ist und „Neue Apps gleich verbinden“ aktiv ist. Updates behalten die bisherige Anmeldung.
+
+Ein bereits installiertes MatTalk kann mit `--connect-app mattalk` eine neue Anmeldung anfordern. Das funktioniert auch bei
+laufendem Launcher. Der Launcher prüft den eingebauten Katalog, die erkannte Installation und die Verwaltungsdatei. Vor der
+Freigabe zeigt er App, Konto und Server zur Bestätigung an. Abbrechen ist vorausgewählt. Bei gesperrter Cloud oder deaktivierter
+Verbindung erfolgt keine Übergabe. Die App holt die Anmeldung über `CloudHandoff` ab. Weitere Argumente sind unzulässig.
+
+Das Feld `installer` im Update-Manifest bestimmt die Fragen bei der Erstinstallation. Bei einer MSI-Installation wendet
+die installierte App die gewählten Optionen anschließend mit `--configure` an. MatTalk unterstützt Desktopverknüpfung
+(Windows), Autostart und Minimieren in den Infobereich. Ein Update verändert diese Einstellungen nicht.

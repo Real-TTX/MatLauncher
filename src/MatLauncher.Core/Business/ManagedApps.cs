@@ -1,4 +1,5 @@
 using System.Text.Json;
+using MatCloud.Contract;
 using MatLauncher.Core.Infrastructure;
 using MatLauncher.Core.Models;
 
@@ -21,6 +22,18 @@ public static class ManagedApps
 
     /// <summary>The argument that opens an app's page in the launcher (a second start hands it to the one that runs).</summary>
     public const string ShowAppArgument = "--show-app";
+
+    public const string ConnectAppArgument = "--connect-app";
+
+    // Never use a caller-supplied path, account or cloud id, or a personal/live catalog entry for sign-in.
+    internal static ThixApp? ConnectTarget(string[] args) =>
+        args is [ConnectAppArgument, "mattalk"] && AppCatalog.Find("mattalk") is { IsRetired: false }
+            ? AppCatalog.Bundled.Apps.SingleOrDefault(app => app.Id == "mattalk" && app.CloudApp == CloudApps.Talk && !app.IsRetired)
+            : null;
+
+    internal static bool Manages(ThixApp app, InstalledApp installed) =>
+        Launcher is { } launcher && ReadEntry(app.Id) is { } entry && entry.Launcher == launcher
+        && installed.Executable is { Length: > 0 } path && entry.Executable == path;
 
     /// <summary>The folder of the files; tests set a folder of their own.</summary>
     public static string Folder { get; set; } = DefaultFolder();

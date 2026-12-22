@@ -343,6 +343,40 @@ public static class AppService
     public static Task<bool> IsOpenAsync(string appId) =>
         Task.Run(() => Find(appId) is { } app && IsOpenNow(app, Detect(app)));
 
+    /// <summary>An explicit request from an already installed app. No handoff before the user approves this account.</summary>
+    internal static async Task<string?> ConnectInstalledAsync(string[] args, Func<ThixApp, CloudSettings, Task<bool>> confirm)
+    {
+        var app = ManagedApps.ConnectTarget(args) ?? throw new BusinessException(T("Unbekannte App.", "Unknown app."));
+        AccessPolicy.EnsureCloudAllowed();
+        var settings = SettingsService.Get();
+        if (!settings.Cloud.IsConnected)
+        {
+            throw new BusinessException(T("Bitte zuerst im MatLauncher bei MatCloud anmelden.", "Sign in to MatCloud in MatLauncher first."));
+        }
+
+        if (!settings.ConnectInstalledApps)
+        {
+            throw new BusinessException(T("Bitte in den Einstellungen „Neue Apps gleich verbinden“ aktivieren.",
+                "Enable “Connect new apps right away” in Settings."));
+        }
+
+        Task<InstalledApp> CheckInstallationAsync() => Task.Run(() =>
+            Detect(app) is { } installed && ManagedApps.Manages(app, installed)
+                ? installed
+                : throw new BusinessException(T("MatLauncher verwaltet diese Installation nicht.", "MatLauncher does not manage this installation.")));
+
+        await CheckInstallationAsync();
+        if (!await confirm(app, settings.Cloud))
+        {
+            return null;
+        }
+
+        var current = await CheckInstallationAsync();
+        return await CloudService.HandOffAsync(app, current.VersionText ?? "", approvedAccount: settings.Cloud)
+            ?? throw new BusinessException(T("Anmeldung fehlgeschlagen. Bitte die MatCloud-Verbindung prüfen und es erneut versuchen.",
+                "Sign-in failed. Check your MatCloud connection and try again."));
+    }
+
     /// <summary>
     /// "Nach dem Schließen aktualisieren": the update of the app waits until it is closed (<see cref="UpdateClosedAppsAsync"/> looks every minute).
     /// Also the automatic update puts an open app aside this way. An app without an update is not put aside.

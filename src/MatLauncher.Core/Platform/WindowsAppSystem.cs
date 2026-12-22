@@ -80,6 +80,13 @@ internal sealed class WindowsAppSystem : IAppSystem
             WindowsInstaller.VerifyPackage(app, packageFile, family);
             progress.Report(installed is null ? F("{0} wird installiert", "Installing {0}", app.Name) : F("{0} wird aktualisiert", "Updating {0}", app.Name));
             await RunMsiAsync(app, "/i", Path.GetFullPath(packageFile), progress, cancellationToken);
+            if (installed is null && setup.WindowsConfigureArguments is { Count: > 0 } options)
+            {
+                var executable = WindowsInstaller.Detect(app, family)?.Executable
+                    ?? throw new AppSystemException(F("Das installierte Programm von {0} wurde nicht gefunden.", "Could not find the installed program for {0}.", app.Name));
+                progress.Report(F("{0} wird eingerichtet", "Configuring {0}", app.Name));
+                await RunSetupAsync(app, executable, options, quiet: true, cancellationToken);
+            }
             return;
         }
 
@@ -89,6 +96,14 @@ internal sealed class WindowsAppSystem : IAppSystem
         }
 
         var quiet = setup.WindowsQuiet;
+        progress.Report(!quiet
+            ? F("Das Setup von {0} ist geöffnet – bitte dort abschließen", "The setup of {0} is open – please finish it there", app.Name)
+            : installed is null ? F("{0} wird installiert", "Installing {0}", app.Name) : F("{0} wird aktualisiert", "Updating {0}", app.Name));
+        await RunSetupAsync(app, packageFile, setup.WindowsArguments, quiet, cancellationToken);
+    }
+
+    private static async Task RunSetupAsync(ThixApp app, string packageFile, IReadOnlyList<string> arguments, bool quiet, CancellationToken cancellationToken)
+    {
         var startInfo = new ProcessStartInfo(packageFile)
         {
             UseShellExecute = false,
@@ -97,15 +112,12 @@ internal sealed class WindowsAppSystem : IAppSystem
             // a quiet setup says on stderr why it refuses its arguments (exit code 2, SETUP-08)
             RedirectStandardError = quiet,
         };
-        foreach (var argument in setup.WindowsArguments)
+        foreach (var argument in arguments)
         {
             startInfo.ArgumentList.Add(argument);
         }
 
-        progress.Report(!quiet
-            ? F("Das Setup von {0} ist geöffnet – bitte dort abschließen", "The setup of {0} is open – please finish it there", app.Name)
-            : installed is null ? F("{0} wird installiert", "Installing {0}", app.Name) : F("{0} wird aktualisiert", "Updating {0}", app.Name));
-        Log.Info($"{Path.GetFileName(packageFile)} {string.Join(' ', setup.WindowsArguments)}");
+        Log.Info($"{Path.GetFileName(packageFile)} {string.Join(' ', arguments)}");
         var (exitCode, errors) = await RunAsync(startInfo, quiet ? QuietTimeout : null, app, cancellationToken);
         if (exitCode == SetupRefusedExitCode && errors.Length > 0)
         {

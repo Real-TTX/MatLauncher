@@ -289,9 +289,9 @@ internal sealed class SampleGitHub(IReadOnlyList<ThixApp>? apps = null) : HttpMe
     private static string ManifestFileOf(ThixApp app) => app.ManifestFileName ?? $"{app.Id}-update.json";
 
     /// <summary>The packages a channel manifest names, after the app like the real ones: win-x64 ThixWriteSetup.exe, osx-arm64 ThixWrite-macOS-arm64.zip, osx-x64 ….</summary>
-    private static (string Platform, string File)[] ManifestPackages(ThixApp app) => app.Id switch
+    private static (string Platform, string File)[] ManifestPackages(ThixApp app) => app.WindowsMsiUpgradeCode switch
     {
-        "thixshot" => [("win-x64", "ThixShot-win-x64.msi"), ("osx-arm64", "ThixShot-osx-arm64.zip"), ("osx-x64", "ThixShot-osx-x64.zip")],
+        not null => [("win-x64", $"{app.Name}-win-x64.msi"), ("osx-arm64", $"{app.Name}-osx-arm64.zip"), ("osx-x64", $"{app.Name}-osx-x64.zip")],
         _ => [("win-x64", $"{app.Name}Setup.exe"), ("osx-arm64", $"{app.Name}-macOS-arm64.zip"), ("osx-x64", $"{app.Name}-macOS-x64.zip")],
     };
 

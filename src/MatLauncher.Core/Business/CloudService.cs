@@ -214,13 +214,14 @@ public static class CloudService
     /// and the app knows the cloud. Never throws and waits at most a few seconds: a cloud that does not answer, refuses (the app is switched off) or
     /// signed this device out leaves the app to sign in by itself. Returns the account the app is signed in for, or null.
     /// </summary>
-    public static async Task<string?> HandOffAsync(ThixApp app, string appVersion, CancellationToken cancellationToken = default)
+    public static async Task<string?> HandOffAsync(ThixApp app, string appVersion, CancellationToken cancellationToken = default,
+        CloudSettings? approvedAccount = null)
     {
         var settings = SettingsService.Get();
         var cloud = settings.Cloud;
         // an app newer than this launcher may have an id its copy of the contract does not know: it signs in by itself
         if (app.CloudApp is not { } cloudApp || !CloudApps.IsKnown(cloudApp) || !cloud.IsConnected || !settings.ConnectInstalledApps || AccessPolicy.IsCloudDisabled
-            || ReadToken(cloud) is not { } token)
+            || (approvedAccount is not null && approvedAccount != cloud) || ReadToken(cloud) is not { } token)
         {
             return null;
         }
@@ -231,6 +232,12 @@ public static class CloudService
         {
             using var client = Client(cloud.ServerUrl, token);
             var start = await client.HandOffAsync(new DeviceHandoffRequest(cloudApp, appVersion), timeout.Token);
+            var current = SettingsService.Get();
+            if (cloud != current.Cloud || !current.ConnectInstalledApps || AccessPolicy.IsCloudDisabled)
+            {
+                return null;
+            }
+
             CloudHandoff.Write(cloudApp, new DeviceHandoff(cloud.ServerUrl, start.PollToken, cloud.UserName,
                 DateTimeOffset.UtcNow.AddSeconds(start.ExpiresInSeconds)));
             Log.Info($"Left a sign-in of the cloud for {app.Id}");
