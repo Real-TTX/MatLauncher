@@ -32,7 +32,7 @@ MatCloud, store and launcher: **docs/PERSONAL-APPS.md**). The store also rules t
 offered, an installed one stays (`CatalogService.IsHidden`, `public-rules.json`). UI in **German and English** (MatDesign docs/LANGUAGES.md): the system decides, the setting Sprache/Language (Einstellungen › Allgemein) overrides it at the next start; code, comments and identifiers English. The sister projects are the reference: ThixClip
 (`../ThixClip`, structure, setup, update) and MatDesign (`../MatDesign`, MatDesktop and the rules DESK, TRAY, SETUP).
 
-Stack: **.NET 10**, C#, **Avalonia 11.3** with **MatDesktop 0.6.2** (copied from MatDesign). No database: the state of the
+Stack: **.NET 10**, C#, **Avalonia 11.3** with **MatDesktop 0.6.3** (copied from MatDesign). No database: the state of the
 apps is read from the system and GitHub; settings are `settings.json`.
 
 ## Build / run / test
