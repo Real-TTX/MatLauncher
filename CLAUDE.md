@@ -77,7 +77,7 @@ apps is read from the system and GitHub; settings are `settings.json`.
   every compiled-in key (its id is its thumbprint, x and y 32 bytes each).
 - Icons: `cd tools && npm install && node render-icons.js` renders `branding/*.svg` (Playwright's headless shell) into
   `branding/png` and `src/MatLauncher/Assets`.
-- **MatCloud contract** (`src/MatLauncher.Core/MatCloud/`: routes, DTOs, `MatCloudClient`, `CloudHandoff`, `Store/` – contract 1.41.0) is a COPY from MatCloud
+- **MatCloud contract** (`src/MatLauncher.Core/MatCloud/`: routes, DTOs, `MatCloudClient`, `CloudHandoff`, `Store/` – contract 1.44.0) is a COPY from MatCloud
   (`src/MatCloud.Contract`): never edit it here. Copy it again with `node ../MatCloud/tools/contract-copy.js src/MatLauncher.Core`;
   `UiTests.The_copy_of_the_MatCloud_contract_is_unchanged` holds the files to `matcloud.version`.
 - **MatDesktop** (`src/MatLauncher/MatDesktop/`) is a COPY from MatDesign (branch `dev`,
@@ -92,7 +92,7 @@ apps is read from the system and GitHub; settings are `settings.json`.
 
 ```
 src/MatLauncher.Core   (no UI) models, business layer (static classes), infrastructure, platforms
-  MatCloud/             COPY of MatCloud's contract (never edited here, 1.41.0): CloudContract, CloudApps, the sign-in DTOs, DeviceHandoff*, MatCloudClient,
+  MatCloud/             COPY of MatCloud's contract (never edited here, 1.44.0): CloudContract, CloudApps, the sign-in DTOs, DeviceHandoff*, MatCloudClient,
                         CloudHandoff (the hand-over file per app in %LOCALAPPDATA%ThixMatCloudhandoff), Store/ (StoreContract, StoreTicket,
                         RequestStoreTicketAsync: the ticket of MatCloud for the store)
   Models/               StoreModels (StoreCatalog = docs/catalog.json as records: apps, StoreCategory, StoreCollection, StoreSpotlight, LocalText, AppRelevance),

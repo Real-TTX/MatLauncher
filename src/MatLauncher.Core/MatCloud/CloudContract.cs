@@ -1,4 +1,4 @@
-// MatCloud.Contract 1.41.0 – a copy from MatCloud, do not edit here
+// MatCloud.Contract 1.44.0 – a copy from MatCloud, do not edit here
 using System.Text.Json;
 using System.Text.Json.Serialization;
 
@@ -12,7 +12,7 @@ namespace MatCloud.Contract;
 /// A device belongs to ONE app (<see cref="DeviceLoginRequest.App"/>): its token reads and writes only the data of that app. Apps with a module in
 /// MatCloud (ThixClip: <see cref="Clip.ClipContract"/>) have routes of their own; every other app keeps its data in the general sync
 /// (<see cref="SyncContract"/>). The one exception is granted by a module, explicitly: the Drive lets the office apps in
-/// (<see cref="Drive.DriveContract.GuestApps"/>: a device of ThixWrite, ThixCalc, ThixShow, ThixSync, ThixPdf or ThixShred and a MatNote server reach the Drive of their account).
+/// (<see cref="Drive.DriveContract.GuestApps"/>: a device of ThixWrite, ThixCalc, ThixShow, ThixData, ThixSync, ThixPdf or ThixShred and a MatNote server reach the Drive of their account).
 /// </summary>
 public static class CloudContract
 {
@@ -151,6 +151,9 @@ public static class CloudApps
     /// <summary>MatDo (tasks for Windows and macOS, the desktop sister of MatDo): its projects, labels, tasks, settings and libraries in the general sync; never a password or a token. Collections of the app: <c>projects</c>, <c>labels</c>, <c>tasks</c>, <c>settings</c> and <c>libraries</c>; the cloud never looks into their data.</summary>
     public const string Do = "do";
 
+    /// <summary>MatBiz (the business software – quotes, orders, invoices, stock – for Windows and macOS, the desktop sister of MatBiz): signs its devices in and finds its server through them; in the general sync only the list of its connections to MatBiz servers, never a key or a password.</summary>
+    public const string Biz = "biz";
+
     /// <summary>ThixGit (Git client, an alternative to GitKraken): its repositories (name, remote, group, the folder per computer), profiles (Git identities) and hosting accounts – never a token – in the general sync.</summary>
     public const string Git = "git";
 
@@ -159,6 +162,9 @@ public static class CloudApps
 
     /// <summary>MatPaper as a web app (an instance on a server, connected through MatPlatform's MatCloudConnection): mail (documents to the tax advisor) and backups of its database and files; nothing in the general sync. Its own id, so its backups never mix with those of the desktop app (<see cref="Paper"/>).</summary>
     public const string MatPaperServer = "matpaper";
+
+    /// <summary>MatBiz as a web app (an instance on a server, connected through MatPlatform's MatCloudConnection): mail to customers and backups of its database; nothing in the general sync. Its own id, so its backups never mix with those of the desktop app (<see cref="Biz"/>).</summary>
+    public const string MatBizServer = "matbiz";
 
     /// <summary>MatNote as a web app (an instance on a server, MatNote docs/DRIVE.md): keeps the notes of a person as files in the Drive of their account (<see cref="Drive.DriveContract.GuestApps"/>); nothing in the general sync. Its own id: MatNote Desktop and the notes in the cloud (<see cref="Note"/>) do not reach the Drive.</summary>
     public const string MatNoteServer = "matnote";
@@ -177,6 +183,9 @@ public static class CloudApps
 
     /// <summary>MatTalk Desktop optionally syncs encrypted voice profiles across devices of the same account. Audio and transcripts remain outside the general sync.</summary>
     public const string Talk = "talk";
+
+    /// <summary>ThixData (databases: Access files and SQLite, for Windows and macOS): opens and saves its databases in the Drive (<see cref="Drive.DriveContract.GuestApps"/>); nothing in the general sync.</summary>
+    public const string Data = "data";
 
     public static readonly IReadOnlyList<CloudApp> All =
     [
@@ -209,15 +218,18 @@ public static class CloudApps
         new(Bill, "MatBill", "Rechnungen, Angebote und Ausgaben: Bibliotheken und die Dateien der Cloud-Bibliotheken auf allen Geräten"),
         new(Desk, "MatDesk", "Fernwartung: Server-Konten (ohne Token), gespeicherte Verbindungen und Gruppen auf allen Geräten"),
         new(Do, "MatDo", "Aufgaben: Listen, Projekte, Labels und Aufgaben auf allen Geräten"),
+        new(Biz, "MatBiz", "Warenwirtschaft: Verbindungen zu deinen MatBiz-Servern auf allen Geräten"),
         new(Git, "ThixGit", "Git-Client: Repositories, Profile und Konten (ohne Token) auf allen Geräten"),
         new(MatBillServer, "MatBill (Server)", "Die MatBill-Instanz deines Unternehmens: Rechnungen per Mail und Sicherungen"),
         new(MatPaperServer, "MatPaper (Server)", "Die MatPaper-Instanz deines Unternehmens: Dokumente per Mail und Sicherungen"),
+        new(MatBizServer, "MatBiz (Server)", "Die MatBiz-Instanz deines Unternehmens: Belege per Mail und Sicherungen"),
         new(MatNoteServer, "MatNote (Server)", "Ein eigener MatNote-Server: legt deine Notizen als Dateien in deine Ablage"),
         new(Office, "MatOffice", "Texte, Tabellen, Präsentationen und Datenbanken aus der Ablage im Browser öffnen"),
         new(MatGame, "MatGame", "Die Mat-Spiele: mit dem MatCloud-Konto anmelden, ohne Zugriff auf deine Daten"),
         new(TapSale, "TapSale", "Die Kasse für Vereine und Veranstaltungen: Verkaufslisten, Verkäufe und Schichten auf allen Geräten, mit anderen geteilt"),
         new(Shred, "ThixShred", "Festplatten sicher löschen: legt die Löschzertifikate als PDF in deine Ablage"),
         new(Talk, "MatTalk", "Verschlüsselte Stimmprofile auf Wunsch zwischen deinen Computern abgleichen"),
+        new(Data, "ThixData", "Datenbanken: Access-Dateien und SQLite in der Ablage öffnen und speichern"),
     ];
 
     public static CloudApp? Find(string? id) => All.FirstOrDefault(a => string.Equals(a.Id, id, StringComparison.Ordinal));
