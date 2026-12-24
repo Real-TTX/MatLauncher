@@ -1,6 +1,6 @@
 {
   "format": 1,
-  "updatedAt": "2026-12-21T13:38:23Z",
+  "updatedAt": "2026-12-24T00:25:50Z",
   "launcher": {
     "name": "MatLauncher",
     "repository": "Real-TTX/MatLauncher",
@@ -424,6 +424,68 @@
           "url": "https://raw.githubusercontent.com/Real-TTX/MatBillDesktop/main/docs/images/main-company-paper-light.png",
           "caption": "Logo, Farbe und Gestaltung des Papiers",
           "dark": "https://raw.githubusercontent.com/Real-TTX/MatBillDesktop/main/docs/images/main-company-paper-dark.png"
+        }
+      ]
+    },
+    {
+      "id": "matbu",
+      "shortName": "bu",
+      "name": "MatBu",
+      "tagline": "Sichert deine Dateien auf eine USB-Platte, ein NAS oder dein MatBu",
+      "description": "MatBu sichert die Ordner deines Computers von selbst: auf eine USB-Platte, in einen Netzwerkordner oder auf den eigenen MatBu-Server. Jede Sicherung hält den ganzen Stand fest, belegt aber nur Platz für das, was sich geändert hat. Bricht die Verbindung ab oder geht der Computer aus, macht MatBu beim nächsten Mal dort weiter. Einzelne Dateien und ganze Ordner holst du aus jedem Stand zurück. MatBu läuft unauffällig im Infobereich bzw. in der Menüleiste und meldet sich, wenn etwas fehlt.",
+      "category": "system",
+      "relevance": "normal",
+      "keywords": [
+        "Datensicherung",
+        "Sicherung",
+        "Time Machine",
+        "Dateiversionsverlauf",
+        "Duplicati",
+        "USB-Festplatte",
+        "NAS",
+        "Dateien wiederherstellen",
+        "backup",
+        "restore"
+      ],
+      "accent": "#0b7f8a",
+      "added": "2026-12-23",
+      "symbol": "hard-drive",
+      "repository": "Real-TTX/MatBuDesktop",
+      "manifest": "https://github.com/Real-TTX/MatBuDesktop/releases/download/release-channel/matbu-update.json",
+      "icon": "https://raw.githubusercontent.com/Real-TTX/MatLauncher/main/src/MatLauncher/Assets/apps/matbu.png",
+      "iconSha256": "06be1f1beb847d93e8b7b8a3eb7402142b12788b318e3768d7f64bd29b290a99",
+      "project": "https://github.com/Real-TTX/MatBuDesktop",
+      "windows": {
+        "executable": "MatBu.exe",
+        "uninstallKey": "MatBu",
+        "quietArguments": "--update"
+      },
+      "mac": {
+        "bundle": "MatBu.app",
+        "bundleId": "info.schmoldt.matbu.desktop"
+      },
+      "cloud": false,
+      "features": [],
+      "screenshots": [
+        {
+          "url": "https://raw.githubusercontent.com/Real-TTX/MatBuDesktop/main/docs/images/overview-light.png",
+          "caption": "Übersicht: was wohin gesichert ist und wann es weitergeht",
+          "dark": "https://raw.githubusercontent.com/Real-TTX/MatBuDesktop/main/docs/images/overview-dark.png"
+        },
+        {
+          "url": "https://raw.githubusercontent.com/Real-TTX/MatBuDesktop/main/docs/images/target-light.png",
+          "caption": "Auf ein MatBu, ein Laufwerk oder ein NAS",
+          "dark": "https://raw.githubusercontent.com/Real-TTX/MatBuDesktop/main/docs/images/target-dark.png"
+        },
+        {
+          "url": "https://raw.githubusercontent.com/Real-TTX/MatBuDesktop/main/docs/images/folders-light.png",
+          "caption": "Ordner wählen und wie oft",
+          "dark": "https://raw.githubusercontent.com/Real-TTX/MatBuDesktop/main/docs/images/folders-dark.png"
+        },
+        {
+          "url": "https://raw.githubusercontent.com/Real-TTX/MatBuDesktop/main/docs/images/restore-light.png",
+          "caption": "Dateien aus jedem Stand zurückholen",
+          "dark": "https://raw.githubusercontent.com/Real-TTX/MatBuDesktop/main/docs/images/restore-dark.png"
         }
       ]
     },
@@ -1550,7 +1612,7 @@
       "shortName": "data",
       "name": "ThixData",
       "tagline": "Datenbanken mit Tabellen, Abfragen und Beziehungen",
-      "description": "Datenbanken wie in Access: Tabellen im Datenblatt und in der Entwurfsansicht, Abfragen in Access-SQL mit Kreuztabellen und Parametern, Beziehungen mit referentieller Integrität, Import und Export als CSV. Access-Datenbanken (.accdb, .mdb) und SQLite-Dateien öffnet und speichert ThixData direkt – ohne Access.",
+      "description": "Datenbanken wie in Access: Tabellen im Datenblatt und in der Entwurfsansicht, Abfragen in Access-SQL mit Kreuztabellen und Parametern, Beziehungen mit referentieller Integrität, Import und Export als CSV. Access-Datenbanken (.accdb, .mdb) und SQLite-Dateien öffnet und speichert ThixData direkt – ohne Access. Mit MatCloud liegen die Datenbanken in deiner Ablage; Access-Dateien bearbeitest du dort auch im Browser.",
       "category": "office",
       "relevance": "special",
       "keywords": [
@@ -1582,8 +1644,15 @@
         "bundle": "ThixData.app",
         "bundleId": "info.schmoldt.thixdata"
       },
-      "cloud": false,
-      "features": [],
+      "cloud": true,
+      "cloudApp": "data",
+      "features": [
+        {
+          "id": "cloud",
+          "name": "Cloud",
+          "description": "Synchronisiert über MatCloud auf allen Geräten"
+        }
+      ],
       "screenshots": [
         {
           "url": "https://raw.githubusercontent.com/Real-TTX/ThixOffice/main/docs/images/thixdata-main-light.png",
