@@ -1,6 +1,6 @@
 {
   "format": 1,
-  "updatedAt": "2026-12-23T20:55:43Z",
+  "updatedAt": "2026-12-24T00:25:50Z",
   "launcher": {
     "name": "MatLauncher",
     "repository": "Real-TTX/MatLauncher",
@@ -1612,7 +1612,7 @@
       "shortName": "data",
       "name": "ThixData",
       "tagline": "Datenbanken mit Tabellen, Abfragen und Beziehungen",
-      "description": "Datenbanken wie in Access: Tabellen im Datenblatt und in der Entwurfsansicht, Abfragen in Access-SQL mit Kreuztabellen und Parametern, Beziehungen mit referentieller Integrität, Import und Export als CSV. Access-Datenbanken (.accdb, .mdb) und SQLite-Dateien öffnet und speichert ThixData direkt – ohne Access.",
+      "description": "Datenbanken wie in Access: Tabellen im Datenblatt und in der Entwurfsansicht, Abfragen in Access-SQL mit Kreuztabellen und Parametern, Beziehungen mit referentieller Integrität, Import und Export als CSV. Access-Datenbanken (.accdb, .mdb) und SQLite-Dateien öffnet und speichert ThixData direkt – ohne Access. Mit MatCloud liegen die Datenbanken in deiner Ablage; Access-Dateien bearbeitest du dort auch im Browser.",
       "category": "office",
       "relevance": "special",
       "keywords": [
@@ -1644,8 +1644,15 @@
         "bundle": "ThixData.app",
         "bundleId": "info.schmoldt.thixdata"
       },
-      "cloud": false,
-      "features": [],
+      "cloud": true,
+      "cloudApp": "data",
+      "features": [
+        {
+          "id": "cloud",
+          "name": "Cloud",
+          "description": "Synchronisiert über MatCloud auf allen Geräten"
+        }
+      ],
       "screenshots": [
         {
           "url": "https://raw.githubusercontent.com/Real-TTX/ThixOffice/main/docs/images/thixdata-main-light.png",
