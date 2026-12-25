@@ -1,6 +1,6 @@
 {
   "format": 1,
-  "updatedAt": "2026-12-24T00:25:50Z",
+  "updatedAt": "2026-12-25T20:59:56Z",
   "launcher": {
     "name": "MatLauncher",
     "repository": "Real-TTX/MatLauncher",
@@ -341,13 +341,11 @@
         },
         {
           "url": "https://raw.githubusercontent.com/Real-TTX/KommasKorrektus/main/docs/images/desktop/main-check-light.png",
-          "caption": "Die Prüfung von Zeichensetzung und Typografie",
-          "dark": "https://raw.githubusercontent.com/Real-TTX/KommasKorrektus/main/docs/images/desktop/main-check-dark.png"
+          "caption": "Die Prüfung von Zeichensetzung und Typografie"
         },
         {
           "url": "https://raw.githubusercontent.com/Real-TTX/KommasKorrektus/main/docs/images/desktop/main-remarks-light.png",
-          "caption": "Anmerkungen zum Text",
-          "dark": "https://raw.githubusercontent.com/Real-TTX/KommasKorrektus/main/docs/images/desktop/main-remarks-dark.png"
+          "caption": "Anmerkungen zum Text"
         }
       ]
     },
@@ -784,9 +782,9 @@
           "dark": "https://raw.githubusercontent.com/Real-TTX/MatGateDesktop/main/docs/images/main-connection-form-general-dark.png"
         },
         {
-          "url": "https://raw.githubusercontent.com/Real-TTX/MatGateDesktop/main/docs/images/main-matgate-connections-light.png",
+          "url": "https://raw.githubusercontent.com/Real-TTX/MatGateDesktop/main/docs/images/main-server-connections-light.png",
           "caption": "Die Verbindungen aus MatGate",
-          "dark": "https://raw.githubusercontent.com/Real-TTX/MatGateDesktop/main/docs/images/main-matgate-connections-dark.png"
+          "dark": "https://raw.githubusercontent.com/Real-TTX/MatGateDesktop/main/docs/images/main-server-connections-dark.png"
         }
       ]
     },
@@ -1314,13 +1312,11 @@
         },
         {
           "url": "https://raw.githubusercontent.com/Real-TTX/ThixOffice/main/docs/images/thixcalc-main-formula-light.png",
-          "caption": "Formeln mit deutschen Funktionsnamen",
-          "dark": "https://raw.githubusercontent.com/Real-TTX/ThixOffice/main/docs/images/thixcalc-main-formula-dark.png"
+          "caption": "Formeln mit deutschen Funktionsnamen"
         },
         {
           "url": "https://raw.githubusercontent.com/Real-TTX/ThixOffice/main/docs/images/thixcalc-dialog-format-cells-light.png",
-          "caption": "Zellen formatieren wie gewohnt",
-          "dark": "https://raw.githubusercontent.com/Real-TTX/ThixOffice/main/docs/images/thixcalc-dialog-format-cells-dark.png"
+          "caption": "Zellen formatieren wie gewohnt"
         }
       ]
     },
@@ -1380,18 +1376,15 @@
         },
         {
           "url": "https://raw.githubusercontent.com/Real-TTX/ThixCalendar/main/docs/images/desktop-month-light.png",
-          "caption": "Der Monat auf einen Blick",
-          "dark": "https://raw.githubusercontent.com/Real-TTX/ThixCalendar/main/docs/images/desktop-month-dark.png"
+          "caption": "Der Monat auf einen Blick"
         },
         {
           "url": "https://raw.githubusercontent.com/Real-TTX/ThixCalendar/main/docs/images/desktop-reminder-light.png",
-          "caption": "Erinnerungen, die stehen bleiben",
-          "dark": "https://raw.githubusercontent.com/Real-TTX/ThixCalendar/main/docs/images/desktop-reminder-dark.png"
+          "caption": "Erinnerungen, die stehen bleiben"
         },
         {
           "url": "https://raw.githubusercontent.com/Real-TTX/ThixCalendar/main/docs/images/desktop-editor-light.png",
-          "caption": "Termine anlegen und bearbeiten",
-          "dark": "https://raw.githubusercontent.com/Real-TTX/ThixCalendar/main/docs/images/desktop-editor-dark.png"
+          "caption": "Termine anlegen und bearbeiten"
         }
       ]
     },
@@ -1587,23 +1580,19 @@
       "screenshots": [
         {
           "url": "https://raw.githubusercontent.com/Real-TTX/ThixOffice/main/docs/images/thixcontacts-main-light.png",
-          "caption": "Alle Kontakte mit Suche und Visitenkarte",
-          "dark": "https://raw.githubusercontent.com/Real-TTX/ThixOffice/main/docs/images/thixcontacts-main-dark.png"
+          "caption": "Alle Kontakte mit Suche und Visitenkarte"
         },
         {
           "url": "https://raw.githubusercontent.com/Real-TTX/ThixOffice/main/docs/images/thixcontacts-dialog-edit-light.png",
-          "caption": "Einen Kontakt bearbeiten",
-          "dark": "https://raw.githubusercontent.com/Real-TTX/ThixOffice/main/docs/images/thixcontacts-dialog-edit-dark.png"
+          "caption": "Einen Kontakt bearbeiten"
         },
         {
           "url": "https://raw.githubusercontent.com/Real-TTX/ThixOffice/main/docs/images/thixcontacts-dialog-merge-light.png",
-          "caption": "Doppelte Kontakte zusammenführen",
-          "dark": "https://raw.githubusercontent.com/Real-TTX/ThixOffice/main/docs/images/thixcontacts-dialog-merge-dark.png"
+          "caption": "Doppelte Kontakte zusammenführen"
         },
         {
           "url": "https://raw.githubusercontent.com/Real-TTX/ThixOffice/main/docs/images/thixcontacts-dialog-import-mapping-light.png",
-          "caption": "Import aus CSV mit Spaltenzuordnung",
-          "dark": "https://raw.githubusercontent.com/Real-TTX/ThixOffice/main/docs/images/thixcontacts-dialog-import-mapping-dark.png"
+          "caption": "Import aus CSV mit Spaltenzuordnung"
         }
       ]
     },
@@ -1656,23 +1645,19 @@
       "screenshots": [
         {
           "url": "https://raw.githubusercontent.com/Real-TTX/ThixOffice/main/docs/images/thixdata-main-light.png",
-          "caption": "Tabellen im Datenblatt, alle Objekte im Navigationsbereich",
-          "dark": "https://raw.githubusercontent.com/Real-TTX/ThixOffice/main/docs/images/thixdata-main-dark.png"
+          "caption": "Tabellen im Datenblatt, alle Objekte im Navigationsbereich"
         },
         {
           "url": "https://raw.githubusercontent.com/Real-TTX/ThixOffice/main/docs/images/thixdata-main-design-light.png",
-          "caption": "Die Entwurfsansicht mit den Feldeigenschaften",
-          "dark": "https://raw.githubusercontent.com/Real-TTX/ThixOffice/main/docs/images/thixdata-main-design-dark.png"
+          "caption": "Die Entwurfsansicht mit den Feldeigenschaften"
         },
         {
           "url": "https://raw.githubusercontent.com/Real-TTX/ThixOffice/main/docs/images/thixdata-main-relationships-light.png",
-          "caption": "Beziehungen mit referentieller Integrität",
-          "dark": "https://raw.githubusercontent.com/Real-TTX/ThixOffice/main/docs/images/thixdata-main-relationships-dark.png"
+          "caption": "Beziehungen mit referentieller Integrität"
         },
         {
           "url": "https://raw.githubusercontent.com/Real-TTX/ThixOffice/main/docs/images/thixdata-main-sql-light.png",
-          "caption": "Abfragen in Access-SQL",
-          "dark": "https://raw.githubusercontent.com/Real-TTX/ThixOffice/main/docs/images/thixdata-main-sql-dark.png"
+          "caption": "Abfragen in Access-SQL"
         }
       ]
     },
@@ -2126,23 +2111,19 @@
       "screenshots": [
         {
           "url": "https://raw.githubusercontent.com/Real-TTX/ThixOffice/main/docs/images/thixmail-main-newsletter-light.png",
-          "caption": "Posteingang mit Lesebereich",
-          "dark": "https://raw.githubusercontent.com/Real-TTX/ThixOffice/main/docs/images/thixmail-main-newsletter-dark.png"
+          "caption": "Posteingang mit Lesebereich"
         },
         {
           "url": "https://raw.githubusercontent.com/Real-TTX/ThixOffice/main/docs/images/thixmail-compose-light.png",
-          "caption": "Eine Nachricht verfassen",
-          "dark": "https://raw.githubusercontent.com/Real-TTX/ThixOffice/main/docs/images/thixmail-compose-dark.png"
+          "caption": "Eine Nachricht verfassen"
         },
         {
           "url": "https://raw.githubusercontent.com/Real-TTX/ThixOffice/main/docs/images/thixmail-main-calendar-light.png",
-          "caption": "Der Kalender im selben Fenster",
-          "dark": "https://raw.githubusercontent.com/Real-TTX/ThixOffice/main/docs/images/thixmail-main-calendar-dark.png"
+          "caption": "Der Kalender im selben Fenster"
         },
         {
           "url": "https://raw.githubusercontent.com/Real-TTX/ThixOffice/main/docs/images/thixmail-main-invitation-light.png",
-          "caption": "Einladungen zusagen oder absagen",
-          "dark": "https://raw.githubusercontent.com/Real-TTX/ThixOffice/main/docs/images/thixmail-main-invitation-dark.png"
+          "caption": "Einladungen zusagen oder absagen"
         }
       ]
     },
@@ -2575,18 +2556,15 @@
         },
         {
           "url": "https://raw.githubusercontent.com/Real-TTX/ThixOffice/main/docs/images/thixshow-main-design-light.png",
-          "caption": "Designs für die ganze Präsentation",
-          "dark": "https://raw.githubusercontent.com/Real-TTX/ThixOffice/main/docs/images/thixshow-main-design-dark.png"
+          "caption": "Designs für die ganze Präsentation"
         },
         {
           "url": "https://raw.githubusercontent.com/Real-TTX/ThixOffice/main/docs/images/thixshow-main-animations-light.png",
-          "caption": "Animationen und Übergänge",
-          "dark": "https://raw.githubusercontent.com/Real-TTX/ThixOffice/main/docs/images/thixshow-main-animations-dark.png"
+          "caption": "Animationen und Übergänge"
         },
         {
           "url": "https://raw.githubusercontent.com/Real-TTX/ThixOffice/main/docs/images/thixshow-main-sorter-light.png",
-          "caption": "Alle Folien im Überblick",
-          "dark": "https://raw.githubusercontent.com/Real-TTX/ThixOffice/main/docs/images/thixshow-main-sorter-dark.png"
+          "caption": "Alle Folien im Überblick"
         }
       ]
     },
@@ -2917,23 +2895,19 @@
         },
         {
           "url": "https://raw.githubusercontent.com/Real-TTX/ThixOffice/main/docs/images/thixwrite-main-table-light.png",
-          "caption": "Tabellen im Dokument",
-          "dark": "https://raw.githubusercontent.com/Real-TTX/ThixOffice/main/docs/images/thixwrite-main-table-dark.png"
+          "caption": "Tabellen im Dokument"
         },
         {
           "url": "https://raw.githubusercontent.com/Real-TTX/ThixOffice/main/docs/images/thixwrite-main-comments-light.png",
-          "caption": "Kommentare und Überarbeitung",
-          "dark": "https://raw.githubusercontent.com/Real-TTX/ThixOffice/main/docs/images/thixwrite-main-comments-dark.png"
+          "caption": "Kommentare und Überarbeitung"
         },
         {
           "url": "https://raw.githubusercontent.com/Real-TTX/ThixOffice/main/docs/images/thixwrite-main-spelling-light.png",
-          "caption": "Rechtschreibprüfung",
-          "dark": "https://raw.githubusercontent.com/Real-TTX/ThixOffice/main/docs/images/thixwrite-main-spelling-dark.png"
+          "caption": "Rechtschreibprüfung"
         },
         {
           "url": "https://raw.githubusercontent.com/Real-TTX/ThixOffice/main/docs/images/thixwrite-backstage-print-light.png",
-          "caption": "Drucken und als PDF exportieren",
-          "dark": "https://raw.githubusercontent.com/Real-TTX/ThixOffice/main/docs/images/thixwrite-backstage-print-dark.png"
+          "caption": "Drucken und als PDF exportieren"
         }
       ]
     }

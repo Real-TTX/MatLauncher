@@ -41,7 +41,8 @@ jedem installierten MatLauncher ab der Version, die das kann. `desktop.yml` igno
    ```
 
 4. `node tools/catalog.mjs` ausführen. Es ergänzt, was sich aus dem Rest ergibt (Adressen, Prüfsumme des Logos, Funktionen, Tag, Zeit),
-   sortiert die Apps und sagt, was fehlt.
+   sortiert die Apps und sagt, was fehlt. Dafür fragt es GitHub nach jedem Bild: `dark` steht nur da, wo es neben `…-light.png` auch
+   `…-dark.png` gibt, sonst zeigt der Store überall das helle. Ein Bild, das es nicht mehr gibt, meldet es als Fehler.
 5. Committen und auf `main` pushen. Auf `dev` ist kein zweiter Commit nötig, auch Nightlies lesen den Katalog von `main`.
 
 Mit `cloudApp` muss die MatCloud die App kennen. Kennt die Kopie des Vertrags im Launcher die App noch nicht, installiert er sie trotzdem.

@@ -4,6 +4,8 @@
 //
 //   node tools/catalog.mjs            fills in what follows from the rest (addresses, logo checksum, features, time) and sorts the apps
 //   node tools/catalog.mjs --check    changes nothing; fails when something is missing or not filled in (CI)
+//
+// Both ask GitHub for the pictures: one that is gone is a problem, "dark" is only there when the app's repository has the dark picture.
 import { createHash } from 'node:crypto';
 import { execFileSync } from 'node:child_process';
 import { existsSync, readFileSync, writeFileSync } from 'node:fs';
@@ -28,6 +30,23 @@ const catalog = JSON.parse(text);
 const problems = [];
 const problem = (app, message) => problems.push(`${app}: ${message}`);
 
+// which pictures there are (HEAD, all at the same time; GitHub answers 404 for one that is gone)
+const darkOf = (url) => url.replace(/-light\.png$/, '-dark.png');
+const pictures = new Map(catalog.apps.flatMap((app) => app.screenshots ?? []).flatMap((picture) => [picture.url, darkOf(picture.url)]).map((url) => [url, false]));
+await Promise.all([...pictures.keys()].map(async (url) => {
+  let answer;
+  for (let attempt = 0; attempt < 3 && !(answer?.ok || answer?.status === 404); attempt++) {
+    answer = await fetch(url, { method: 'HEAD', signal: AbortSignal.timeout(15000) }).catch((error) => ({ status: error.message }));
+  }
+
+  if (!answer.ok && answer.status !== 404) {
+    console.error(`GitHub does not say whether ${url} exists: ${answer.status}`);
+    process.exit(1);
+  }
+
+  pictures.set(url, answer.ok);
+}));
+
 const categories = new Set(catalog.categories.map((category) => category.id));
 const ids = new Set(catalog.apps.map((app) => app.id));
 for (const app of catalog.apps) {
@@ -47,8 +66,12 @@ for (const app of catalog.apps) {
   const own = new Set((app.features ?? []).map((feature) => feature.id).filter((id) => id !== 'cloud'));
   app.features = Object.keys(features).filter((id) => (id === 'cloud' ? app.cloud : own.has(id))).map((id) => ({ id, ...features[id] }));
   for (const picture of app.screenshots ?? []) {
-    if (picture.url.endsWith('-light.png')) {
-      picture.dark = picture.url.replace(/-light\.png$/, '-dark.png');
+    const dark = darkOf(picture.url);
+    if (!pictures.get(picture.url)) problem(app.id, `the picture ${picture.url} does not exist`);
+    if (dark !== picture.url && pictures.get(dark)) {
+      picture.dark = dark;
+    } else {
+      delete picture.dark;
     }
   }
 

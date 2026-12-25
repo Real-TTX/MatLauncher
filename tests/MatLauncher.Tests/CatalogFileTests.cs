@@ -54,7 +54,8 @@ public sealed class CatalogFileTests
             {
                 Assert.Equal(StoreService.PictureUrl(app, shown.File), (string?)picture!["url"]);
                 var dark = StoreService.DarkFileOf(shown.File);
-                Assert.Equal(dark == shown.File ? null : StoreService.PictureUrl(app, dark), (string?)picture["dark"]);
+                // no "dark" where the app's repository has only the light picture (the tool asks GitHub, the launcher tries by itself)
+                Assert.True(picture["dark"] is null || (dark != shown.File && StoreService.PictureUrl(app, dark) == (string?)picture["dark"]), id + again);
             }
         }
     }
