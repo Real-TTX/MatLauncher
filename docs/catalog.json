@@ -1,6 +1,6 @@
 {
   "format": 1,
-  "updatedAt": "2026-12-26T02:15:31Z",
+  "updatedAt": "2026-12-26T08:48:18Z",
   "launcher": {
     "name": "MatLauncher",
     "repository": "Real-TTX/MatLauncher",
@@ -484,6 +484,68 @@
           "url": "https://raw.githubusercontent.com/Real-TTX/MatBuDesktop/main/docs/images/restore-light.png",
           "caption": "Dateien aus jedem Stand zurückholen",
           "dark": "https://raw.githubusercontent.com/Real-TTX/MatBuDesktop/main/docs/images/restore-dark.png"
+        }
+      ]
+    },
+    {
+      "id": "matcan",
+      "shortName": "can",
+      "name": "MatCan",
+      "tagline": "Flyer, Karten, Etiketten und Beiträge gestalten",
+      "description": "Such dir eine von über 200 Vorlagen aus, fast alle in mehreren Varianten, oder beginne mit einem leeren Blatt: Einladung, Flyer, Plakat, Visitenkarte, Etikett, Preisschild oder ein Bild für Instagram. Texte, Bilder, Formen und Farben änderst du direkt auf der Seite. Deine eigenen Farben, Schriften und Logos merkt sich MatCan unter „Marke“. Fertig ist es als PDF, PNG, JPG oder SVG oder gleich auf Papier. Die Designs sind Dateien in einem Ordner deiner Wahl, auch auf einem NAS; ein Konto oder Internet braucht es nicht. Wer ein eigenes MatCan auf dem Server hat, verbindet es und bearbeitet auch dessen Designs.",
+      "category": "creative",
+      "relevance": "top",
+      "keywords": [
+        "Canva",
+        "Flyer",
+        "Einladung",
+        "Visitenkarte",
+        "Etiketten",
+        "Plakat",
+        "Poster",
+        "Grußkarte",
+        "Preisschild",
+        "Instagram",
+        "Vorlagen",
+        "Layout",
+        "graphic design",
+        "label",
+        "templates"
+      ],
+      "accent": "#08758d",
+      "added": "2026-12-26",
+      "symbol": "palette",
+      "repository": "Real-TTX/MatCanDesktop",
+      "manifest": "https://github.com/Real-TTX/MatCanDesktop/releases/download/release-channel/matcan-update.json",
+      "icon": "https://raw.githubusercontent.com/Real-TTX/MatLauncher/main/src/MatLauncher/Assets/apps/matcan.png",
+      "iconSha256": "8824e0099112ddedd96acb30edc76c41f3aaa6b60632740b69e63542269bb4d3",
+      "project": "https://github.com/Real-TTX/MatCanDesktop",
+      "windows": {
+        "executable": "MatCan.exe",
+        "uninstallKey": "MatCan",
+        "quietArguments": "--update"
+      },
+      "mac": {
+        "bundle": "MatCan.app",
+        "bundleId": "info.schmoldt.matcan.desktop"
+      },
+      "cloud": false,
+      "features": [],
+      "screenshots": [
+        {
+          "url": "https://raw.githubusercontent.com/Real-TTX/MatCanDesktop/main/docs/images/editor-light.png",
+          "caption": "Texte, Bilder und Formen direkt auf der Seite ändern",
+          "dark": "https://raw.githubusercontent.com/Real-TTX/MatCanDesktop/main/docs/images/editor-dark.png"
+        },
+        {
+          "url": "https://raw.githubusercontent.com/Real-TTX/MatCanDesktop/main/docs/images/templates-light.png",
+          "caption": "Vorlagen für Feste, Verein, Geschäft und Social Media",
+          "dark": "https://raw.githubusercontent.com/Real-TTX/MatCanDesktop/main/docs/images/templates-dark.png"
+        },
+        {
+          "url": "https://raw.githubusercontent.com/Real-TTX/MatCanDesktop/main/docs/images/start-light.png",
+          "caption": "Startseite: leeres Format wählen oder weitermachen",
+          "dark": "https://raw.githubusercontent.com/Real-TTX/MatCanDesktop/main/docs/images/start-dark.png"
         }
       ]
     },
