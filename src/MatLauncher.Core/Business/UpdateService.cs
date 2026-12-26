@@ -1,3 +1,4 @@
+using System.ComponentModel;
 using System.Diagnostics;
 using System.Runtime.InteropServices;
 using MatLauncher.Core.Infrastructure;
@@ -5,7 +6,8 @@ using MatLauncher.Core.Models;
 
 namespace MatLauncher.Core.Business;
 
-public sealed record UpdateCheckResult(bool IsUpdateAvailable, string Message, UpdateManifest? Manifest = null);
+/// <summary>What a check found. <paramref name="CanInstall"/>: MatLauncher can install the update itself; false: the person downloads it from the release page.</summary>
+public sealed record UpdateCheckResult(bool IsUpdateAvailable, string Message, UpdateManifest? Manifest = null, bool CanInstall = true);
 
 /// <summary>
 /// Over-the-air updates of MatLauncher itself from GitHub releases. Each channel has one rolling release whose files every
@@ -26,6 +28,9 @@ public static class UpdateService
 
     public static readonly TimeSpan CheckInterval = TimeSpan.FromHours(6);
 
+    private static Func<string, CancellationToken, Task> _startInstaller = StartInstallerAsync;
+    private static Func<bool> _canReplaceProgram = CanReplaceProgram;
+
     public static DateTimeOffset? LastCheck { get; private set; }
 
     public static UpdateCheckResult? LastResult { get; private set; }
@@ -40,6 +45,37 @@ public static class UpdateService
     /// <summary>A Mac app only updates itself as an app bundle (not when started with "dotnet run").</summary>
     public static bool CanUpdate => !AppInfo.IsLocalBuild && !AccessPolicy.AreUpdatesDisabled &&
                                     (OperatingSystem.IsWindows() || (OperatingSystem.IsMacOS() && MacAppBundle.Current is not null));
+
+    /// <summary>
+    /// Whether an update may be installed without asking: MatLauncher can replace itself, and this build was not tried before. Nobody asks between the check and the
+    /// restart: a MatLauncher that comes back as the old build would else download the same package again, end itself again, and so on.
+    /// </summary>
+    public static bool MayInstallAutomatically(UpdateManifest manifest) => _canReplaceProgram() && !WasAttempted(manifest);
+
+    /// <summary>The installation of this build was started and the build that runs is still older: it failed.</summary>
+    private static bool WasAttempted(UpdateManifest manifest)
+    {
+        try
+        {
+            return File.Exists(AttemptMarker) && File.ReadAllText(AttemptMarker).Trim() == Attempt(manifest);
+        }
+        catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
+        {
+            return false;
+        }
+    }
+
+    /// <summary>Before the installation starts: whatever stops it leaves the old build, which finds this line again.</summary>
+    private static void RememberAttempt(UpdateManifest manifest)
+    {
+        Directory.CreateDirectory(AppPaths.DataDirectory);
+        File.WriteAllText(AttemptMarker, Attempt(manifest));
+    }
+
+    private static string Attempt(UpdateManifest manifest) => string.Create(System.Globalization.CultureInfo.InvariantCulture, $"{manifest.Channel} {manifest.BuildNumber}");
+
+    /// <summary>Beside the settings and not in the update folder, which may be emptied at a start.</summary>
+    private static string AttemptMarker => Path.Combine(AppPaths.DataDirectory, "update-attempt");
 
     public static async Task<UpdateCheckResult> CheckAsync(CancellationToken cancellationToken = default)
     {
@@ -64,7 +100,7 @@ public static class UpdateService
 
             return Remember(manifest.PackageFor(PlatformKey) is null
                 ? new UpdateCheckResult(false, F("Version {0} gibt es noch nicht für dieses System ({1}).", "Version {0} is not available for this system yet ({1}).", manifest.Version, PlatformKey))
-                : new UpdateCheckResult(true, F("Version {0} ist verfügbar.", "Version {0} is available.", manifest.Version), manifest));
+                : Available(manifest));
         }
         catch (Exception exception) when (exception is HttpRequestException or TaskCanceledException or System.Text.Json.JsonException)
         {
@@ -72,6 +108,24 @@ public static class UpdateService
             return Remember(new UpdateCheckResult(false, T("Update-Prüfung fehlgeschlagen – keine Verbindung zu GitHub?", "Update check failed – no connection to GitHub?")));
         }
     }
+
+    private static UpdateCheckResult Available(UpdateManifest manifest)
+    {
+        if (!_canReplaceProgram())
+        {
+            return new UpdateCheckResult(true, DownloadText(manifest), manifest, CanInstall: false);
+        }
+
+        return new UpdateCheckResult(true, WasAttempted(manifest)
+            ? F("Version {0} ließ sich nicht installieren. Neuer Versuch oder Download von GitHub.", "Version {0} couldn’t be installed. Try again or download it from GitHub.", manifest.Version)
+            : F("Version {0} ist verfügbar.", "Version {0} is available.", manifest.Version), manifest);
+    }
+
+    /// <summary>MatLauncher.app lies where this person may not write: they replace it by hand.</summary>
+    private static string DownloadText(UpdateManifest manifest) =>
+        F("Version {0} ist da: von GitHub laden und MatLauncher in „Programme“ ziehen.", "Version {0} is out: download it from GitHub and drag MatLauncher to Applications.", manifest.Version);
+
+    private static bool CanReplaceProgram() => !OperatingSystem.IsMacOS() || MacAppBundle.CanReplace(MacAppBundle.Current, MacAppBundle.IsWritable);
 
     /// <summary>Same channel and a higher build number (build numbers only grow).</summary>
     public static bool IsNewer(UpdateManifest manifest, string channel, int buildNumber) =>
@@ -86,6 +140,29 @@ public static class UpdateService
         CancellationToken cancellationToken = default, bool showWindowAfter = false, Func<Task>? beforeStart = null)
     {
         AccessPolicy.EnsureUpdatesAllowed();
+        if (!_canReplaceProgram())
+        {
+            throw new BusinessException(DownloadText(manifest)); // before anything is downloaded
+        }
+
+        try
+        {
+            await DownloadAndStartAsync(manifest, progress, cancellationToken, showWindowAfter, beforeStart);
+        }
+        catch (OperationCanceledException exception) when (!cancellationToken.IsCancellationRequested)
+        {
+            Log.Error($"Update to {manifest.Version} failed", exception);
+            throw new BusinessException(T("GitHub antwortet nicht.", "GitHub doesn’t answer."));
+        }
+        catch (Exception exception) when (exception is HttpRequestException or IOException or UnauthorizedAccessException or Win32Exception)
+        {
+            Log.Error($"Update to {manifest.Version} failed", exception);
+            throw new BusinessException(exception.Message);
+        }
+    }
+
+    private static async Task DownloadAndStartAsync(UpdateManifest manifest, IProgress<double>? progress, CancellationToken cancellationToken, bool showWindowAfter, Func<Task>? beforeStart)
+    {
         var (version, packagePath) = await DownloadUpdateAsync(manifest, progress, cancellationToken);
         if (beforeStart is not null)
         {
@@ -99,6 +176,13 @@ public static class UpdateService
             ShowWindowAfterUpdate();
         }
 
+        RememberAttempt(manifest);
+        await _startInstaller(packagePath, cancellationToken);
+    }
+
+    /// <summary>Hands a checked package to the system: the setup on Windows, the script that swaps the bundle on macOS.</summary>
+    private static async Task StartInstallerAsync(string packagePath, CancellationToken cancellationToken)
+    {
         if (OperatingSystem.IsMacOS())
         {
             // unpacking takes a moment: not on the UI thread
@@ -222,5 +306,22 @@ public static class UpdateService
         LastCheck = AppClock.Now;
         LastResult = result;
         return result;
+    }
+
+    /// <summary>Tests see which package would start instead of starting it, and say whether MatLauncher may replace itself; disposing restores both.</summary>
+    internal static IDisposable UseInstallerForTests(Action<string> start, bool canReplaceProgram = true)
+    {
+        _startInstaller = (packagePath, _) =>
+        {
+            start(packagePath);
+            return Task.CompletedTask;
+        };
+        _canReplaceProgram = () => canReplaceProgram;
+        return new InstallerRestore();
+    }
+
+    private sealed class InstallerRestore : IDisposable
+    {
+        public void Dispose() => (_startInstaller, _canReplaceProgram) = (StartInstallerAsync, CanReplaceProgram);
     }
 }
