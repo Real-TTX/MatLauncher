@@ -1,6 +1,6 @@
 {
   "format": 1,
-  "updatedAt": "2026-12-26T08:48:18Z",
+  "updatedAt": "2026-12-26T11:14:53Z",
   "launcher": {
     "name": "MatLauncher",
     "repository": "Real-TTX/MatLauncher",
@@ -1063,7 +1063,7 @@
       "shortName": "pixel",
       "name": "MatPixel",
       "tagline": "Bilder bearbeiten mit Ebenen, Text und Effekten",
-      "description": "Ein Bildeditor, so direkt wie Paint.NET, aber mit allem, was man heute erwartet: Ebenen, Gruppen und Masken, Auswahl mit Lasso und Zauberstab, Pinsel, Klonstempel, Text und Formen, die änderbar bleiben. Helligkeit, Kurven und Farbe liegen als eigene Ebene darüber, das Bild darunter bleibt, wie es ist. Dazu Schatten, Kontur, Weichzeichnen und 17 Mischmodi, gerechnet auf der Grafikkarte. MatPixel öffnet auch PSD, OpenRaster, HEIC und TIFF, speichert direkt in deine Ordner oder auf ein NAS und braucht weder Konto noch Internet. Was offen war, ist beim nächsten Start wieder da.",
+      "description": "Ein Bildeditor, so direkt wie Paint.NET, aber mit allem, was man heute erwartet: Ebenen, Gruppen und Masken, Auswahl mit Lasso und Zauberstab, Pinsel, Klonstempel, Text und Formen, die änderbar bleiben. Helligkeit, Kurven und Farbe liegen als eigene Ebene darüber, das Bild darunter bleibt, wie es ist. Dazu Schatten, Kontur, Weichzeichnen und 17 Mischmodi, gerechnet auf der Grafikkarte. MatPixel öffnet auch PSD, OpenRaster, HEIC und TIFF, speichert direkt in deine Ordner oder auf ein NAS und braucht weder Konto noch Internet. Wer will, verbindet MatCloud, einen MatPixel-Server oder MatPhoto: Fotos aus MatPhoto kommen als fertige Kopie ins selbe Album zurück. Was offen war, ist beim nächsten Start wieder da.",
       "category": "creative",
       "relevance": "top",
       "keywords": [
