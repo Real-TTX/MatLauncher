@@ -56,6 +56,7 @@ jedem Update.
 | `LinuxShortcut.cs` | Wayland: der Desktop hält das Tastenkürzel (Portal `GlobalShortcuts`) | GNOME ab 48 oder Plasma ab 5.27, NuGet `Tmds.DBus.Protocol` |
 | `LinuxClipboard.cs` | Wayland: die Zwischenablage für ein Programm im Hintergrund (`ext-data-control`, auf älteren Desktops `wlr-data-control`) | Plasma, Sway, Hyprland oder COSMIC; `LinuxDesk.cs` |
 | `package-linux.sh`, `install.sh`, `smoke-linux.sh` | Paket bauen, installieren, in der CI starten | – |
+| `ci-retry.sh` | CI: Zeitgrenze und bis zu drei Versuche für das Hochladen zu GitHub und die Pakete von Ubuntu | – |
 
 **Nur hier ändern**, dann in die Apps kopieren: `node tools/linux/copy.mjs ../ThixClip ../MatPaperDesktop …` (`--check` nennt nur die Abweichungen).
 Was einer App eigen ist, steht in ihrer `scripts/linux-app.conf`.
@@ -107,6 +108,10 @@ Was einer App eigen ist, steht in ihrer `scripts/linux-app.conf`.
 
 Der Job `linux` läuft auf `ubuntu-latest`: Tests, Paket, dann `smoke-linux.sh` – in einem leeren Benutzerordner installieren, unter Xvfb starten,
 ein Fenster abwarten, Bild machen, entfernen. Der Veröffentlichungs-Job wartet auf den Job `linux` und legt das Paket mit SHA-256 ins Manifest (`linux-x64`).
+
+GitHub und die Paketquellen von Ubuntu hängen ab und zu, ein neuer Versuch geht fast immer. Deshalb steht jeder dieser Aufrufe hinter `scripts/ci-retry.sh`:
+`retry 120 gh release upload …`, `create_release …`, `install_packages …`. Ein Lauf zeigt einen verlorenen Versuch als Warnung. `v<version>` bleibt ein Entwurf, bis
+alle Dateien da sind; wer den Lauf wiederholt, setzt ihn fort. In einem neuen Ablauf also nie `gh release create`, `gh release upload` oder `apt-get` allein aufrufen.
 
 Drei Prüfungen von Hand, mit den veröffentlichten Paketen:
 

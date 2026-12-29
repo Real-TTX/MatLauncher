@@ -1,7 +1,7 @@
 // Copies the shared Linux parts of this folder into apps (docs/LINUX.md):
 //   node tools/linux/copy.mjs ../ThixClip ../MatPaperDesktop …     renews the copies an app already has, "." is MatLauncher itself
 //   node tools/linux/copy.mjs --check ../ThixClip …                only says what differs (exit code 1)
-// A new app gets its files by hand once: the three scripts and the classes it needs, with its own namespace and the first line as it is.
+// A new app gets its files by hand once: the scripts and the classes it needs, with its own namespace and the first line as it is.
 import { existsSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import { basename, dirname, join, relative, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -9,7 +9,7 @@ import { fileURLToPath } from 'node:url';
 const kit = dirname(fileURLToPath(import.meta.url));
 const isCheck = process.argv.includes('--check');
 const apps = process.argv.slice(2).filter(argument => !argument.startsWith('--')).map(folder => resolve(folder));
-const scripts = { 'linux-install.sh': 'install.sh', 'package-linux.sh': 'package-linux.sh', 'smoke-linux.sh': 'smoke-linux.sh' };
+const scripts = { 'linux-install.sh': 'install.sh', 'package-linux.sh': 'package-linux.sh', 'smoke-linux.sh': 'smoke-linux.sh', 'ci-retry.sh': 'ci-retry.sh' };
 const skipped = new Set(['bin', 'obj', '.git', 'node_modules', 'external', 'MatDesktop']);
 
 if (apps.length === 0) {
