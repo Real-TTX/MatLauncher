@@ -19,6 +19,10 @@ public sealed class WindowsInstallerTests
     [InlineData("win-x64", @"folder\outside.msi", false)]
     [InlineData("osx-arm64", "My app.msi", false)]
     [InlineData("osx-arm64", "My app.zip", true)]
+    [InlineData("osx-arm64", "My app.tar.gz", false)]
+    [InlineData("linux-x64", "My app.tar.gz", true)]
+    [InlineData("linux-x64", "My app.zip", false)]
+    [InlineData("linux-x64", "../outside.tar.gz", false)]
     public void Only_an_opted_in_Windows_feed_accepts_a_safe_MSI_name(string platform, string file, bool expected)
     {
         Assert.Equal(expected, ReleaseFeed.IsAppPackageFileName(MsiApp, platform, file));

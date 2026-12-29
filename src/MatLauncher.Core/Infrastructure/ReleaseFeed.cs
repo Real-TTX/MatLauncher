@@ -197,7 +197,7 @@ internal static class ReleaseFeed
     internal static bool IsSafeFileName(string fileName, bool allowMsi = false) =>
         fileName.Length is > 0 and < 200 &&
         (fileName.EndsWith(".exe", StringComparison.OrdinalIgnoreCase) || fileName.EndsWith(".zip", StringComparison.OrdinalIgnoreCase) ||
-         fileName.EndsWith(".dmg", StringComparison.OrdinalIgnoreCase) ||
+         fileName.EndsWith(".dmg", StringComparison.OrdinalIgnoreCase) || fileName.EndsWith(".tar.gz", StringComparison.OrdinalIgnoreCase) ||
          allowMsi && fileName.EndsWith(".msi", StringComparison.OrdinalIgnoreCase)) &&
         fileName.IndexOfAny(Path.GetInvalidFileNameChars()) < 0 && !fileName.Contains("..", StringComparison.Ordinal) &&
         !fileName.Contains('/') && !fileName.Contains('\\');
@@ -206,7 +206,8 @@ internal static class ReleaseFeed
     {
         var usesMsi = app.WindowsMsiUpgradeCode.HasValue && platformKey.StartsWith("win-", StringComparison.Ordinal);
         return IsSafeFileName(fileName, allowMsi: usesMsi) &&
-               (!usesMsi || fileName.EndsWith(".msi", StringComparison.OrdinalIgnoreCase));
+               (!usesMsi || fileName.EndsWith(".msi", StringComparison.OrdinalIgnoreCase)) &&
+               platformKey.StartsWith("linux-", StringComparison.Ordinal) == fileName.EndsWith(".tar.gz", StringComparison.OrdinalIgnoreCase);
     }
 
     private static async Task<AppRelease?> FromManifestAsync(ThixApp app, string channel, string platformKey, CancellationToken cancellationToken)

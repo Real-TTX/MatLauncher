@@ -1,5 +1,7 @@
 using System.Diagnostics;
 using MatLauncher.Core.Business;
+using MatLauncher.Core.Infrastructure;
+using MatLauncher.Core.Models;
 
 namespace MatLauncher.Tests;
 
@@ -41,6 +43,24 @@ public sealed class LinuxTests
         Assert.NotEmpty(apps);
         Assert.All(apps, app => Assert.Matches("^[A-Za-z]+$", app.LinuxExecutable!));
         Assert.Equal(apps.Count, apps.Select(app => app.LinuxExecutable).Distinct().Count());
+    }
+
+    /// <summary>The check of the file name knew no tar.gz: every app of the store was "not available for this system" (29 December 2026).</summary>
+    [Fact]
+    public async Task The_feed_offers_the_package_for_Linux_of_every_app_that_has_one()
+    {
+        using var data = new TestData();
+        var apps = AppCatalog.Bundled.Apps.Where(app => app.LinuxExecutable is not null).ToList();
+        var github = new SampleGitHub(apps);
+        ReleaseFeed.HandlerForTests = github;
+        foreach (var app in apps)
+        {
+            github.Versions[(app.Id, AppVersion.Release)] = "0.1.4-20261229";
+            var release = await ReleaseFeed.LatestAsync(app, AppVersion.Release, "linux-x64", CancellationToken.None);
+            Assert.True(release is not null, $"{app.Name} has no package for Linux");
+            Assert.EndsWith("-linux-x64.tar.gz", release.PackageFile);
+            Assert.EndsWith(".zip", (await ReleaseFeed.LatestAsync(app, AppVersion.Release, "osx-arm64", CancellationToken.None))!.PackageFile);
+        }
     }
 
     [Fact]
