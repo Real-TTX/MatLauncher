@@ -43,6 +43,11 @@ internal static class TestRun
     /// <summary>Points every seam of the launcher at the run, away from the user's computer.</summary>
     public static void Isolate()
     {
+        if (OperatingSystem.IsLinux())
+        {
+            UpdateService.PlatformKey = "win-x64"; // the store has no personal apps for Linux: the rules are tested as on Windows, what is different in LinuxTests
+        }
+
         Directory.CreateDirectory(Folder);
         AppPaths.UseDirectoryForTests(Folder);
         AppSystem.UseForTests(new SampleAppSystem());

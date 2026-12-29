@@ -291,8 +291,8 @@ internal sealed class SampleGitHub(IReadOnlyList<ThixApp>? apps = null) : HttpMe
     /// <summary>The packages a channel manifest names, after the app like the real ones: win-x64 ThixWriteSetup.exe, osx-arm64 ThixWrite-macOS-arm64.zip, osx-x64 ….</summary>
     private static (string Platform, string File)[] ManifestPackages(ThixApp app) => app.WindowsMsiUpgradeCode switch
     {
-        not null => [("win-x64", $"{app.Name}-win-x64.msi"), ("osx-arm64", $"{app.Name}-osx-arm64.zip"), ("osx-x64", $"{app.Name}-osx-x64.zip")],
-        _ => [("win-x64", $"{app.Name}Setup.exe"), ("osx-arm64", $"{app.Name}-macOS-arm64.zip"), ("osx-x64", $"{app.Name}-macOS-x64.zip")],
+        not null => [("win-x64", $"{app.Name}-win-x64.msi"), ("osx-arm64", $"{app.Name}-osx-arm64.zip"), ("osx-x64", $"{app.Name}-osx-x64.zip"), ("linux-x64", $"{app.Name}-linux-x64.tar.gz")],
+        _ => [("win-x64", $"{app.Name}Setup.exe"), ("osx-arm64", $"{app.Name}-macOS-arm64.zip"), ("osx-x64", $"{app.Name}-macOS-x64.zip"), ("linux-x64", $"{app.Name}-linux-x64.tar.gz")],
     };
 
     /// <summary>The assets of a single release (<see cref="FeedKind.GitHubReleases"/>).</summary>

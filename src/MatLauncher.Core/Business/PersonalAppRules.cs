@@ -45,7 +45,7 @@ internal static partial class PersonalAppRules
         : null;
 
     /// <summary>The platform of this computer for the store (<see cref="StorePlatformOf"/>), or null.</summary>
-    public static string? StorePlatform { get; } = StorePlatformOf(UpdateService.PlatformKey);
+    public static string? StorePlatform => StorePlatformOf(UpdateService.PlatformKey);
 
     private static readonly byte[] PngSignature = [0x89, 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A];
 

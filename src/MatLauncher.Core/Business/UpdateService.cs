@@ -30,8 +30,8 @@ public static class UpdateService
 
     public static UpdateCheckResult? LastResult { get; private set; }
 
-    /// <summary>The package name of this platform: win-x64, osx-arm64 or osx-x64 (the apps use the same keys).</summary>
-    public static string PlatformKey { get; } =
+    /// <summary>The package name of this platform: win-x64, osx-arm64, osx-x64 or linux-x64 (the apps use the same keys).</summary>
+    public static string PlatformKey { get; internal set; } =
         (OperatingSystem.IsWindows() ? "win" : OperatingSystem.IsMacOS() ? "osx" : "linux") + "-" +
         (RuntimeInformation.OSArchitecture == Architecture.Arm64 ? "arm64" : "x64");
 
