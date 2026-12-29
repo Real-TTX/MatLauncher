@@ -1,6 +1,6 @@
-// plan.mjs: the jobs of .github/workflows/verify-desktops.yml, one line for $GITHUB_OUTPUT. Every app of the catalog with a Linux package and the launcher itself, or
-// the programs named in APPS (separated by spaces), eight per job, on each desktop of DESKTOPS at each scale of SCALES; all of them in one job per image of DISTRIBUTIONS.
-// An app is "<program>=<repository>".
+// plan.mjs: the jobs of .github/workflows/verify-desktops.yml as lines for $GITHUB_OUTPUT. Every app of the catalog with a Linux package and the launcher itself, or
+// the programs named in APPS (separated by spaces), eight per job, on each desktop of DESKTOPS at each scale of SCALES and, with USERS=true, for two people on one
+// computer; all of them in one job per image of DISTRIBUTIONS. An app is "<program>=<repository>".
 import { readFileSync } from 'node:fs';
 
 const words = name => (process.env[name] ?? '').split(/[\s,]+/).filter(Boolean);
@@ -16,14 +16,14 @@ if (unknown.length) {
 }
 
 const chosen = named.length ? all.filter(app => named.includes(program(app))) : all;
-const jobs = [];
-for (const scale of words('SCALES')) {
-  for (const desktop of words('DESKTOPS').filter(name => name !== 'none')) {
-    for (let start = 0; start < chosen.length; start += 8) {
-      jobs.push({ desktop, scale, part: start / 8 + 1, apps: chosen.slice(start, start + 8).join(' ') });
-    }
-  }
+const parts = [];
+for (let start = 0; start < chosen.length; start += 8) {
+  parts.push({ part: start / 8 + 1, apps: chosen.slice(start, start + 8).join(' ') });
 }
 
+const desktops = words('DESKTOPS').filter(name => name !== 'none');
+const jobs = words('SCALES').flatMap(scale => desktops.flatMap(desktop => parts.map(part => ({ desktop, scale, ...part }))));
+
 console.log(`jobs=${JSON.stringify(jobs)}`);
+console.log(`users=${JSON.stringify(process.env.USERS === 'true' ? parts : [])}`);
 console.log(`distributions=${JSON.stringify(words('DISTRIBUTIONS').map(image => ({ image, apps: chosen.join(' ') })))}`);

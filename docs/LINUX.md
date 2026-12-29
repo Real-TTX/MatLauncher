@@ -126,7 +126,7 @@ GitHub und die Paketquellen von Ubuntu hängen ab und zu, ein neuer Versuch geht
 `retry 120 gh release upload …`, `create_release …`, `install_packages …`. Ein Lauf zeigt einen verlorenen Versuch als Warnung. `v<version>` bleibt ein Entwurf, bis
 alle Dateien da sind; wer den Lauf wiederholt, setzt ihn fort. In einem neuen Ablauf also nie `gh release create`, `gh release upload` oder `apt-get` allein aufrufen.
 
-Vier Prüfungen von Hand, mit den veröffentlichten Paketen:
+Fünf Prüfungen von Hand, mit den veröffentlichten Paketen:
 
 - `gh workflow run desktop.yml -f verify_linux=true`: der MatLauncher installiert und entfernt jede App des Stores.
 - `gh workflow run verify-updates.yml -f apps='[{"repo":"ThixClip"}]'`: die App ersetzt ihre Version 0.0.1 selbst durch die veröffentlichte, und die läuft.
@@ -136,3 +136,5 @@ Vier Prüfungen von Hand, mit den veröffentlichten Paketen:
   Einzelne Apps und 200 %: `-f apps="ThixClip MatPaper" -f scales="1 2"`.
 - `gh workflow run verify-desktops.yml -f desktops=none -f distributions="fedora:latest debian:13 opensuse/tumbleweed archlinux"`: jede App mit den Bibliotheken und
   Schriften anderer Distributionen installieren, starten und entfernen. Am 29.12.2026 liefen alle auf Fedora 45, Debian 12 und 13, openSUSE Tumbleweed und Arch.
+- `gh workflow run verify-desktops.yml -f desktops=none -f users=true`: zwei Benutzer eines Rechners starten jede App, die des ersten bleibt dabei offen. Nötig,
+  wenn eine App etwas außerhalb des Benutzerordners ablegt; was sie in `/tmp` anlegt, steht im Protokoll.

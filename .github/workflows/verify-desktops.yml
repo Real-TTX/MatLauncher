@@ -8,6 +8,8 @@ name: verify-desktops
 #   gh workflow run verify-desktops.yml -f desktops=none -f distributions="fedora:latest debian:13 opensuse/tumbleweed archlinux"
 #                                                                                          no desktop, but every app installed and started with the libraries and
 #                                                                                          fonts of other distributions (tools/desktops/distribution.sh)
+#   gh workflow run verify-desktops.yml -f desktops=none -f users=true                     two people with an account of their own run every app on one computer
+#                                                                                          (tools/desktops/users.sh)
 
 on:
   workflow_dispatch:
@@ -28,6 +30,11 @@ on:
         description: 'Images of distributions, e.g. fedora:latest debian:13'
         required: false
         default: ''
+      users:
+        description: 'Two people on one computer'
+        type: boolean
+        required: false
+        default: false
 
 permissions:
   contents: read
@@ -38,6 +45,7 @@ jobs:
     timeout-minutes: 5
     outputs:
       jobs: ${{ steps.plan.outputs.jobs }}
+      users: ${{ steps.plan.outputs.users }}
       distributions: ${{ steps.plan.outputs.distributions }}
     steps:
       - uses: actions/checkout@v4
@@ -49,6 +57,7 @@ jobs:
           DESKTOPS: ${{ inputs.desktops }}
           SCALES: ${{ inputs.scales }}
           DISTRIBUTIONS: ${{ inputs.distributions }}
+          USERS: ${{ inputs.users }}
         run: node tools/desktops/plan.mjs >> "$GITHUB_OUTPUT"
 
   desktop:
@@ -93,6 +102,49 @@ jobs:
         if: always()
         with:
           name: desktop-${{ matrix.desktop }}-${{ matrix.scale }}-${{ matrix.part }}
+          path: out/
+          retention-days: 3
+
+  users:
+    name: two users part ${{ matrix.part }}
+    needs: plan
+    if: needs.plan.outputs.users != '[]'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        include: ${{ fromJSON(needs.plan.outputs.users) }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: The packages
+        shell: bash
+        timeout-minutes: 14
+        env:
+          APPS: ${{ matrix.apps }}
+        run: |
+          set -euo pipefail
+          mkdir packages out
+          for app in $APPS; do
+            file="${app%%=*}-linux-x64.tar.gz"
+            curl -sfL --retry 3 --max-time 180 -o "packages/$file" "https://github.com/${app#*=}/releases/download/release-channel/$file"
+          done
+          needed="xvfb openbox x11-utils imagemagick desktop-file-utils dbus-user-session libsecret-1-0"
+          for attempt in 1 2 3; do # a mirror sometimes hangs
+            sudo timeout 60 apt-get update -qq && sudo timeout 150 apt-get install -y -qq --download-only $needed > /dev/null && break
+            echo "attempt $attempt: no packages"
+          done
+          sudo DEBIAN_FRONTEND=noninteractive apt-get install -y -qq $needed > /dev/null
+      - name: Two people on one computer
+        shell: bash
+        timeout-minutes: 14
+        run: bash tools/desktops/users.sh "$PWD/packages" "$PWD/out"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: users-${{ matrix.part }}
           path: out/
           retention-days: 3
 
