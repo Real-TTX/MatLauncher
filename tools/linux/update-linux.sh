@@ -57,8 +57,8 @@ while [ "$(version)" = "$old" ] || [ -z "$(version)" ]; do
     loaded=$waited
     echo "$exe: package loaded after $waited s"
   fi
-  # some apps install when they are closed, MatBu only while no window is open
-  if [ -z "$closed" ] && { [ "$exe" = MatBu ] && [ $waited -gt 20 ] || [ -n "$loaded" ] && [ $((waited - loaded)) -gt 25 ]; }; then
+  # some apps install when they are closed, MatBu only while no window is open, TapSale while nobody has used its window for 10 minutes
+  if [ -z "$closed" ] && { [[ "$exe" = MatBu || "$exe" = TapSale ]] && [ $waited -gt 20 ] || [ -n "$loaded" ] && [ $((waited - loaded)) -gt 25 ]; }; then
     picture before
     closed=1
     echo "$exe: closing its windows after $waited s"
