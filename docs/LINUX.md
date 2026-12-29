@@ -70,6 +70,11 @@ Was einer App eigen ist, steht in ihrer `scripts/linux-app.conf`.
   einfaches `Window` ruft `MatFileDrop.Take(this)` auf. Aus einer App heraus geht es nicht.
 - **Dateien in die Zwischenablage:** mit `LinuxDesk.WriteFiles`, nicht mit Avalonia (dort kommt die Liste leer an).
 - **Schlüsselbund:** nur über `LinuxApp.SaveSecret`, `ReadSecret`, `DeleteSecret`. Ein Desktop hat einen, ein Testrechner meist nicht: beides prüfen.
+- **Gesperrter Schlüsselbund:** meldet sich ein Rechner ohne Kennwort an (von selbst, mit Fingerabdruck), ist er zu. `ReadSecret` lässt den Desktop nach dem Kennwort
+  fragen, einmal je Programmlauf; nach einem Nein kommt null. Null heißt dann nicht „weg“: solange `LinuxApp.IsKeyringLocked()` stimmt, vergisst eine App keine
+  Verbindung und legt keinen Schlüssel neu an. Ein Abgleich zeigt es an und wartet mit `WaitForKeyringAsync`.
+- **Geheimnisse im Hintergrund lesen** (`Task.Run`) und dabei keine Sperre halten, die das Fenster braucht: dort wartet `ReadSecret`, solange der Mensch überlegt. Im
+  Thread des Fensters höchstens einmal eine Minute, und so lange steht es.
 - **Einzelstart und Tray:** `MatSingleInstance` statt eines `Mutex` (der gilt nur je Kernel-Sitzung, ein zweites Programm liefe daneben) und `MatTray`, oder
   `MatTrayHost.Watch` für ein eigenes Symbol: startet die Leiste neu, meldet es sich wieder an.
 
@@ -126,7 +131,7 @@ GitHub und die Paketquellen von Ubuntu hängen ab und zu, ein neuer Versuch geht
 `retry 120 gh release upload …`, `create_release …`, `install_packages …`. Ein Lauf zeigt einen verlorenen Versuch als Warnung. `v<version>` bleibt ein Entwurf, bis
 alle Dateien da sind; wer den Lauf wiederholt, setzt ihn fort. In einem neuen Ablauf also nie `gh release create`, `gh release upload` oder `apt-get` allein aufrufen.
 
-Fünf Prüfungen von Hand, mit den veröffentlichten Paketen:
+Sechs Prüfungen von Hand, die ersten fünf mit den veröffentlichten Paketen:
 
 - `gh workflow run desktop.yml -f verify_linux=true`: der MatLauncher installiert und entfernt jede App des Stores.
 - `gh workflow run verify-updates.yml -f apps='[{"repo":"ThixClip"}]'`: die App ersetzt ihre Version 0.0.1 selbst durch die veröffentlichte, und die läuft.
@@ -138,3 +143,5 @@ Fünf Prüfungen von Hand, mit den veröffentlichten Paketen:
   Schriften anderer Distributionen installieren, starten und entfernen. Am 29.12.2026 liefen alle auf Fedora 45, Debian 12 und 13, openSUSE Tumbleweed und Arch.
 - `gh workflow run verify-desktops.yml -f desktops=none -f users=true`: zwei Benutzer eines Rechners starten jede App, die des ersten bleibt dabei offen. Nötig,
   wenn eine App etwas außerhalb des Benutzerordners ablegt; was sie in `/tmp` anlegt, steht im Protokoll.
+- `gh workflow run verify-desktops.yml -f desktops=none -f keyring=true`: `LinuxApp.cs` mit dem gesperrten Schlüsselbund von GNOME und KDE, samt der echten Frage nach
+  dem Kennwort. Nötig nach jeder Änderung an den Geheimnissen.

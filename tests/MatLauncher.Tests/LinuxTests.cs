@@ -139,6 +139,51 @@ public sealed class LinuxTests
         }
     }
 
+    /// <summary>
+    /// A computer that signs in without a password has a closed keyring, and the apps took "not opened" for "gone": they signed out of the cloud (29 December 2026). Here is
+    /// nobody who could be asked; with a real question: tools/desktops/keyring.sh.
+    /// </summary>
+    [Fact]
+    public async Task A_closed_keyring_says_so_and_a_sync_waits_for_it()
+    {
+        if (!OperatingSystem.IsLinux() || Environment.GetEnvironmentVariable("MATLAUNCHER_KEYRING") != "1")
+        {
+            return;
+        }
+
+        const string Service = "MatLauncher closed";
+        const string Close = "gdbus call --session --dest org.freedesktop.secrets --object-path /org/freedesktop/secrets --method org.freedesktop.Secret.Service.Lock \"['/org/freedesktop/secrets/collection/login']\"";
+        const string Open = "printf secret | gnome-keyring-daemon --replace --unlock --components=secrets"; // the password of .github/workflows/desktop.yml
+        LinuxApp.SaveSecret(Service, "anna", "secret");
+        Assert.False(LinuxApp.IsKeyringLocked());
+        await Shell(Close);
+        try
+        {
+            Assert.True(LinuxApp.IsKeyringLocked());
+            Assert.Null(LinuxApp.ReadSecret(Service, "anna"));
+            Assert.Null(LinuxApp.ReadSecret(Service, "nobody"));
+            var sync = LinuxApp.WaitForKeyringAsync(CancellationToken.None);
+            await Task.Delay(TimeSpan.FromSeconds(1));
+            Assert.False(sync.IsCompleted);
+
+            await Shell(Open);
+            await sync.WaitAsync(TimeSpan.FromSeconds(20));
+            Assert.Equal("secret", LinuxApp.ReadSecret(Service, "anna"));
+        }
+        finally
+        {
+            await Shell(Open);
+            LinuxApp.DeleteSecret(Service, "anna");
+        }
+
+        static async Task Shell(string command)
+        {
+            using var process = Process.Start(new ProcessStartInfo("/bin/sh", ["-c", command + " > /dev/null 2>&1"]))!;
+            await process.WaitForExitAsync().WaitAsync(TimeSpan.FromSeconds(20));
+            Assert.Equal(0, process.ExitCode);
+        }
+    }
+
     private static void Run(string home, string program, params string[] arguments)
     {
         var start = new ProcessStartInfo(program, arguments) { UseShellExecute = false, RedirectStandardError = true, RedirectStandardOutput = true };

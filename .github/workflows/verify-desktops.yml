@@ -10,6 +10,8 @@ name: verify-desktops
 #                                                                                          fonts of other distributions (tools/desktops/distribution.sh)
 #   gh workflow run verify-desktops.yml -f desktops=none -f users=true                     two people with an account of their own run every app on one computer
 #                                                                                          (tools/desktops/users.sh)
+#   gh workflow run verify-desktops.yml -f desktops=none -f keyring=true                   the shared LinuxApp.cs on a computer that signed in without a password: its
+#                                                                                          keyring is closed, GNOME and KDE ask for it (tools/desktops/keyring.sh)
 
 on:
   workflow_dispatch:
@@ -32,6 +34,11 @@ on:
         default: ''
       users:
         description: 'Two people on one computer'
+        type: boolean
+        required: false
+        default: false
+      keyring:
+        description: 'A closed keyring on GNOME and KDE'
         type: boolean
         required: false
         default: false
@@ -145,6 +152,37 @@ jobs:
         if: always()
         with:
           name: users-${{ matrix.part }}
+          path: out/
+          retention-days: 3
+
+  keyring:
+    name: closed keyring of ${{ matrix.desktop }}
+    if: inputs.keyring
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        desktop: [gnome, kde]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 10.0.x
+      - name: LinuxApp.cs as a small program
+        run: dotnet publish tools/desktops/keyring -c Release -o probe
+      - name: The keyring in ubuntu:26.04
+        shell: bash
+        timeout-minutes: 20
+        run: |
+          mkdir out
+          docker run --rm --shm-size 512m -v "$PWD:/src:ro" -v "$PWD/probe:/probe:ro" -v "$PWD/out:/out" ubuntu:26.04 bash /src/tools/desktops/keyring.sh "${{ matrix.desktop }}" /out
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: keyring-${{ matrix.desktop }}
           path: out/
           retention-days: 3
 
