@@ -61,7 +61,7 @@ jobs:
         run: |
           set -euo pipefail
           projects="$PROJECT"
-          [ -n "$projects" ] || projects="$(grep -hE 'dotnet publish .*linux-x64' .github/workflows/*.yml | sed -E 's/.*dotnet publish ([^ ]+) .*/\1/' | awk '!seen[$0]++')"
+          [ -n "$projects" ] || projects="$(grep -ohE 'dotnet publish [A-Za-z][^ ]* .*linux-x64' .github/workflows/*.yml | sed -E 's/dotnet publish ([^ ]+) .*/\1/' | awk '!seen[$0]++')"
           for project in $projects; do
             echo "publishing $project"
             dotnet publish "$project" -c Release -r linux-x64 --self-contained -o publish/linux-x64 -p:Channel=release -p:BuildNumber=1 -p:BuildDate=20261201
