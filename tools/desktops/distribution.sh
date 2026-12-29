@@ -11,7 +11,7 @@ case " $ID ${ID_LIKE:-} " in
   *" debian "*) export DEBIAN_FRONTEND=noninteractive; apt-get update -qq; install="apt-get install -y -qq --no-install-recommends"
     packages="gnome-shell fonts-dejavu-core xvfb dbus dbus-daemon x11-utils imagemagick openbox desktop-file-utils procps";;
   *suse*) install="zypper -n -q install --no-recommends"
-    packages="gnome-shell xorg-x11-server-Xvfb dbus-1-daemon xwininfo ImageMagick openbox desktop-file-utils procps tar gzip findutils which util-linux glibc-locale";;
+    packages="gnome-shell google-noto-sans-fonts google-noto-sans-mono-fonts xorg-x11-server-Xvfb dbus-1-daemon xwininfo ImageMagick openbox desktop-file-utils procps tar gzip findutils which util-linux glibc-locale";;
   *" arch "*) install="pacman -Syu --noconfirm --needed --quiet"
     packages="gnome-shell xorg-server-xvfb xorg-xwininfo imagemagick openbox desktop-file-utils procps-ng dbus which";;
   *) echo "unknown distribution"; exit 1;;

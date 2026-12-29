@@ -5,7 +5,7 @@ name: verify-desktops
 # The pictures (artifacts "desktop-…", 3 days) are there to be looked at. Nothing is published.
 #   gh workflow run verify-desktops.yml                                                    every app of the catalog, about 6 minutes
 #   gh workflow run verify-desktops.yml -f apps="ThixClip MatPaper" -f scales="1 2"        two of them, at 100 % and 200 %
-#   gh workflow run verify-desktops.yml -f desktops= -f distributions="fedora:latest debian:13 opensuse/tumbleweed archlinux"
+#   gh workflow run verify-desktops.yml -f desktops=none -f distributions="fedora:latest debian:13 opensuse/tumbleweed archlinux"
 #                                                                                          no desktop, but every app installed and started with the libraries and
 #                                                                                          fonts of other distributions (tools/desktops/distribution.sh)
 
@@ -17,7 +17,7 @@ on:
         required: false
         default: ''
       desktops:
-        description: 'gnome, kde'
+        description: 'gnome, kde (none: only the distributions)'
         required: false
         default: 'gnome kde'
       scales:

@@ -18,7 +18,7 @@ if (unknown.length) {
 const chosen = named.length ? all.filter(app => named.includes(program(app))) : all;
 const jobs = [];
 for (const scale of words('SCALES')) {
-  for (const desktop of words('DESKTOPS')) {
+  for (const desktop of words('DESKTOPS').filter(name => name !== 'none')) {
     for (let start = 0; start < chosen.length; start += 8) {
       jobs.push({ desktop, scale, part: start / 8 + 1, apps: chosen.slice(start, start + 8).join(' ') });
     }
