@@ -55,7 +55,8 @@ jedem Update.
 | `LinuxDesk.cs` | X11: globale Tastenkürzel, Zwischenablage, Fenster | libX11, libXtst |
 | `package-linux.sh`, `install.sh`, `smoke-linux.sh` | Paket bauen, installieren, in der CI starten | – |
 
-**Nur hier ändern**, dann in die Apps kopieren. Was einer App eigen ist, steht in ihrer `scripts/linux-app.conf`.
+**Nur hier ändern**, dann in die Apps kopieren: `node tools/linux/copy.mjs ../ThixClip ../MatPaperDesktop …` (`--check` nennt nur die Abweichungen).
+Was einer App eigen ist, steht in ihrer `scripts/linux-app.conf`.
 
 ## Grenzen
 

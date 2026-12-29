@@ -71,7 +71,7 @@ apps is read from the system and GitHub; settings are `settings.json`.
   installed and removed in memory, COM, every window, a hang report whose dump another MatLauncher process writes); CI runs it.
 - `scripts/package-macos.sh` builds `MatLauncher.app` (Info.plist, icns, ad-hoc signature), the update zip and the dmg.
 - `scripts/package-linux.sh` builds `MatLauncher-linux-x64.tar.gz` with its `install.sh` (docs/LINUX.md), `scripts/smoke-linux.sh` installs and starts it on an empty
-  desktop. Both and `LinuxApp.cs` are the shared parts of `tools/linux`: change them there, then copy them into the apps.
+  desktop. Both and `LinuxApp.cs` are the shared parts of `tools/linux`: change them there, then `node tools/linux/copy.mjs . ../ThixClip …` renews the copies.
 - **Release signature of the personal apps:** `node tools/release-signing.js new` makes the key pair (the PEM for the GitHub secret
   `THIX_RELEASE_SIGNING_KEY` of the private repositories, the C# line for `ReleaseSignature.Keys`; nothing is written), `sign --app …
   --channel … --version … --platform … --file … --sha256 …` signs a release (the CI of the private repositories takes a copy).
