@@ -151,13 +151,14 @@ public sealed class PersonalAppsRobustnessTests
     }
 
     [Fact]
-    public void Windows_on_ARM_asks_the_store_for_the_x64_build_and_other_systems_for_nothing()
+    public void Windows_on_ARM_asks_the_store_for_the_x64_build_and_a_system_without_a_launcher_for_nothing()
     {
         Assert.Equal("win-x64", PersonalAppRules.StorePlatformOf("win-x64"));
         Assert.Equal("win-x64", PersonalAppRules.StorePlatformOf("win-arm64"));
         Assert.Equal("osx-arm64", PersonalAppRules.StorePlatformOf("osx-arm64"));
         Assert.Equal("osx-x64", PersonalAppRules.StorePlatformOf("osx-x64"));
-        Assert.Null(PersonalAppRules.StorePlatformOf("linux-x64"));
+        Assert.Equal("linux-x64", PersonalAppRules.StorePlatformOf("linux-x64"));
+        Assert.Null(PersonalAppRules.StorePlatformOf("linux-arm64"));
         Assert.Contains(PersonalAppRules.StorePlatform, PersonalAppRules.Platforms); // the machine of the tests is one of them
     }
 

@@ -57,6 +57,36 @@ public sealed class BuiltInRulesTests
     }
 
     [Fact]
+    public async Task On_Linux_the_store_is_asked_too_with_and_without_sign_in_and_has_no_personal_apps()
+    {
+        var here = UpdateService.PlatformKey;
+        UpdateService.PlatformKey = "linux-x64";
+        try
+        {
+            using var data = new TestData();
+            data.Store.PublicHidden.Add("matphoto");
+            await CatalogService.RefreshAsync(manual: true);
+            Assert.Equal(["linux-x64"], data.Store.PublicPlatforms);
+            Assert.False(Shown("matphoto"));
+            Assert.True(Shown("thixclip"));
+
+            // signed in: the rules of the account, and none of the personal apps granted to it (they have no package for Linux)
+            data.Store.AccountHidden.Add("thixclip");
+            await SignInAsync();
+            await CatalogService.RefreshAsync(manual: true);
+            Assert.Equal(PersonalCatalogState.Ready, CatalogService.Status.State);
+            Assert.True(Shown("matphoto"));
+            Assert.False(Shown("thixclip"));
+            Assert.NotEmpty(data.Store.Grants);
+            Assert.Empty(CatalogService.KnownApps);
+        }
+        finally
+        {
+            UpdateService.PlatformKey = here;
+        }
+    }
+
+    [Fact]
     public async Task An_installed_app_stays_shown_and_keeps_its_updates_while_it_is_hidden()
     {
         using var data = new TestData();

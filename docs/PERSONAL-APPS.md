@@ -307,7 +307,7 @@ Eingerichtet heißt: `personalEnabled` an, `trustedIssuers` fehlerfrei mit minde
 | `first_seen` | Timestamp, required | erstes gültiges Ticket |
 | `last_seen` | Timestamp | höchstens einmal pro Minute geschrieben |
 | `last_launcher_version` | Text | aus der Anfrage, nur wenn `^[A-Za-z0-9.+-]{1,40}$`, sonst nicht geschrieben |
-| `last_platform` | Text | `win-x64` \| `osx-arm64` \| `osx-x64` |
+| `last_platform` | Text | `win-x64` \| `osx-arm64` \| `osx-x64` \| `linux-x64` |
 | `blocked` | Bool, Default `0` | gesperrt: sieht keine persönlichen Apps |
 | `note` | Text | Notiz des Administrators (≤ 500) |
 
@@ -394,7 +394,8 @@ SHA-256 (hex klein) über die UTF-8-Bytes jedes Ausstellers aus `trustedIssuers`
 {"ticket":"eyJ…","platform":"win-x64","launcherVersion":"0.1.42-20261116","knownLogos":{"thixlab":"9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08"}}
 ```
 
-`platform` ∈ `win-x64`, `osx-arm64`, `osx-x64` (sonst `400 bad_platform`). `launcherVersion` passt zu `^[A-Za-z0-9.+-]{1,40}$` (sonst wird
+`platform` ∈ `win-x64`, `osx-arm64`, `osx-x64`, `linux-x64` (sonst `400 bad_platform`). Ein Muster für Pakete gibt es nur für die ersten drei:
+unter Linux ist `apps` leer und `/release` antwortet `404 no_build`, aber `hidden` (§12) gilt auch dort. `launcherVersion` passt zu `^[A-Za-z0-9.+-]{1,40}$` (sonst wird
 sie nicht gespeichert, kein Fehler). `knownLogos` (optional): ≤ 100 Einträge `id → sha256` der Logos, die der Launcher schon hat.
 Antwort `200`:
 
@@ -797,7 +798,7 @@ public static class CatalogService
   Fehler, bei `manual: true`, nach `IssuerUntrusted` und nach `403 issuer_untrusted`) → `SHA-256(issuer)` darin? sonst `IssuerUntrusted`
   und Ende → Katalog holen (Timeout **15 s**) → prüfen → Cache schreiben → `Changed`.
 - `platform` im Katalog und in `/release` (und in der Release-Aussage, §4.7) ist `PersonalAppRules.StorePlatform`: der Schlüssel von
-  `UpdateService.PlatformKey`, wenn er einer aus §6 ist; Windows auf einem anderen Prozessor (`win-arm64`) nimmt `win-x64` (der x64-Build
+  `UpdateService.PlatformKey`, wenn er einer aus §6 oder `linux-x64` ist; Windows auf einem anderen Prozessor (`win-arm64`) nimmt `win-x64` (der x64-Build
   läuft dort emuliert wie der Launcher selbst, der nur für win-x64 erscheint); sonst keiner – dann und bei `400 bad_platform`
   `Unavailable` bzw. `FeedError` mit „Persönliche Apps gibt es für dieses System nicht.“
 - `knownLogos` nennt nur die Logos aus `apps` des Caches und nur, solange der Launcher als dessen Konto angemeldet ist (gleiche MatCloud,
@@ -1278,7 +1279,7 @@ Tabellen (nur ergänzen, §5.2):
 
 | Tabelle | Spalten |
 |---|---|
-| `catalog_rules` | `app_id` Text required unique, `visibility` Text required Default `public`, `platforms` Text (`win-x64,osx-arm64`; leer = alle), `updated_at` Timestamp |
+| `catalog_rules` | `app_id` Text required unique, `visibility` Text required Default `public`, `platforms` Text (`win-x64,osx-arm64,osx-x64,linux-x64`; leer = alle), `updated_at` Timestamp |
 | `catalog_grants` | `account` Int required (`accounts.id`), `app_id` Text required, `granted_at` Timestamp required, `granted_by` Text; UniqueIndex(`account`, `app_id`) |
 
 Eine Regel, die wieder „Öffentlich auf allen Systemen“ ist, wird gelöscht (die Freigaben bleiben für später). Jede Änderung schreibt in
@@ -1305,7 +1306,7 @@ Katalog.
 
 Verwaltung: Tab **„Eingebaute Apps“** (`/admin/p/thix-store/catalog`, vor „Persönliche Apps“): Tabelle Name · Kennung · Sichtbarkeit ·
 Systeme · Konten · Geändert (die Apps des Katalogs in seiner Reihenfolge, danach Regeln zu Apps, die der Katalog nicht mehr hat).
-`catalog/{id}`: Karte „Sichtbarkeit und Systeme“ (Select, drei Häkchen; keins → „Mindestens ein System ankreuzen.“), Karte „Konten mit
+`catalog/{id}`: Karte „Sichtbarkeit und Systeme“ (Select, vier Häkchen; keins → „Mindestens ein System ankreuzen.“), Karte „Konten mit
 Freigabe“ wie bei persönlichen Apps. Die Seite eines Kontos hat zusätzlich die Karte „Eingebaute Apps mit Freigabe“ (Aktionen
 `catalog-grant` / `catalog-revoke`, Feld `app_id`); die Spalte „Freigaben“ der Kontenliste zählt beide Arten.
 

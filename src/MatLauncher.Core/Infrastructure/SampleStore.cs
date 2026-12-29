@@ -356,7 +356,7 @@ internal sealed partial class SampleStore : HttpMessageHandler
         KnownLogosSeen.Add(known);
 
         var platform = StoreApi.StringOf(request, "platform");
-        if (UnknownPlatform || platform is not ("win-x64" or "osx-arm64" or "osx-x64"))
+        if (UnknownPlatform || platform is not ("win-x64" or "osx-arm64" or "osx-x64" or "linux-x64"))
         {
             return Error(HttpStatusCode.BadRequest, "bad_platform", "Dieses System kennt der Store nicht.");
         }
@@ -394,7 +394,7 @@ internal sealed partial class SampleStore : HttpMessageHandler
         }
 
         PublicPlatforms.Add(platform);
-        if (UnknownPlatform || platform is not ("win-x64" or "osx-arm64" or "osx-x64"))
+        if (UnknownPlatform || platform is not ("win-x64" or "osx-arm64" or "osx-x64" or "linux-x64"))
         {
             return Error(HttpStatusCode.BadRequest, "bad_platform", "Dieses System kennt der Store nicht.");
         }
@@ -501,7 +501,7 @@ internal sealed partial class SampleStore : HttpMessageHandler
         }
 
         var platform = StoreApi.StringOf(request, "platform");
-        if (UnknownPlatform || platform is not ("win-x64" or "osx-arm64" or "osx-x64"))
+        if (UnknownPlatform || platform is not ("win-x64" or "osx-arm64" or "osx-x64" or "linux-x64"))
         {
             return Error(HttpStatusCode.BadRequest, "bad_platform", "Dieses System kennt der Store nicht.");
         }

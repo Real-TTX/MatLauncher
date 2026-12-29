@@ -30,17 +30,23 @@ internal static partial class PersonalAppRules
     /// <summary>The platforms a package pattern may name.</summary>
     public static readonly IReadOnlyList<string> Platforms = ["win-x64", "osx-arm64", "osx-x64"];
 
+    /// <summary>
+    /// The platforms the store knows: on each of them it says which built-in apps it does not offer (§12). Personal apps have packages for
+    /// <see cref="Platforms"/> only – on Linux the catalog of an account has none, but its "hidden" counts there like anywhere else.
+    /// </summary>
+    public static readonly IReadOnlyList<string> StorePlatforms = [.. Platforms, "linux-x64"];
+
     /// <summary>The words when this computer has no platform of the store (<see cref="StorePlatformOf"/> null, or the store says bad_platform).</summary>
     public static string NoPlatformMessage => StoreApi.NoPlatformMessage;
 
     /// <summary>
     /// The platform the launcher names to the store (catalog, releases, the signed statement, the package pattern) for a key of
-    /// <see cref="UpdateService.PlatformKey"/>: one of <see cref="Platforms"/> as it is; Windows on another processor ("win-arm64") is
+    /// <see cref="UpdateService.PlatformKey"/>: one of <see cref="StorePlatforms"/> as it is; Windows on another processor ("win-arm64") is
     /// "win-x64" – the x64 build runs emulated there, like the launcher itself (it is published for win-x64 only); null for anything else
-    /// (no personal apps on that system).
+    /// (the launcher is not published for that system).
     /// </summary>
     public static string? StorePlatformOf(string platformKey) =>
-        Platforms.Contains(platformKey) ? platformKey
+        StorePlatforms.Contains(platformKey) ? platformKey
         : platformKey.StartsWith("win-", StringComparison.Ordinal) ? "win-x64"
         : null;
 
