@@ -26,7 +26,7 @@ public sealed class LiveFeedTests
         {
             foreach (var app in AppCatalog.Apps)
             {
-                foreach (var platform in new[] { "win-x64", "osx-arm64", "osx-x64" })
+                foreach (var platform in new[] { "win-x64", "osx-arm64", "osx-x64" }.Concat(app.LinuxExecutable is null ? [] : ["linux-x64"]))
                 {
                     var release = await ReleaseFeed.LatestAsync(app, AppVersion.Release, platform, CancellationToken.None);
                     Assert.True(release is not null, $"{app.Name} has no release build for {platform}");

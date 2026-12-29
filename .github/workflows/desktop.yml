@@ -30,6 +30,11 @@ on:
         type: boolean
         required: false
         default: false
+      verify_linux:
+        description: Install and remove every app of the store with its published Linux package on fresh Linux runners
+        type: boolean
+        required: false
+        default: false
 
 # Every job reads only: a package or a test of a build must not be able to replace what installed versions update themselves from (the channel has no
 # signature of its own). The job that publishes, which runs no code of the solution, gets the right to write.
@@ -38,7 +43,7 @@ permissions:
 
 # One run per branch at a time: two quick pushes must not upload to the same release channel at once (queued, not cancelled).
 concurrency:
-  group: desktop-${{ github.ref }}-${{ github.event_name == 'workflow_dispatch' && inputs.verify_thixshot && 'verify-thixshot' || 'build' }}
+  group: desktop-${{ github.ref }}-${{ github.event_name == 'workflow_dispatch' && (inputs.verify_thixshot && 'verify-thixshot' || inputs.verify_linux && 'verify-linux') || 'build' }}
   cancel-in-progress: false
 
 env:
@@ -66,8 +71,36 @@ jobs:
           MATLAUNCHER_DATA_DIR: ${{ runner.temp }}/matlauncher-live
         run: dotnet test tests/MatLauncher.Tests/MatLauncher.Tests.csproj -c Release --filter FullyQualifiedName~ThixShotPackageTests --logger "console;verbosity=detailed"
 
+  # The published packages, installed by the launcher's own code (LinuxStoreTests). Four computers share the apps; a display and a session bus as on a desktop.
+  verify-linux:
+    if: github.event_name == 'workflow_dispatch' && inputs.verify_linux
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        part: [0, 1, 2, 3]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: ${{ env.DOTNET_VERSION }}
+      - name: Install and remove the apps of the store
+        shell: bash
+        env:
+          MATLAUNCHER_LIVE_LINUX: ${{ matrix.part }}/4
+        run: |
+          set -euo pipefail
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq xvfb dbus-x11 desktop-file-utils libsecret-1-0 > /dev/null
+          xvfb-run -a dbus-run-session -- dotnet test tests/MatLauncher.Tests/MatLauncher.Tests.csproj -c Release --filter FullyQualifiedName~LinuxStoreTests --logger "console;verbosity=detailed"
+
   version:
-    if: github.event_name != 'workflow_dispatch' || !inputs.verify_thixshot
+    if: github.event_name != 'workflow_dispatch' || !(inputs.verify_thixshot || inputs.verify_linux)
     runs-on: ubuntu-latest
     outputs:
       channel: ${{ steps.ver.outputs.channel }}

@@ -219,6 +219,7 @@ dotnet test tests/MatLauncher.Tests
 dotnet run --project src/MatLauncher                      # mit MATLAUNCHER_DATA_DIR=<Ordner> als eigene Instanz
 dotnet run --project src/MatLauncher -- --snapshot docs/images   # alle Fenster als PNG, hell und dunkel
 MATLAUNCHER_LIVE_FEEDS=1 dotnet test tests/MatLauncher.Tests --filter LiveFeedTests   # die echten Feeds lesen
+gh workflow run desktop.yml -f verify_linux=true           # alle Linux-Pakete des Stores auf Rechnern von GitHub installieren und entfernen
 cd tools && npm install && node render-icons.js            # Logo neu rendern
 ```
 

@@ -51,7 +51,8 @@ apps is read from the system and GitHub; settings are `settings.json`.
   after tests: `TestRun` (module initializer) points every seam at a run folder, a computer in memory and no network, and `TestData.Dispose`
   goes back there, never to "null = the real computer" (`TestIsolationTests`; a test that wants the real thing returns with `TestRun.Isolate()`).
   `MATLAUNCHER_LIVE_FEEDS=1` enables `LiveFeedTests` (reads the real feeds of every app, downloads no package; every picture of
-  the catalog must be in its repository, every commit feed readable).
+  the catalog must be in its repository, every commit feed readable). `gh workflow run desktop.yml --ref <branch> -f verify_linux=true`
+  installs and removes every app of the store with its published Linux package on four runners of GitHub (`LinuxStoreTests`, about 3 GB).
 - Run: `dotnet run --project src/MatLauncher` (with `MATLAUNCHER_DATA_DIR=<folder>` an instance of its own). A development
   run works on the real computer: Installieren really installs the app. `MATLAUNCHER_STORE_URL=https://localhost:<port>` points the
   personal apps at a local MatCMS (only a loopback address over https is taken – the real MatCloud ticket goes there, so never plain
