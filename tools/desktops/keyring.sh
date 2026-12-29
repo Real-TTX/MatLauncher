@@ -49,8 +49,9 @@ else
   (setsid ksecretd > "$out/desktop.txt" 2>&1 < /dev/null &); sleep 3
   (gdbus call --session --timeout 200 --dest org.kde.kwalletd6 --object-path /modules/kwalletd6 --method org.kde.KWallet.open kdewallet 0 probe > /dev/null 2>&1 &)
   for _ in $(seq 60); do [ "$(questions)" -gt 0 ] && break; sleep 1; done; sleep 3 # its wizard; a slow computer needs more than some seconds
-  xdotool mousemove 500 308 click 1; sleep 1; xdotool mousemove 657 518 click 1; sleep 2; xdotool mousemove 743 518 click 1; sleep 3 # a new wallet: classic, next, finish
-  xdotool type --delay 40 test; xdotool key Tab; answer test
+  focus() { xdotool search --onlyvisible --class ksecretd windowfocus > /dev/null 2>&1; sleep 0.5; } # by keyboard: where the wizard draws what depends on the fonts
+  focus; xdotool key --delay 300 Tab Tab Tab space; sleep 1; xdotool key alt+n; sleep 2; xdotool key alt+f; sleep 3 # a new wallet: classic, next, finish
+  focus; xdotool type --delay 40 test; xdotool key Tab; answer test
   for _ in $(seq 30); do ls "$HOME"/.local/share/kwalletd/*.kwl > /dev/null 2>&1 && break; sleep 1; done; sleep 2
   ls "$HOME"/.local/share/kwalletd/*.kwl > /dev/null 2>&1 || { echo "FAILED  KDE has no wallet: its wizard did not end (wallet.png)"; picture "$out/wallet.png"; exit 1; }
 fi
