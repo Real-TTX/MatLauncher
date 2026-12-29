@@ -340,23 +340,46 @@ internal static class LinuxApp
     [SupportedOSPlatform("linux")]
     public static bool IsKeyringLocked() => Keyring(LibSecret.IsLocked);
 
+    /// <summary>The secret is there, but in a closed keyring. Never asks: for a page, and for a form, where an empty field does not mean "forget it" then.</summary>
+    [SupportedOSPlatform("linux")]
+    public static bool IsSecretLocked(string service, string account) => !File.Exists(SecretFile(service, account)) && Keyring(() => LibSecret.IsLockedAway(service, account));
+
+    /// <summary>
+    /// Before the thread of the window reads a secret: a closed keyring asks for its password, and the window goes on meanwhile. <see cref="ReadSecret"/> does not wait
+    /// after that. Has ended already when the secret can be read, so nothing changes its order there.
+    /// </summary>
+    [SupportedOSPlatform("linux")]
+    public static Task UnlockAsync(string service, string account) => IsSecretLocked(service, account) ? Task.Run(OpenKeyring) : Task.CompletedTask;
+
     /// <summary>Asks for the password of the keyring only when it is needed for this secret. False: it stays closed.</summary>
     [SupportedOSPlatform("linux")]
     private static bool IsOpenFor(string service, string account) => !Keyring(() => LibSecret.IsLockedAway(service, account)) || OpenKeyring();
 
     /// <summary>
-    /// For work that goes on by itself, a sync: ends when the keyring is open. The desktop asks for its password (once in a run of the app); when the person does not
-    /// give it, the keyring is opened for another program some day.
+    /// For work that goes on by itself, a sync that got no secret: false when the keyring is open, else it waits until it is, or until <paramref name="stop"/>, and
+    /// returns true. The desktop asks for the password (once in a run of the app); when the person does not give it, the keyring is opened for another program some day.
     /// </summary>
     [SupportedOSPlatform("linux")]
-    public static async Task WaitForKeyringAsync(CancellationToken cancellationToken)
+    public static async Task<bool> WaitForKeyringAsync(CancellationToken stop, Action? onLocked = null)
     {
-        while (IsKeyringLocked())
+        if (!IsKeyringLocked())
+        {
+            return false;
+        }
+
+        if (!stop.IsCancellationRequested)
+        {
+            onLocked?.Invoke();
+        }
+
+        while (!stop.IsCancellationRequested && IsKeyringLocked())
         {
             var question = AskForKeyring();
-            var pause = Task.Delay(TimeSpan.FromSeconds(5), cancellationToken);
-            await (await Task.WhenAny(question.IsCompleted ? pause : question, pause).ConfigureAwait(false)).ConfigureAwait(false);
+            var pause = Task.Delay(TimeSpan.FromSeconds(5), stop);
+            await Task.WhenAny(question.IsCompleted ? pause : question, pause).ConfigureAwait(false);
         }
+
+        return true;
     }
 
     /// <summary>False: the keyring stays closed. A thread of its own waits for the person as long as it takes, the one of the window a minute, and only once.</summary>

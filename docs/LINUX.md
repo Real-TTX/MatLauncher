@@ -71,10 +71,11 @@ Was einer App eigen ist, steht in ihrer `scripts/linux-app.conf`.
 - **Dateien in die Zwischenablage:** mit `LinuxDesk.WriteFiles`, nicht mit Avalonia (dort kommt die Liste leer an).
 - **Schlüsselbund:** nur über `LinuxApp.SaveSecret`, `ReadSecret`, `DeleteSecret`. Ein Desktop hat einen, ein Testrechner meist nicht: beides prüfen.
 - **Gesperrter Schlüsselbund:** meldet sich ein Rechner ohne Kennwort an (von selbst, mit Fingerabdruck), ist er zu. `ReadSecret` lässt den Desktop nach dem Kennwort
-  fragen, einmal je Programmlauf; nach einem Nein kommt null. Null heißt dann nicht „weg“: solange `LinuxApp.IsKeyringLocked()` stimmt, vergisst eine App keine
+  fragen, einmal je Programmlauf; nach einem Nein kommt null. Null heißt dann nicht „weg“: solange `LinuxApp.IsSecretLocked()` stimmt, vergisst eine App keine
   Verbindung und legt keinen Schlüssel neu an. Ein Abgleich zeigt es an und wartet mit `WaitForKeyringAsync`.
 - **Geheimnisse im Hintergrund lesen** (`Task.Run`) und dabei keine Sperre halten, die das Fenster braucht: dort wartet `ReadSecret`, solange der Mensch überlegt. Im
-  Thread des Fensters höchstens einmal eine Minute, und so lange steht es.
+  Thread des Fensters höchstens einmal eine Minute, und so lange steht es. Muss er selbst lesen, vorher `await LinuxApp.UnlockAsync(…)`.
+- **Listen und Formulare fragen nie:** `IsSecretLocked` sagt, ob ein Geheimnis da ist und nur sein Schlüsselbund zu. Ein leeres Feld heißt dann nicht „vergessen“.
 - **Einzelstart und Tray:** `MatSingleInstance` statt eines `Mutex` (der gilt nur je Kernel-Sitzung, ein zweites Programm liefe daneben) und `MatTray`, oder
   `MatTrayHost.Watch` für ein eigenes Symbol: startet die Leiste neu, meldet es sich wieder an.
 

@@ -47,9 +47,12 @@ else
   picture() { import -window root "$1"; }
   close() { sleep 8; pkill -x ksecretd; sleep 1; (setsid ksecretd >> "$out/desktop.txt" 2>&1 < /dev/null &); sleep 3; } # the wallet writes its file some seconds later
   (setsid ksecretd > "$out/desktop.txt" 2>&1 < /dev/null &); sleep 3
-  (gdbus call --session --timeout 60 --dest org.kde.kwalletd6 --object-path /modules/kwalletd6 --method org.kde.KWallet.open kdewallet 0 probe > /dev/null 2>&1 &); sleep 4
-  xdotool mousemove 500 308 click 1; sleep 0.5; xdotool mousemove 657 518 click 1; sleep 1; xdotool mousemove 743 518 click 1; sleep 2 # a new wallet: classic, next, finish
-  xdotool type --delay 40 test; xdotool key Tab; answer test; sleep 2
+  (gdbus call --session --timeout 200 --dest org.kde.kwalletd6 --object-path /modules/kwalletd6 --method org.kde.KWallet.open kdewallet 0 probe > /dev/null 2>&1 &)
+  for _ in $(seq 60); do [ "$(questions)" -gt 0 ] && break; sleep 1; done; sleep 3 # its wizard; a slow computer needs more than some seconds
+  xdotool mousemove 500 308 click 1; sleep 1; xdotool mousemove 657 518 click 1; sleep 2; xdotool mousemove 743 518 click 1; sleep 3 # a new wallet: classic, next, finish
+  xdotool type --delay 40 test; xdotool key Tab; answer test
+  for _ in $(seq 30); do ls "$HOME"/.local/share/kwalletd/*.kwl > /dev/null 2>&1 && break; sleep 1; done; sleep 2
+  ls "$HOME"/.local/share/kwalletd/*.kwl > /dev/null 2>&1 || { echo "FAILED  KDE has no wallet: its wizard did not end (wallet.png)"; picture "$out/wallet.png"; exit 1; }
 fi
 
 # --- the checks
@@ -76,7 +79,8 @@ close; start read anna; sleep 5
 expect "closed: the desktop asks" 1 "$(questions)"; picture "$out/question.png"; sleep 65
 expect "closed: it still asks after more than a minute" 1 "$(questions)"; answer test
 expect_answers "closed: the secret after the password" "7[0-9] s: one"
-expect "closed: the keyring is open now" "0 s: open 0 s: two" "$(now sync ben)"
+expect "closed: the keyring is open now" "0 s: open" "$(now sync ben)"
+expect "closed: and so is the other secret" "0 s: open 0 s: two free" "$(now page ben)"
 
 close; start many anna; sleep 5
 expect "refused: five ask once" 1 "$(questions)"; refuse; sleep 3
@@ -85,6 +89,10 @@ expect_answers "refused: no secret" "([4-9] s: - ?){6}"
 
 close; start window anna; sleep 5; answer test
 expect_answers "window: the secret after the password" "([5-9] s: one ?){3}"
+close; start page anna; sleep 5; answer test
+expect_answers "window: it goes on while another thread waits" "0 s: locked [5-9] s: one free"
+close; start page anna; sleep 5; refuse
+expect_answers "window: the same, refused" "0 s: locked [5-9] s: - free"
 close; start window anna
 expect_answers "window: nobody there, it waits a minute once" "(6[0-3] s: - ?){3}"; refuse; sleep 1
 
