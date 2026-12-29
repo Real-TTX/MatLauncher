@@ -75,6 +75,8 @@ Was einer App eigen ist, steht in ihrer `scripts/linux-app.conf`.
 
 - **Schrift:** jede App startet mit `.UseMatFonts()` nach `.UsePlatformDetect()` (MatDesktop). Ohne das nimmt Avalonia auf vielen Desktops die erste
   Schrift des Alphabets, und Code hat keine feste Breite.
+- **Breite der Schrift:** DejaVu Sans, die Schrift eines frischen Ubuntu, ist ein Sechstel breiter als Segoe UI, fett ein Viertel. Breiten für Texte deshalb messen
+  lassen (`MinWidth`, `Auto`) statt festlegen und an den Bildern von GNOME ansehen; gedruckte Seiten mit festen Spalten setzen sie kleiner.
 - **Text, den eine App selbst zeichnet** (SkiaSharp: Druck, PDF, Etiketten): `SKTypeface.Default` kann unter Linux leer sein, der Text fehlt dann ganz.
   Also `MatFonts.Sans` / `MatFonts.Mono` nehmen, in einer Bibliothek ohne Oberfläche `SKFontManager.Default.MatchCharacter('a')`.
 - **Fenster ohne Fokus:** `ShowActivated = false` reicht unter Linux nicht. Ein `MatWindow` erledigt es selbst, ein einfaches `Window` braucht
@@ -111,6 +113,6 @@ Drei Prüfungen von Hand, mit den veröffentlichten Paketen:
 - `gh workflow run desktop.yml -f verify_linux=true`: der MatLauncher installiert und entfernt jede App des Stores.
 - `gh workflow run verify-updates.yml -f apps='[{"repo":"ThixClip"}]'`: die App ersetzt ihre Version 0.0.1 selbst durch die veröffentlichte, und die läuft.
   Nötig nach jeder Änderung am Updater oder an `tools/linux`.
-- `gh workflow run verify-desktops.yml`: alle Apps auf einem echten GNOME und KDE Plasma ohne Bildschirm (`tools/desktops`). Jede muss laufen, einen zweiten
-  Start an die erste abgeben und ihr Tray-Symbol nach einem Neustart der Leiste zurückbekommen. Die Bilder liegen drei Tage bei dem Lauf: ansehen.
+- `gh workflow run verify-desktops.yml`: alle Apps auf einem echten GNOME und KDE Plasma ohne Bildschirm (`tools/desktops`). Jede muss ihr Fenster zeigen, einen
+  zweiten Start an die erste abgeben und ihr Tray-Symbol nach einem Neustart der Leiste zurückbekommen. Die Bilder liegen drei Tage bei dem Lauf: ansehen.
   Einzelne Apps und 200 %: `-f apps="ThixClip MatPaper" -f scales="1 2"`.
