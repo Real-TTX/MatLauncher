@@ -21,7 +21,7 @@ const lines = text => text.replace(/\r\n/g, '\n');
 const classes = folder => readdirSync(folder, { withFileTypes: true }).flatMap(entry =>
   entry.isDirectory()
     ? skipped.has(entry.name) ? [] : classes(join(folder, entry.name))
-    : /^Linux(App|Shares|WebView|Disks|Desk|Shortcut|Clipboard)\.cs$/.test(entry.name) ? [join(folder, entry.name)] : []);
+    : /^Linux(App|Shares|WebView|Disks|Desk|Shortcut|Clipboard|Files)\.cs$/.test(entry.name) ? [join(folder, entry.name)] : []);
 
 let different = 0;
 for (const app of apps) {
