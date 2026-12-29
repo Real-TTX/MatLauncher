@@ -43,7 +43,7 @@ public sealed class LinuxStoreTests(ITestOutputHelper output)
                     var status = AppService.Get(app.Id);
                     Assert.Equal(status.Latest!.Version.Text, status.Installed!.VersionText);
                     Assert.True(status.CanLaunch, "cannot be started");
-                    Assert.True(File.GetUnixFileMode(status.Installed.Executable!).HasFlag(UnixFileMode.UserExecute), "is not executable");
+                    Assert.True(OperatingSystem.IsLinux() && File.GetUnixFileMode(status.Installed.Executable!).HasFlag(UnixFileMode.UserExecute), "is not executable");
                     var (folder, version, package) = (status.Installed.Location, status.Installed.VersionText, status.Latest.PackageFile);
 
                     await AppService.UninstallAsync(app.Id, limit.Token);
