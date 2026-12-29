@@ -34,7 +34,7 @@
               </Grid>
             </Border>
             <TextBlock TextWrapping="Wrap" LineHeight="21"
-                       Text="{mat:T 'MatLauncher installiert die Apps der Thix-Familie mit einem Klick, hält sie aktuell und startet sie – unter Windows und macOS, ohne Administratorrechte. Jede App kommt direkt aus ihrem GitHub-Projekt und wird vor der Installation per SHA-256 geprüft.', 'MatLauncher installs the apps of the Thix family with one click, keeps them up to date and starts them – on Windows and macOS, without administrator rights. Every app comes straight from its GitHub project and is checked with SHA-256 before it is installed.'}" />
+                       Text="{mat:T 'MatLauncher installiert die Apps der Thix-Familie mit einem Klick, hält sie aktuell und startet sie – unter Windows, macOS und Linux, ohne Administratorrechte. Jede App kommt direkt aus ihrem GitHub-Projekt und wird vor der Installation per SHA-256 geprüft.', 'MatLauncher installs the apps of the Thix family with one click, keeps them up to date and starts them – on Windows, macOS and Linux, without administrator rights. Every app comes straight from its GitHub project and is checked with SHA-256 before it is installed.'}" />
             <Grid ColumnDefinitions="Auto,*" RowDefinitions="Auto,Auto,Auto">
               <TextBlock Text="Build" Theme="{StaticResource MatText.Muted}" Margin="0,3,24,3" />
               <TextBlock Grid.Column="1" x:Name="BuildText" Margin="0,3" />

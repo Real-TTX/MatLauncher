@@ -1240,7 +1240,7 @@ public static class AppService
     {
         if (!AppSystem.Current.IsSupported)
         {
-            throw new BusinessException(T("Auf diesem System kann MatLauncher keine Apps installieren (nur Windows und macOS).", "MatLauncher cannot install apps on this system (only Windows and macOS)."));
+            throw new BusinessException(T("Auf diesem System kann MatLauncher keine Apps installieren (nur Windows, macOS und Linux).", "MatLauncher cannot install apps on this system (only Windows, macOS and Linux)."));
         }
     }
 

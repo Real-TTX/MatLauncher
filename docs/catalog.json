@@ -1,6 +1,6 @@
 {
   "format": 1,
-  "updatedAt": "2026-12-28T23:57:02Z",
+  "updatedAt": "2026-12-29T09:02:26Z",
   "launcher": {
     "name": "MatLauncher",
     "repository": "Real-TTX/MatLauncher",
@@ -235,8 +235,8 @@
         "en": "One mouse for the whole desk"
       },
       "text": {
-        "de": "Den Zeiger über den Bildschirmrand schieben und am Notebook daneben weiterarbeiten, Windows und Mac gemischt.",
-        "en": "Move the pointer over the edge of the screen and go on working on the notebook beside it, Windows and Mac mixed."
+        "de": "Den Zeiger über den Bildschirmrand schieben und am Notebook daneben weiterarbeiten, Windows, Mac und Linux gemischt.",
+        "en": "Move the pointer over the edge of the screen and go on working on the notebook beside it, Windows, Mac and Linux mixed."
       }
     },
     {
@@ -357,7 +357,7 @@
       "shortName": "bill",
       "name": "MatBill",
       "tagline": "Rechnungen, Angebote und Ausgaben",
-      "description": "MatBill für Windows und macOS: Rechnungen und Angebote mit Vorschau wie das PDF, E-Rechnung nach ZUGFeRD und XRechnung, Storno, Zahlungen, Serien und Ausgaben mit Belegen – eine E-Rechnung des Lieferanten füllt sie selbst. Alles liegt als lesbare Dateien statt in einer Datenbank: jede Rechnung als JSON mit ihrem PDF daneben, sortiert nach Jahren. Die Ablage darf auf der NAS liegen – mehrere Computer sehen sie zugleich, eine Nummer gibt es nie doppelt –, in der MatCloud auf allen Geräten oder auf dem MatBill-Server.",
+      "description": "MatBill für Windows, macOS und Linux: Rechnungen und Angebote mit Vorschau wie das PDF, E-Rechnung nach ZUGFeRD und XRechnung, Storno, Zahlungen, Serien und Ausgaben mit Belegen – eine E-Rechnung des Lieferanten füllt sie selbst. Alles liegt als lesbare Dateien statt in einer Datenbank: jede Rechnung als JSON mit ihrem PDF daneben, sortiert nach Jahren. Die Ablage darf auf der NAS liegen – mehrere Computer sehen sie zugleich, eine Nummer gibt es nie doppelt –, in der MatCloud auf allen Geräten oder auf dem MatBill-Server.",
       "category": "business",
       "relevance": "top",
       "keywords": [
@@ -566,7 +566,7 @@
       "shortName": "desk",
       "name": "MatDesk",
       "tagline": "Fernwartung: einen anderen PC sehen und steuern",
-      "description": "Fernwartung wie TeamViewer, über deinen eigenen Server: den PC eines anderen mit seiner Desk-ID und seinem Kennwort sehen und steuern – mit Maus, Tastatur und Strg+Alt+Entf; wer unterstützt wird, muss jeden Zugriff am eigenen PC erlauben. Verbunden wird über einen MatDesk- oder MatGate-Server (die Desk-API), die Anmeldung läuft im Browser. Wartende PCs mit QuickDesk-Einladung stehen in einer Liste, oft gesteuerte Computer als Favoriten. Mit der MatCloud kennen alle Computer deines Kontos dieselben Server und Favoriten – Anmeldungen und Kennwörter bleiben auf jedem Gerät.",
+      "description": "Fernwartung wie TeamViewer, über deinen eigenen Server: den PC eines anderen mit seiner Desk-ID und seinem Kennwort sehen und steuern – mit Maus, Tastatur und Strg+Alt+Entf; wer unterstützt wird, muss jeden Zugriff am eigenen PC erlauben. Verbunden wird über einen MatDesk- oder MatGate-Server (die Desk-API), die Anmeldung läuft im Browser. Wartende PCs mit QuickDesk-Einladung stehen in einer Liste, oft gesteuerte Computer als Favoriten. Mit der MatCloud kennen alle Computer deines Kontos dieselben Server und Favoriten – Anmeldungen und Kennwörter bleiben auf jedem Gerät. Unbeaufsichtigten Zugriff gibt es unter Linux nicht.",
       "category": "server",
       "relevance": "normal",
       "keywords": [
@@ -639,7 +639,7 @@
       "shortName": "do",
       "name": "MatDo",
       "tagline": "Aufgaben, Projekte und Labels",
-      "description": "MatDo für Windows und macOS: Aufgaben mit einer Schnelleingabe in einer Zeile – „Angebot schreiben übermorgen 9:30 #Kunde @wichtig p1“ wird Datum, Uhrzeit, Projekt, Label und Priorität. Eingang, Heute, Demnächst, Projekte mit Abschnitten und Unteraufgaben, Wiederholungen, Fristen und Erinnerungen. Eine Liste liegt als lesbare Dateien im Ordner oder auf der NAS – mehrere Computer zugleich –, in der MatCloud auf allen Geräten (auch mit MatDo fürs iPhone) oder auf dem eigenen MatDo-Server, angemeldet im Browser.",
+      "description": "MatDo für Windows, macOS und Linux: Aufgaben mit einer Schnelleingabe in einer Zeile – „Angebot schreiben übermorgen 9:30 #Kunde @wichtig p1“ wird Datum, Uhrzeit, Projekt, Label und Priorität. Eingang, Heute, Demnächst, Projekte mit Abschnitten und Unteraufgaben, Wiederholungen, Fristen und Erinnerungen. Eine Liste liegt als lesbare Dateien im Ordner oder auf der NAS – mehrere Computer zugleich –, in der MatCloud auf allen Geräten (auch mit MatDo fürs iPhone) oder auf dem eigenen MatDo-Server, angemeldet im Browser.",
       "category": "organize",
       "relevance": "top",
       "keywords": [
@@ -717,7 +717,7 @@
       "shortName": "drive",
       "name": "MatDrive",
       "tagline": "Deine Ablage als Ordner auf dem Computer",
-      "description": "MatDrive für Windows und macOS: ein Ordner auf dem Computer, der immer gleich deiner Ablage in MatDrive ist – wie Dropbox. Änderungen kommen in Sekunden auf allen Computern an, in beide Richtungen, mit Konfliktkopien statt Datenverlust und dem Papierkorb für Gelöschtes. Unter Windows liegen Dateien bei Bedarf im Explorer und laden erst beim Öffnen, auf dem Mac im Finder. MatDrive startet mit der Anmeldung im Hintergrund und zeigt im Infobereich bzw. in der Menüleiste, ob alles aktuell ist. Verbindet sich mit der MatCloud oder dem eigenen MatDrive-Server, angemeldet im Browser.",
+      "description": "MatDrive für Windows, macOS und Linux: ein Ordner auf dem Computer, der immer gleich deiner Ablage in MatDrive ist – wie Dropbox. Änderungen kommen in Sekunden auf allen Computern an, in beide Richtungen, mit Konfliktkopien statt Datenverlust und dem Papierkorb für Gelöschtes. Unter Windows liegen Dateien bei Bedarf im Explorer und laden erst beim Öffnen, auf dem Mac im Finder; unter Linux liegt alles ganz auf dem Computer. MatDrive startet mit der Anmeldung im Hintergrund und zeigt im Infobereich bzw. in der Menüleiste, ob alles aktuell ist. Verbindet sich mit der MatCloud oder dem eigenen MatDrive-Server, angemeldet im Browser.",
       "category": "organize",
       "relevance": "top",
       "keywords": [
@@ -879,7 +879,7 @@
       "shortName": "note",
       "name": "MatNote",
       "tagline": "Notizen als Dateien",
-      "description": "MatNote für Windows und macOS: eine bewusst einfache Notiz-App – Markdown, Text und kennwortgeschützte Notizen als normale Dateien, mit Tabs wie in einem Editor. Bibliotheken auf diesem Computer, auf dem eigenen MatNote-Server oder in der MatCloud, mit Freigaben, Links zwischen Notizen und Platzhaltern. Bis 1.1 hieß sie ThixNote.",
+      "description": "MatNote für Windows, macOS und Linux: eine bewusst einfache Notiz-App – Markdown, Text und kennwortgeschützte Notizen als normale Dateien, mit Tabs wie in einem Editor. Bibliotheken auf diesem Computer, auf dem eigenen MatNote-Server oder in der MatCloud, mit Freigaben, Links zwischen Notizen und Platzhaltern. Bis 1.1 hieß sie ThixNote.",
       "category": "organize",
       "relevance": "top",
       "keywords": [
@@ -952,7 +952,7 @@
       "shortName": "paper",
       "name": "MatPaper",
       "tagline": "Dokumente verwalten",
-      "description": "MatPaper für Windows und macOS – die Dokumentenverwaltung ohne Datenbank, die nur ein Computer lesen kann: Die Dokumente liegen als Dateien in lesbaren Ordnern (Korrespondent/Jahr/Typ/Datum Titel), ihre Angaben stehen in .matpaper.json daneben. Die Bibliothek darf auf der NAS liegen – mehrere Computer sehen sie zugleich – oder auf dem MatPaper-Server. Eingang mit Texterkennung und Vorschlägen, Volltextsuche, Korrespondenten, Tags und Projekte; mit der MatCloud sind die Bibliotheken auf allen Computern gleich.",
+      "description": "MatPaper für Windows, macOS und Linux – die Dokumentenverwaltung ohne Datenbank, die nur ein Computer lesen kann: Die Dokumente liegen als Dateien in lesbaren Ordnern (Korrespondent/Jahr/Typ/Datum Titel), ihre Angaben stehen in .matpaper.json daneben. Die Bibliothek darf auf der NAS liegen – mehrere Computer sehen sie zugleich – oder auf dem MatPaper-Server. Eingang mit Texterkennung und Vorschlägen, Volltextsuche, Korrespondenten, Tags und Projekte; mit der MatCloud sind die Bibliotheken auf allen Computern gleich.",
       "category": "organize",
       "relevance": "normal",
       "keywords": [
@@ -1024,7 +1024,7 @@
       "shortName": "photo",
       "name": "MatPhoto",
       "tagline": "Fotos verwalten und entwickeln",
-      "description": "Eine Alternative zu Lightroom ohne Katalog, den nur ein Computer lesen kann: Die Fotos liegen in lesbaren Album-Ordnern, Sterne, Favoriten, Farben, Stichwörter und Entwicklungen stehen in XMP-Dateien daneben. Die Bibliothek darf auf der NAS liegen – mehrere Computer sehen sie zugleich – oder auf dem MatPhoto-Server. Entwickeln mit Histogramm und Vorgaben, RAW, Import von der Speicherkarte, Export; mit der MatCloud sind Bibliotheken und Vorgaben auf allen Computern gleich.",
+      "description": "Eine Alternative zu Lightroom ohne Katalog, den nur ein Computer lesen kann: Die Fotos liegen in lesbaren Album-Ordnern, Sterne, Favoriten, Farben, Stichwörter und Entwicklungen stehen in XMP-Dateien daneben. Die Bibliothek darf auf der NAS liegen – mehrere Computer sehen sie zugleich – oder auf dem MatPhoto-Server. Entwickeln mit Histogramm und Vorgaben, RAW, Import von der Speicherkarte, Export; mit der MatCloud sind Bibliotheken und Vorgaben auf allen Computern gleich. Videos spielt MatPhoto unter Linux nicht ab.",
       "category": "creative",
       "relevance": "top",
       "keywords": [
@@ -1327,7 +1327,7 @@
       "shortName": "bar",
       "name": "ThixBar",
       "tagline": "Widgets für Taskleiste und Menüleiste",
-      "description": "Werte auf einen Blick in der Taskleiste von Windows und der Menüleiste des Mac: CPU-Last und -Temperatur, Arbeitsspeicher, Netzwerk, Laufwerke, Akku, Home Assistant (Zustände, Räume, Lichter, Schalter, Dimmer und Thermostate), der Energiefluss aus dem Energie-Dashboard von Home Assistant mit dem Verlauf des Tages wie bei einer Solaranlage, die FRITZ!Box (Internet-Geschwindigkeit, Leitung, Geräte online, das Gästenetz zum Ein- und Ausschalten), UniFi (WAN-Bandbreite, Geräte, Internet-Status), REST-APIs per JSON-Pfad und eigene Skripte in PowerShell oder Shell – mehrere Werte je Widget als Text, Kurve, Balken oder Ring, in eigenen Farben. Entitäten und Räume wählst du mit Suche aus; die Widgets weichen den Knöpfen der Taskleiste aus und lassen sich mit der Maus verschieben. Ein Klick öffnet das Fenster des Widgets mit Verlauf, Details und Schnellaktionen; Vorlagen für alles. Mit der MatCloud sind Widgets und Datenquellen auf allen Computern gleich – Token und Passwörter bleiben auf jedem Gerät.",
+      "description": "Werte auf einen Blick in der Taskleiste von Windows, der Menüleiste des Mac oder unter Linux in einer Leiste am oberen Rand: CPU-Last und -Temperatur, Arbeitsspeicher, Netzwerk, Laufwerke, Akku, Home Assistant (Zustände, Räume, Lichter, Schalter, Dimmer und Thermostate), der Energiefluss aus dem Energie-Dashboard von Home Assistant mit dem Verlauf des Tages wie bei einer Solaranlage, die FRITZ!Box (Internet-Geschwindigkeit, Leitung, Geräte online, das Gästenetz zum Ein- und Ausschalten), UniFi (WAN-Bandbreite, Geräte, Internet-Status), REST-APIs per JSON-Pfad und eigene Skripte in PowerShell oder Shell – mehrere Werte je Widget als Text, Kurve, Balken oder Ring, in eigenen Farben. Entitäten und Räume wählst du mit Suche aus; die Widgets weichen den Knöpfen der Taskleiste aus und lassen sich mit der Maus verschieben. Ein Klick öffnet das Fenster des Widgets mit Verlauf, Details und Schnellaktionen; Vorlagen für alles. Mit der MatCloud sind Widgets und Datenquellen auf allen Computern gleich – Token und Passwörter bleiben auf jedem Gerät.",
       "category": "everyday",
       "relevance": "normal",
       "keywords": [
@@ -1562,7 +1562,7 @@
       "shortName": "clean",
       "name": "ThixCleaner",
       "tagline": "Computer reinigen und pflegen",
-      "description": "Aufräumen ohne Risiko: Die Zustandsprüfung zeigt mit einem Klick, was sich lohnt – temporäre Dateien, Browser-Caches, Cookies (mit Ausnahmen) und Verlauf, die Registry unter Windows bzw. App-Reste unter macOS. Dazu Autostart, Tweaks (geprüfte versteckte Einstellungen von Windows und macOS), Programme deinstallieren, Software-Updates, Speicher-Analyse und Duplikate. Alles wird vorher gesichert und protokolliert und lässt sich mit einem Klick rückgängig machen; mit der MatCloud sind Profile, Ausnahmen und Cookie-Listen auf allen Computern gleich.",
+      "description": "Aufräumen ohne Risiko: Die Zustandsprüfung zeigt mit einem Klick, was sich lohnt – temporäre Dateien, Browser-Caches, Cookies (mit Ausnahmen) und Verlauf, die Registry unter Windows bzw. App-Reste unter macOS. Dazu Autostart, Tweaks (geprüfte versteckte Einstellungen von Windows und macOS), Programme deinstallieren, Software-Updates, Speicher-Analyse und Duplikate. Unter Linux gibt es davon Reinigung, Speicher-Analyse und Duplikate. Alles wird vorher gesichert und protokolliert und lässt sich mit einem Klick rückgängig machen; mit der MatCloud sind Profile, Ausnahmen und Cookie-Listen auf allen Computern gleich.",
       "category": "system",
       "relevance": "top",
       "keywords": [
@@ -1642,7 +1642,7 @@
       "shortName": "clip",
       "name": "ThixClip",
       "tagline": "Zwischenablage-Verlauf",
-      "description": "ThixClip merkt sich, was du kopierst – Texte, Links und Bilder samt erkanntem Text – und holt es mit einem Tastenkürzel zurück. Mit der MatCloud ist der Verlauf auf all deinen Computern gleich.",
+      "description": "ThixClip merkt sich, was du kopierst – Texte, Links und Bilder samt erkanntem Text – und holt es mit einem Tastenkürzel zurück. Mit der MatCloud ist der Verlauf auf all deinen Computern gleich. Unter Linux gehen Tastenkürzel und direktes Einfügen nur in einer X11-Sitzung.",
       "category": "everyday",
       "relevance": "top",
       "keywords": [
@@ -1846,8 +1846,8 @@
       "id": "thixdock",
       "shortName": "dock",
       "name": "ThixDock",
-      "tagline": "Docker für Windows und macOS",
-      "description": "Container, Images, Volumes, Netzwerke und Compose-Stacks in einem Fenster – mit Logs, Statistik und Terminal für jeden Container. Die eigene Engine richtet ThixDock mit einem Klick ein (WSL unter Windows, Colima unter macOS), weitere Engines erreicht es über SSH, TCP oder TLS. Mit der MatCloud sind Verbindungen, Registries, Vorlagen und Stacks auf all deinen Computern gleich.",
+      "tagline": "Docker für Windows, macOS und Linux",
+      "description": "Container, Images, Volumes, Netzwerke und Compose-Stacks in einem Fenster – mit Logs, Statistik und Terminal für jeden Container. Die eigene Engine richtet ThixDock mit einem Klick ein (WSL unter Windows, Colima unter macOS); unter Linux nutzt es das vorhandene Docker. Weitere Engines erreicht es über SSH, TCP oder TLS. Mit der MatCloud sind Verbindungen, Registries, Vorlagen und Stacks auf all deinen Computern gleich.",
       "category": "server",
       "relevance": "special",
       "keywords": [
@@ -2026,7 +2026,7 @@
       "shortName": "fred",
       "name": "ThixFred",
       "tagline": "Launcher für Programme und Befehle",
-      "description": "Ein Tastenkürzel, ein Suchfeld: Programme starten und beenden, rechnen, Befehle im Terminal ausführen, im Web suchen – dazu Themes, Plugins mit eigenem Store und deine eigenen Skripte.",
+      "description": "Ein Tastenkürzel, ein Suchfeld: Programme starten und beenden, rechnen, Befehle im Terminal ausführen, im Web suchen – dazu Themes, Plugins mit eigenem Store und deine eigenen Skripte. Unter Linux geht das Tastenkürzel nur in einer X11-Sitzung.",
       "category": "everyday",
       "relevance": "top",
       "keywords": [
@@ -2103,7 +2103,7 @@
       "shortName": "git",
       "name": "ThixGit",
       "tagline": "Git-Client im Stil von GitKraken",
-      "description": "Git für Windows und macOS: GitKrakens farbiger Commit-Graph in der Übersicht von SourceTree. Das Repository wählst du oben im Titel, Branches, Remotes, Tags und Stashes stehen im Menü, Verlauf und Änderungen sind Tabs – Commits, Dateiverlauf, Blame und Pull Requests öffnen sich als weitere Tabs. Staging von Dateien, Hunks und einzelnen Zeilen, Diff nebeneinander, ein Konflikt-Editor, interaktives Rebase und Rückgängig für fast alles. Projektordner: ThixGit findet die Repositories in deinen Ordnern selbst und nimmt neue auf. Profile für deine Git-Identitäten, Konten bei GitHub, GitLab, Gitea und MatGit mit Pull Requests. Mit der MatCloud hat jeder deiner Computer dieselbe Repository-Liste, dieselben Projektordner, Profile und Konten – die Inhalte der Repositories und die Tokens bleiben auf dem Computer.",
+      "description": "Git für Windows, macOS und Linux: GitKrakens farbiger Commit-Graph in der Übersicht von SourceTree. Das Repository wählst du oben im Titel, Branches, Remotes, Tags und Stashes stehen im Menü, Verlauf und Änderungen sind Tabs – Commits, Dateiverlauf, Blame und Pull Requests öffnen sich als weitere Tabs. Staging von Dateien, Hunks und einzelnen Zeilen, Diff nebeneinander, ein Konflikt-Editor, interaktives Rebase und Rückgängig für fast alles. Projektordner: ThixGit findet die Repositories in deinen Ordnern selbst und nimmt neue auf. Profile für deine Git-Identitäten, Konten bei GitHub, GitLab, Gitea und MatGit mit Pull Requests. Mit der MatCloud hat jeder deiner Computer dieselbe Repository-Liste, dieselben Projektordner, Profile und Konten – die Inhalte der Repositories und die Tokens bleiben auf dem Computer.",
       "category": "server",
       "relevance": "normal",
       "keywords": [
@@ -2191,7 +2191,7 @@
       "shortName": "glide",
       "name": "ThixGlide",
       "tagline": "Eine Maus und Tastatur für alle Computer",
-      "description": "Der Desktop-PC mit Maus und Tastatur, daneben das Notebook: Zeiger über den Rand des Bildschirms bewegen und am Nachbarn weiterarbeiten – mit Tastatur, Mausrad und Zwischenablage, Windows und Mac gemischt (Strg und Cmd tauschbar). Die Computer stehen in einer Anordnung wie auf dem Tisch und koppeln sich einmal – per Anfrage mit Vergleichscode oder mit dem Kopplungscode; jede Verbindung ist Ende-zu-Ende verschlüsselt. Mit der MatCloud kennen alle Computer deines Kontos dieselbe Anordnung und dieselben Kopplungen – wer einmal erlaubt ist, wird nicht noch einmal gefragt.",
+      "description": "Der Desktop-PC mit Maus und Tastatur, daneben das Notebook: Zeiger über den Rand des Bildschirms bewegen und am Nachbarn weiterarbeiten – mit Tastatur, Mausrad und Zwischenablage, Windows, Mac und Linux gemischt (Strg und Cmd tauschbar; Linux nur in einer X11-Sitzung). Die Computer stehen in einer Anordnung wie auf dem Tisch und koppeln sich einmal – per Anfrage mit Vergleichscode oder mit dem Kopplungscode; jede Verbindung ist Ende-zu-Ende verschlüsselt. Mit der MatCloud kennen alle Computer deines Kontos dieselbe Anordnung und dieselben Kopplungen – wer einmal erlaubt ist, wird nicht noch einmal gefragt.",
       "category": "everyday",
       "relevance": "normal",
       "keywords": [
@@ -2408,7 +2408,7 @@
       "shortName": "rescue",
       "name": "ThixRescue",
       "tagline": "RAID-Finder und Datenrettung",
-      "description": "Findet heraus, welche Platte zu welchem RAID gehört: aus den Metadaten von NAS und Controllern oder allein am Inhalt der Platten, auch wenn du sie nacheinander ansteckst. Veraltete und fehlende Platten siehst du am Verbund, Etiketten zum Aufkleben gibt es als PDF. Kranke Platten sicherst du als Image, die guten Bereiche zuerst. Verbünde (RAID 0 bis 60, LVM, Synology SHR, ZFS) öffnet ThixRescue auch mit fehlenden Platten und rettet die Dateien auf ein anderes Laufwerk. Es findet verlorene Partitionen und gelöschte Dateien, auch nach einer Formatierung, öffnet BitLocker und LUKS mit deinem Schlüssel und hängt ein gerettetes Laufwerk nur lesbar ein. Die Platten werden dabei nur gelesen; einzig eine gefundene Partition trägst du auf Wunsch wieder ein, mit Rückweg.",
+      "description": "Findet heraus, welche Platte zu welchem RAID gehört: aus den Metadaten von NAS und Controllern oder allein am Inhalt der Platten, auch wenn du sie nacheinander ansteckst. Veraltete und fehlende Platten siehst du am Verbund, Etiketten zum Aufkleben gibt es als PDF. Kranke Platten sicherst du als Image, die guten Bereiche zuerst. Verbünde (RAID 0 bis 60, LVM, Synology SHR, ZFS) öffnet ThixRescue auch mit fehlenden Platten und rettet die Dateien auf ein anderes Laufwerk. Es findet verlorene Partitionen und gelöschte Dateien, auch nach einer Formatierung, öffnet BitLocker und LUKS mit deinem Schlüssel und hängt ein gerettetes Laufwerk nur lesbar ein (nicht unter Linux). Die Platten werden dabei nur gelesen; einzig eine gefundene Partition trägst du auf Wunsch wieder ein, mit Rückweg.",
       "category": "system",
       "relevance": "special",
       "keywords": [
@@ -2576,7 +2576,7 @@
       "id": "thixsense",
       "shortName": "sense",
       "name": "ThixSense",
-      "tagline": "Hardware-Monitor für Windows und macOS",
+      "tagline": "Hardware-Monitor für Windows, macOS und Linux",
       "description": "Alle Sensoren des Computers wie bei HWiNFO – Temperaturen, Takte, Auslastung, Leistung, Spannungen, Lüfter, Laufwerke, Netzwerk und Akku mit aktuellem Wert, Minimum, Maximum und Durchschnitt –, dazu eine Systemübersicht mit Prozessor, Grafik, Speicher, Mainboard und Laufwerken. Eine Kompaktansicht bleibt immer im Vordergrund, Werte erscheinen auf Wunsch im Infobereich bzw. in der Menüleiste. Protokolle als CSV mit Diagrammen und Statistik, Warnungen bei zu hohen Werten. Unter Windows liest ein optionaler Sensordienst auch CPU-Temperaturen, Spannungen und Lüfter. Mit der MatCloud sind Warnungen und Protokolle auf allen Computern gleich, und du siehst den Zustand all deiner Computer.",
       "category": "system",
       "relevance": "normal",
@@ -2665,7 +2665,7 @@
       "shortName": "shot",
       "name": "ThixShot",
       "tagline": "Screenshots und Bildschirmvideos mit bearbeitbaren Zooms",
-      "description": "Nimm den Bildschirm oder einen Ausschnitt auf. Screenshots kannst du mit Zeitverzögerung aufnehmen, zuschneiden und markieren. Im Videoeditor lassen sich Zooms nachträglich setzen, verschieben und anpassen. Die schwebende Aufnahmeleiste startet Screenshots und Videos direkt vom Desktop.",
+      "description": "Nimm den Bildschirm oder einen Ausschnitt auf. Screenshots kannst du mit Zeitverzögerung aufnehmen, zuschneiden und markieren. Im Videoeditor lassen sich Zooms nachträglich setzen, verschieben und anpassen. Die schwebende Aufnahmeleiste startet Screenshots und Videos direkt vom Desktop. Unter Linux gehen Bildschirmvideos nur in einer X11-Sitzung.",
       "category": "creative",
       "relevance": "top",
       "keywords": [
