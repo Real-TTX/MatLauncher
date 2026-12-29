@@ -67,6 +67,8 @@ Was einer App eigen ist, steht in ihrer `scripts/linux-app.conf`.
   Schließen ohne Symbol weiter. Ein neuer Start holt ihr Fenster zurück; ohne diese Einstellung beendet das Schließen sie, und ihr Update kommt dran.
 - **MatPhoto:** Videos zeigen nur ihr Vorschaubild; die eigenen Video-Bibliotheken gibt es für Windows und macOS.
 - **MatDrive:** ein normaler Ordner, alle Dateien liegen lokal. Platzhalter gibt es nur unter Windows und macOS.
+- **MatDesk:** kein unbeaufsichtigter Zugriff und kein H.264; QuickDesk gibt es für Linux nicht.
+- **ThixBar:** eine eigene Leiste am oberen Rand des Bildschirms statt in der des Desktops.
 - **ThixSense:** was der Kernel meldet. Lüfter und Spannungen brauchen das Modul des Mainboards (`sensors-detect`).
 - **ThixCleaner:** Reinigung, Speicheranalyse, Duplikate, Verlauf und Profile; Registry, Autostart, Programme und Software-Updates nicht.
 - **ThixDock:** nutzt ein vorhandenes Docker, die eigene Engine und das Nachladen der Docker-Programme gibt es nicht.
