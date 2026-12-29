@@ -394,3 +394,4 @@ jobs:
           for arch in arm64 x64; do cp "MatLauncher-macOS-${arch}.dmg" "MatLauncher-${version}-macOS-${arch}.dmg"; done
           gh release create "v${version}" --target "$GITHUB_SHA" --title "MatLauncher ${version}" --generate-notes \
             "MatLauncherSetup-${version}.exe" "MatLauncher-${version}-macOS-arm64.dmg" "MatLauncher-${version}-macOS-x64.dmg"
+          gh release upload "v${version}" *-linux-x64.tar.gz
