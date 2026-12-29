@@ -1,6 +1,6 @@
 name: desktop
 
-# Builds, tests and packages MatLauncher for Windows and macOS for every branch.
+# Builds, tests and packages MatLauncher for Windows, macOS and Linux for every branch.
 #   main  -> release : <major>.<minor>.<run number>-<date>   e.g. 0.1.42-20261116
 #   dev   -> nightly : nightly-<run number>-<date>          e.g. nightly-43-20261116
 #   other -> local   : local-<date>                          (pull requests, feature branches)
@@ -9,6 +9,7 @@ name: desktop
 # Packages:
 #   Windows : MatLauncherSetup.exe (the program is its own setup: install, update, uninstall)
 #   macOS   : MatLauncher-macOS-<arm64|x64>.dmg (first installation) and .zip (update of installed versions)
+#   Linux   : MatLauncher-linux-x64.tar.gz with its install.sh (docs/LINUX.md)
 #   every build      : workflow artifact "MatLauncher-<version>" (all packages + update manifest)
 #   main (push)      : rolling release "release-channel" (OTA feed of release builds) + versioned release "v<version>"
 #   dev  (push)      : rolling pre-release "nightly-channel" (OTA feed of nightly builds)

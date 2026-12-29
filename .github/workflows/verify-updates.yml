@@ -1,0 +1,83 @@
+name: verify-updates
+
+# By hand, after a change of an app's updater or of tools/linux: an app is built as build 1, replaces itself with its published version, and that one
+# must run (tools/linux/update-linux.sh). Nothing is published.
+#   gh workflow run verify-updates.yml -f apps='[{"repo":"ThixClip"},{"repo":"MatPaperDesktop"}]'
+#   an app of ThixOffice: {"repo":"ThixOffice","project":"src/ThixWrite/ThixWrite.csproj","conf":"scripts/linux-thixwrite.conf"}
+
+on:
+  workflow_dispatch:
+    inputs:
+      apps:
+        description: 'JSON list of repositories: [{"repo":"ThixClip"}]'
+        required: true
+      ref:
+        description: Branch of the apps
+        required: false
+        default: main
+
+permissions:
+  contents: read
+
+env:
+  DOTNET_VERSION: '10.0.x'
+  DOTNET_NOLOGO: true
+  DOTNET_CLI_TELEMETRY_OPTOUT: true
+
+jobs:
+  update:
+    name: ${{ matrix.repo }} ${{ matrix.conf }}
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: read # TapSale.Domain
+    timeout-minutes: 40
+    strategy:
+      fail-fast: false
+      matrix:
+        include: ${{ fromJSON(inputs.apps) }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: launcher
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          repository: Real-TTX/${{ matrix.repo }}
+          ref: ${{ inputs.ref }}
+          path: app
+          submodules: recursive
+          persist-credentials: false
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: ${{ env.DOTNET_VERSION }}
+      - name: Package of build 1
+        shell: bash
+        working-directory: app
+        env:
+          NUGET_AUTH_TOKEN: ${{ github.token }}
+          PROJECT: ${{ matrix.project }}
+          CONF: ${{ matrix.conf }}
+        run: |
+          set -euo pipefail
+          projects="$PROJECT"
+          [ -n "$projects" ] || projects="$(grep -hE 'dotnet publish .*linux-x64' .github/workflows/*.yml | sed -E 's/.*dotnet publish ([^ ]+) .*/\1/' | awk '!seen[$0]++')"
+          for project in $projects; do
+            echo "publishing $project"
+            dotnet publish "$project" -c Release -r linux-x64 --self-contained -o publish/linux-x64 -p:Channel=release -p:BuildNumber=1 -p:BuildDate=20261201
+          done
+          bash scripts/package-linux.sh publish/linux-x64 linux-x64 0.0.1-20261201 packed ${CONF:+"$CONF"}
+      - name: The app replaces itself with the published version
+        shell: bash
+        timeout-minutes: 12
+        run: |
+          set -euo pipefail
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq xvfb openbox wmctrl dbus-x11 x11-utils imagemagick desktop-file-utils libsecret-1-0 libcups2t64 > /dev/null
+          bash launcher/tools/linux/update-linux.sh "$(ls app/packed/*-linux-x64.tar.gz)" out
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: update-${{ matrix.repo }}-${{ strategy.job-index }}
+          path: out/
+          retention-days: 3

@@ -53,6 +53,7 @@ apps is read from the system and GitHub; settings are `settings.json`.
   `MATLAUNCHER_LIVE_FEEDS=1` enables `LiveFeedTests` (reads the real feeds of every app, downloads no package; every picture of
   the catalog must be in its repository, every commit feed readable). `gh workflow run desktop.yml --ref <branch> -f verify_linux=true`
   installs and removes every app of the store with its published Linux package on four runners of GitHub (`LinuxStoreTests`, about 3 GB).
+  `gh workflow run verify-updates.yml -f apps='[{"repo":"ThixClip"}]'` lets apps of build 1 replace themselves with the published version on Linux.
 - Run: `dotnet run --project src/MatLauncher` (with `MATLAUNCHER_DATA_DIR=<folder>` an instance of its own). A development
   run works on the real computer: Installieren really installs the app. `MATLAUNCHER_STORE_URL=https://localhost:<port>` points the
   personal apps at a local MatCMS (only a loopback address over https is taken – the real MatCloud ticket goes there, so never plain

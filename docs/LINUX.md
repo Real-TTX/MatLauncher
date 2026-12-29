@@ -77,5 +77,10 @@ Was einer App eigen ist, steht in ihrer `scripts/linux-app.conf`.
 ## CI
 
 Der Job `linux` läuft auf `ubuntu-latest`: Tests, Paket, dann `smoke-linux.sh` – in einem leeren Benutzerordner installieren, unter Xvfb starten,
-ein Fenster abwarten, Bild machen, entfernen. Ob der MatLauncher jede veröffentlichte App wirklich installiert, prüft auf Wunsch
-`gh workflow run desktop.yml -f verify_linux=true`. Der Veröffentlichungs-Job wartet auf den Job `linux` und legt das Paket mit SHA-256 ins Manifest (`linux-x64`).
+ein Fenster abwarten, Bild machen, entfernen. Der Veröffentlichungs-Job wartet auf den Job `linux` und legt das Paket mit SHA-256 ins Manifest (`linux-x64`).
+
+Zwei Prüfungen von Hand, mit den veröffentlichten Paketen:
+
+- `gh workflow run desktop.yml -f verify_linux=true`: der MatLauncher installiert und entfernt jede App des Stores.
+- `gh workflow run verify-updates.yml -f apps='[{"repo":"ThixClip"}]'`: die App ersetzt ihre Version 0.0.1 selbst durch die veröffentlichte, und die läuft.
+  Nötig nach jeder Änderung am Updater oder an `tools/linux`.
