@@ -124,7 +124,10 @@ public static class ManagedApps
 
         try
         {
-            File.Delete(PathOf(appId));
+            if (File.Exists(PathOf(appId))) // before the first app there is no folder either
+            {
+                File.Delete(PathOf(appId));
+            }
         }
         catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
         {

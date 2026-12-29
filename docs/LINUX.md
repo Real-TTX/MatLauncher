@@ -1,6 +1,6 @@
 # MatLauncher und die Apps unter Linux
 
-Stand 29.12.2026, Branch `feature/linux` jeder App. Nur x86-64 (`linux-x64`). Diese Datei beschreibt das Paket, die gemeinsamen Bausteine und
+Seit 29.12.2026, für alle Apps des Stores außer MatTalk. Nur x86-64 (`linux-x64`). Diese Datei beschreibt das Paket, die gemeinsamen Bausteine und
 die Grenzen; die Bausteine liegen in [tools/linux](../tools/linux) und werden in jede App kopiert.
 
 ## Das Paket
@@ -74,4 +74,5 @@ jedem Update.
 ## CI
 
 Der Job `linux` läuft auf `ubuntu-latest`: Tests, Paket, dann `smoke-linux.sh` – in einem leeren Benutzerordner installieren, unter Xvfb starten,
-ein Fenster abwarten, Bild machen, entfernen. Der Veröffentlichungs-Job wartet auf ihn und legt das Paket mit SHA-256 ins Manifest (`linux-x64`).
+ein Fenster abwarten, Bild machen, entfernen. Ob der MatLauncher jede veröffentlichte App wirklich installiert, prüft auf Wunsch
+`gh workflow run desktop.yml -f verify_linux=true`. Der Veröffentlichungs-Job wartet auf ihn und legt das Paket mit SHA-256 ins Manifest (`linux-x64`).
