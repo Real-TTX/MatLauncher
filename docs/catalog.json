@@ -1,6 +1,6 @@
 {
   "format": 1,
-  "updatedAt": "2026-12-29T09:02:26Z",
+  "updatedAt": "2026-12-29T15:20:20Z",
   "launcher": {
     "name": "MatLauncher",
     "repository": "Real-TTX/MatLauncher",
@@ -1642,7 +1642,7 @@
       "shortName": "clip",
       "name": "ThixClip",
       "tagline": "Zwischenablage-Verlauf",
-      "description": "ThixClip merkt sich, was du kopierst – Texte, Links und Bilder samt erkanntem Text – und holt es mit einem Tastenkürzel zurück. Mit der MatCloud ist der Verlauf auf all deinen Computern gleich. Unter Linux gehen Tastenkürzel und direktes Einfügen nur in einer X11-Sitzung.",
+      "description": "ThixClip merkt sich, was du kopierst – Texte, Links und Bilder samt erkanntem Text – und holt es mit einem Tastenkürzel zurück. Mit der MatCloud ist der Verlauf auf all deinen Computern gleich. Unter Linux mit Wayland geht das Tastenkürzel von selbst ab GNOME 48 und in KDE Plasma; direkt einfügen kann ThixClip nur in einer X11-Sitzung.",
       "category": "everyday",
       "relevance": "top",
       "keywords": [
@@ -2026,7 +2026,7 @@
       "shortName": "fred",
       "name": "ThixFred",
       "tagline": "Launcher für Programme und Befehle",
-      "description": "Ein Tastenkürzel, ein Suchfeld: Programme starten und beenden, rechnen, Befehle im Terminal ausführen, im Web suchen – dazu Themes, Plugins mit eigenem Store und deine eigenen Skripte. Unter Linux geht das Tastenkürzel nur in einer X11-Sitzung.",
+      "description": "Ein Tastenkürzel, ein Suchfeld: Programme starten und beenden, rechnen, Befehle im Terminal ausführen, im Web suchen – dazu Themes, Plugins mit eigenem Store und deine eigenen Skripte. Unter Linux mit Wayland geht das Tastenkürzel von selbst ab GNOME 48 und in KDE Plasma.",
       "category": "everyday",
       "relevance": "top",
       "keywords": [
