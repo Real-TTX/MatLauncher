@@ -1191,9 +1191,6 @@
         "bundle": "MatTalk.app",
         "bundleId": "info.schmoldt.mattalk.desktop"
       },
-      "linux": {
-        "executable": "MatTalk"
-      },
       "leaveAloneWhileRunning": true,
       "cloud": true,
       "cloudApp": "talk",
