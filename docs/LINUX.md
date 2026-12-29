@@ -62,6 +62,8 @@ jedem Update.
 - **Wayland:** ein Programm darf dort weder Tasten anderer Programme abfangen noch Eingaben senden. Das globale Tastenkürzel und das direkte
   Einfügen von ThixClip und ThixFred gehen deshalb nur in einer X11-Sitzung, ThixGlide läuft nur dort. ThixShot fragt den Desktop nach dem Bild
   (Portal), Bildschirmvideos gehen nur unter X11.
+- **Desktops ohne Symbolbereich** (GNOME ohne Erweiterung, z. B. Fedora und Debian): eine App mit „Anwendung ins Tray minimieren“ läuft nach dem
+  Schließen ohne Symbol weiter. Ein neuer Start holt ihr Fenster zurück; ohne diese Einstellung beendet das Schließen sie, und ihr Update kommt dran.
 - **MatPhoto:** Videos zeigen nur ihr Vorschaubild; die eigenen Video-Bibliotheken gibt es für Windows und macOS.
 - **MatDrive:** ein normaler Ordner, alle Dateien liegen lokal. Platzhalter gibt es nur unter Windows und macOS.
 - **ThixSense:** was der Kernel meldet. Lüfter und Spannungen brauchen das Modul des Mainboards (`sensors-detect`).
@@ -75,4 +77,4 @@ jedem Update.
 
 Der Job `linux` läuft auf `ubuntu-latest`: Tests, Paket, dann `smoke-linux.sh` – in einem leeren Benutzerordner installieren, unter Xvfb starten,
 ein Fenster abwarten, Bild machen, entfernen. Ob der MatLauncher jede veröffentlichte App wirklich installiert, prüft auf Wunsch
-`gh workflow run desktop.yml -f verify_linux=true`. Der Veröffentlichungs-Job wartet auf ihn und legt das Paket mit SHA-256 ins Manifest (`linux-x64`).
+`gh workflow run desktop.yml -f verify_linux=true`. Der Veröffentlichungs-Job wartet auf den Job `linux` und legt das Paket mit SHA-256 ins Manifest (`linux-x64`).
