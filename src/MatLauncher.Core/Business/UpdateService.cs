@@ -6,8 +6,9 @@ using MatLauncher.Core.Models;
 
 namespace MatLauncher.Core.Business;
 
-/// <summary>What a check found. <paramref name="CanInstall"/>: MatLauncher can install the update itself; false: the person downloads it from the release page.</summary>
-public sealed record UpdateCheckResult(bool IsUpdateAvailable, string Message, UpdateManifest? Manifest = null, bool CanInstall = true);
+/// <summary>What a check found. <paramref name="CanInstall"/>: MatLauncher can install the update itself; false: the person downloads it from the release page.
+/// <paramref name="HasFailed"/>: it was tried before, and the build that runs is still the older one.</summary>
+public sealed record UpdateCheckResult(bool IsUpdateAvailable, string Message, UpdateManifest? Manifest = null, bool CanInstall = true, bool HasFailed = false);
 
 /// <summary>
 /// Over-the-air updates of MatLauncher itself from GitHub releases. Each channel has one rolling release whose files every
@@ -117,9 +118,10 @@ public static class UpdateService
             return new UpdateCheckResult(true, DownloadText(manifest), manifest, CanInstall: false);
         }
 
-        return new UpdateCheckResult(true, WasAttempted(manifest)
+        var hasFailed = WasAttempted(manifest);
+        return new UpdateCheckResult(true, hasFailed
             ? F("Version {0} ließ sich nicht installieren. Neuer Versuch oder Download von GitHub.", "Version {0} couldn’t be installed. Try again or download it from GitHub.", manifest.Version)
-            : F("Version {0} ist verfügbar.", "Version {0} is available.", manifest.Version), manifest);
+            : F("Version {0} ist verfügbar.", "Version {0} is available.", manifest.Version), manifest, HasFailed: hasFailed);
     }
 
     /// <summary>MatLauncher.app lies where this person may not write: they replace it by hand.</summary>
