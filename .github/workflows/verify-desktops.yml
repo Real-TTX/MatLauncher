@@ -1,0 +1,87 @@
+name: verify-desktops
+
+# By hand, after a change of MatDesktop's windows, tray, single start or fonts, or of tools/linux: the published apps on a real GNOME and a real KDE Plasma, both without
+# a screen (tools/desktops/desktop.sh). Every app must run, hand a second start over to the first one and get its tray icon back after the panel started anew.
+# The pictures (artifacts "desktop-…", 3 days) are there to be looked at. Nothing is published.
+#   gh workflow run verify-desktops.yml                                                    every app of the catalog, about 6 minutes
+#   gh workflow run verify-desktops.yml -f apps="ThixClip MatPaper" -f scales="1 2"        two of them, at 100 % and 200 %
+
+on:
+  workflow_dispatch:
+    inputs:
+      apps:
+        description: 'Programs, separated by spaces (empty: all)'
+        required: false
+        default: ''
+      desktops:
+        description: 'gnome, kde'
+        required: false
+        default: 'gnome kde'
+      scales:
+        description: 'Scales of the screen: 1, 2'
+        required: false
+        default: '1'
+
+permissions:
+  contents: read
+
+jobs:
+  plan:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      jobs: ${{ steps.plan.outputs.jobs }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - id: plan
+        env:
+          APPS: ${{ inputs.apps }}
+          DESKTOPS: ${{ inputs.desktops }}
+          SCALES: ${{ inputs.scales }}
+        run: node tools/desktops/plan.mjs >> "$GITHUB_OUTPUT"
+
+  desktop:
+    name: ${{ matrix.desktop }} ${{ matrix.scale }} part ${{ matrix.part }}
+    needs: plan
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        include: ${{ fromJSON(needs.plan.outputs.jobs) }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: The desktop
+        shell: bash
+        timeout-minutes: 14
+        run: |
+          set -euo pipefail
+          packages="xwayland xauth x11-utils x11-xserver-utils wmctrl imagemagick libglib2.0-bin desktop-file-utils libsecret-1-0 libwebkit2gtk-4.1-0 xdg-desktop-portal
+            fonts-ubuntu fonts-noto-color-emoji pipewire wireplumber"
+          if [ "${{ matrix.desktop }}" = gnome ]; then
+            packages="$packages gnome-shell gnome-shell-extension-appindicator gnome-settings-daemon gnome-keyring yaru-theme-gtk yaru-theme-icon xdg-desktop-portal-gnome"
+          else
+            packages="$packages plasma-desktop plasma-workspace kwin-wayland kscreen libkscreen-bin kde-config-gtk-style breeze xdg-desktop-portal-kde"
+          fi
+          sudo locale-gen de_DE.UTF-8 > /dev/null || true
+          for attempt in 1 2 3; do # a mirror sometimes hangs
+            sudo timeout 60 apt-get update -qq && sudo timeout 150 apt-get install -y -qq --download-only $packages > /dev/null && break
+            echo "attempt $attempt: no packages"
+          done
+          sudo DEBIAN_FRONTEND=noninteractive apt-get install -y -qq $packages > /dev/null
+      - name: The apps on it
+        shell: bash
+        timeout-minutes: 14
+        env:
+          APPS: ${{ matrix.apps }}
+        run: bash tools/desktops/desktop.sh "${{ matrix.desktop }}" "$PWD/out" "${{ matrix.scale }}"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: desktop-${{ matrix.desktop }}-${{ matrix.scale }}-${{ matrix.part }}
+          path: out/
+          retention-days: 3

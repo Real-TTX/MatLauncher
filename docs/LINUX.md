@@ -106,8 +106,11 @@ Was einer App eigen ist, steht in ihrer `scripts/linux-app.conf`.
 Der Job `linux` läuft auf `ubuntu-latest`: Tests, Paket, dann `smoke-linux.sh` – in einem leeren Benutzerordner installieren, unter Xvfb starten,
 ein Fenster abwarten, Bild machen, entfernen. Der Veröffentlichungs-Job wartet auf den Job `linux` und legt das Paket mit SHA-256 ins Manifest (`linux-x64`).
 
-Zwei Prüfungen von Hand, mit den veröffentlichten Paketen:
+Drei Prüfungen von Hand, mit den veröffentlichten Paketen:
 
 - `gh workflow run desktop.yml -f verify_linux=true`: der MatLauncher installiert und entfernt jede App des Stores.
 - `gh workflow run verify-updates.yml -f apps='[{"repo":"ThixClip"}]'`: die App ersetzt ihre Version 0.0.1 selbst durch die veröffentlichte, und die läuft.
   Nötig nach jeder Änderung am Updater oder an `tools/linux`.
+- `gh workflow run verify-desktops.yml`: alle Apps auf einem echten GNOME und KDE Plasma ohne Bildschirm (`tools/desktops`). Jede muss laufen, einen zweiten
+  Start an die erste abgeben und ihr Tray-Symbol nach einem Neustart der Leiste zurückbekommen. Die Bilder liegen drei Tage bei dem Lauf: ansehen.
+  Einzelne Apps und 200 %: `-f apps="ThixClip MatPaper" -f scales="1 2"`.
