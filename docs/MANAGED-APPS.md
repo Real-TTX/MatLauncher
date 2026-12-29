@@ -25,6 +25,7 @@ Ort, je Benutzer:
 |---------|--------|
 | Windows | `%LOCALAPPDATA%\Thix\MatLauncher\managed\` |
 | macOS   | `~/Library/Application Support/Thix/MatLauncher/managed/` |
+| Linux   | `~/.local/share/Thix/MatLauncher/managed/` |
 
 Eine Datei je App: `<App-ID des Katalogs>.json` (die `id` aus `docs/catalog.json`, z. B. `thixclip.json`, `matnote.json`, `thixwrite.json`).
 

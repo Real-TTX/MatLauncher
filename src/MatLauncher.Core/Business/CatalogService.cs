@@ -160,7 +160,7 @@ public static class CatalogService
             return false;
         }
 
-        if (app.IsRetired)
+        if (app.IsRetired || !Platform.AppSystem.Current.Offers(app))
         {
             return true;
         }
@@ -178,7 +178,7 @@ public static class CatalogService
         {
             lock (Gate)
             {
-                return ActiveHidden().Count > 0 || AppCatalog.Apps.Any(app => app.IsRetired);
+                return ActiveHidden().Count > 0 || AppCatalog.Apps.Any(app => app.IsRetired || !Platform.AppSystem.Current.Offers(app));
             }
         }
     }

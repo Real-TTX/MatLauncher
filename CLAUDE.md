@@ -4,7 +4,7 @@ Guidance for working in this repository. Keep it in sync with the code: update i
 
 ## What MatLauncher is
 
-The launcher of the Thix apps for **Windows and macOS** (desktop app, tray / menu bar): it installs the apps with one
+The launcher of the Thix apps for **Windows, macOS and Linux** (`docs/LINUX.md`; the shared parts for all apps are in `tools/linux` and copied from there; desktop app, tray / menu bar): it installs the apps with one
 click, keeps them up to date, starts them and removes them. **The apps are data, not code: `docs/catalog.json` is their one source**
 (`docs/CATALOG.md`: the fields, how to add one). The launcher reads it live from the main branch (`LiveCatalog`) and carries a copy
 (embedded, `AppCatalog.Bundled`); the website (MatCMS plugin `thix-store`) reads the same address. **A new app, another text, another order of the

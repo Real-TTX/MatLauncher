@@ -1196,7 +1196,10 @@ public static class AppService
 
     /// <summary>An app with jobs of hours (<see cref="ThixApp.IsLeftAloneWhileRunning"/>) is running: an update would end it.</summary>
     private static bool IsLeftAloneNow(ThixApp app, InstalledApp? installed) =>
-        app.IsLeftAloneWhileRunning && installed is not null && AppSystem.Current.IsRunning(app, installed);
+        IsNeverEnded(app) && installed is not null && AppSystem.Current.IsRunning(app, installed);
+
+    /// <summary>The launcher never ends this app: jobs of hours, or a system that cannot ask it to quit (Linux).</summary>
+    public static bool IsNeverEnded(ThixApp app) => app.IsLeftAloneWhileRunning || AppSystem.Current.NeverEndsApps;
 
     /// <summary>The installed app runs right now (asks the system).</summary>
     private static bool IsOpenNow(ThixApp app, InstalledApp? installed) =>

@@ -1,0 +1,111 @@
+using System.Diagnostics;
+using MatLauncher.Core.Business;
+
+namespace MatLauncher.Tests;
+
+/// <summary>The packages of Linux (docs/LINUX.md): what the program writes for the desktop and the shell, and – on Linux – a package that is made, unpacked, installed and removed.</summary>
+public sealed class LinuxTests
+{
+    [Fact]
+    public void Paths_are_quoted_for_the_desktop_and_the_shell()
+    {
+        Assert.Equal("\"/home/anna/My Apps/100%%\"", LinuxApp.QuoteExec("/home/anna/My Apps/100%"));
+        var entry = LinuxApp.AutostartEntry("ThixClip", "/home/anna/.local/opt/ThixClip/ThixClip", "--tray");
+        Assert.StartsWith("[Desktop Entry]\n", entry);
+        Assert.Contains("\nExec=\"/home/anna/.local/opt/ThixClip/ThixClip\" --tray\nIcon=thixclip\n", entry);
+
+        var script = LinuxApp.ReplacementScript(42, "/tmp/it's/ThixClip", "/opt/a b/ThixClip", "/var/log/x.log", "--tray");
+        Assert.StartsWith("#!/bin/sh\n", script);
+        Assert.Contains("kill -0 42", script);
+        Assert.Contains("'/tmp/it'\\''s/ThixClip/install.sh'", script);
+        Assert.Contains("exec '/opt/a b/ThixClip' --tray", script);
+        Assert.DoesNotContain("exec '/opt", LinuxApp.ReplacementScript(42, "/tmp/p", "/opt/a", "/l", null));
+    }
+
+    [Fact]
+    public void A_folder_without_its_file_is_no_app()
+    {
+        var folder = Directory.CreateTempSubdirectory("matlauncher-linux").FullName;
+        Assert.Null(LinuxApp.ReadInfo(folder));
+        File.WriteAllText(Path.Combine(folder, LinuxApp.InfoFile), "not json");
+        Assert.Null(LinuxApp.ReadInfo(folder));
+        File.WriteAllText(Path.Combine(folder, LinuxApp.InfoFile), """{ "id": "thixclip", "version": "0.1.2-20261229", "executable": "ThixClip" }""");
+        Assert.Equal(("thixclip", "0.1.2-20261229", "ThixClip"), LinuxApp.ReadInfo(folder));
+        Directory.Delete(folder, recursive: true);
+    }
+
+    [Fact]
+    public void Every_app_of_the_store_with_a_Linux_package_names_its_program()
+    {
+        var apps = AppCatalog.Bundled.Apps.Where(app => app.LinuxExecutable is not null).ToList();
+        Assert.NotEmpty(apps);
+        Assert.All(apps, app => Assert.Matches("^[A-Za-z]+$", app.LinuxExecutable!));
+        Assert.Equal(apps.Count, apps.Select(app => app.LinuxExecutable).Distinct().Count());
+    }
+
+    [Fact]
+    public void A_package_installs_replaces_and_removes_itself()
+    {
+        if (!OperatingSystem.IsLinux())
+        {
+            return; // its scripts need a Linux
+        }
+
+        var kit = Path.Combine(Root(), "tools", "linux");
+        var home = Directory.CreateTempSubdirectory("matlauncher home ").FullName;
+        var (repo, publish) = (Path.Combine(home, "repo"), Path.Combine(home, "publish"));
+        Directory.CreateDirectory(Path.Combine(repo, "scripts"));
+        Directory.CreateDirectory(publish);
+        File.WriteAllText(Path.Combine(publish, "Probe"), "#!/bin/sh\necho probe\n");
+        File.WriteAllText(Path.Combine(repo, "icon.png"), "picture");
+        File.Copy(Path.Combine(kit, "install.sh"), Path.Combine(repo, "scripts", "linux-install.sh"));
+        File.Copy(Path.Combine(kit, "package-linux.sh"), Path.Combine(repo, "scripts", "package-linux.sh"));
+        File.WriteAllText(Path.Combine(repo, "scripts", "linux-app.conf"), "ID='probe'\nEXE='Probe'\nNAME='Probe'\nCOMMENT='It’s a \"probe\" & more'\nCATEGORIES='Utility;'\nICON='icon.png'\nMIME=''\nGLOBS=''\n");
+
+        var installed = Path.Combine(home, ".local", "opt", "Probe");
+        foreach (var version in new[] { "0.1.1-20261229", "0.1.2-20261229" })
+        {
+            Run(home, "/bin/sh", Path.Combine(repo, "scripts", "package-linux.sh"), publish, "linux-x64", version, Path.Combine(home, "out"));
+            var package = LinuxApp.Unpack(Path.Combine(home, "out", "Probe-linux-x64.tar.gz"), Path.Combine(home, "work"));
+            Assert.Equal(("probe", version, "Probe"), LinuxApp.ReadInfo(package));
+            Run(home, "/bin/sh", Path.Combine(package, "install.sh"));
+            Assert.Equal(version, LinuxApp.ReadInfo(installed)?.Version);
+        }
+
+        var entry = Path.Combine(home, ".local", "share", "applications", "Probe.desktop");
+        Assert.Contains("Comment=It’s a \"probe\" & more", File.ReadAllText(entry));
+        Assert.True(File.GetUnixFileMode(Path.Combine(installed, "Probe")).HasFlag(UnixFileMode.UserExecute));
+
+        Run(home, "/bin/sh", Path.Combine(installed, "install.sh"), "--remove");
+        Assert.False(Directory.Exists(installed));
+        Assert.False(File.Exists(entry));
+        Directory.Delete(home, recursive: true);
+    }
+
+    private static void Run(string home, string program, params string[] arguments)
+    {
+        var start = new ProcessStartInfo(program, arguments) { UseShellExecute = false, RedirectStandardError = true, RedirectStandardOutput = true };
+        start.Environment["HOME"] = home;
+        foreach (var name in new[] { "XDG_DATA_HOME", "XDG_CONFIG_HOME" })
+        {
+            start.Environment.Remove(name);
+        }
+
+        using var process = Process.Start(start)!;
+        var output = process.StandardOutput.ReadToEndAsync();
+        var error = process.StandardError.ReadToEnd();
+        process.WaitForExit();
+        Assert.True(process.ExitCode == 0, $"{string.Join(' ', arguments)}: {output.Result}{error}");
+    }
+
+    private static string Root()
+    {
+        var folder = AppContext.BaseDirectory;
+        while (!File.Exists(Path.Combine(folder, "tools", "catalog.mjs")))
+        {
+            folder = Path.GetDirectoryName(folder) ?? throw new InvalidOperationException("no repository");
+        }
+
+        return folder;
+    }
+}

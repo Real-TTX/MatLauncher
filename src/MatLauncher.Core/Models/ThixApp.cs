@@ -86,6 +86,9 @@ public sealed record ThixApp
     /// <summary>macOS: the bundle identifier; its LaunchAgent (autostart) goes with the app when it is removed.</summary>
     public string? MacBundleId { get; init; }
 
+    /// <summary>Linux: the program and its folder in ~/.local/opt ("ThixClip"); null: there is no Linux version, and the store does not show the app there.</summary>
+    public string? LinuxExecutable { get; init; }
+
     /// <summary>
     /// The app as MatCloud knows it (an id of <c>MatCloud.Contract.CloudApps</c>: "clip"), or null for an app without the cloud. An app with one
     /// takes the sign-in of the launcher when the launcher installs it (<see cref="Business.CloudService.HandOffAsync"/>).

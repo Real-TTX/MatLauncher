@@ -69,6 +69,11 @@ public static class ManagedApps
                 return InstallService.IsInstalledExecutable(executable) ? executable : null;
             }
 
+            if (OperatingSystem.IsLinux())
+            {
+                return LinuxApp.Current is not null ? executable : null;
+            }
+
             return OperatingSystem.IsMacOS() && MacAppBundle.Current is not null ? executable : null;
         }
     }

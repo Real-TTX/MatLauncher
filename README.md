@@ -2,7 +2,7 @@
 
 # MatLauncher
 
-Der Launcher für die Thix-Apps unter **Windows und macOS**: installieren mit einem Klick, aktuell halten, starten – und
+Der Launcher für die Thix-Apps unter **Windows, macOS und Linux**: installieren mit einem Klick, aktuell halten, starten – und
 wieder entfernen. Welche Apps es gibt, sagt der **Katalog** ([docs/catalog.json](docs/catalog.json)), den MatLauncher live liest: Eine neue App
 steht wenige Minuten nach ihrem Eintrag im Store, ohne ein Update von MatLauncher ([docs/CATALOG.md](docs/CATALOG.md)).
 Läuft im Infobereich bzw. in der Menüleiste, ohne Administratorrechte. Aufgebaut wie ein Store: die **Bibliothek** mit den
@@ -62,6 +62,8 @@ Fertige Builds gibt es unter [Releases](https://github.com/Real-TTX/MatLauncher/
   Desktop-Verknüpfung und automatischen Updates. Entfernen über „Installierte Apps“ oder `MatLauncher.exe --uninstall [--quiet]`.
 - **macOS:** `MatLauncher-macOS-arm64.dmg` (Apple Silicon) bzw. `-x64.dmg` (Intel) öffnen und MatLauncher in
   „Programme“ ziehen.
+- **Linux (x86-64):** `MatLauncher-linux-x64.tar.gz` entpacken und `./MatLauncher/install.sh` ausführen, ohne root
+  ([docs/LINUX.md](docs/LINUX.md)).
 
 **Ohne Fenster** (ThixInstall, Administratoren) – die Optionen des Setups als Argumente (MatDesign SETUP-05/08; was angeboten
 wird, steht in `src/MatLauncher.Core/installer.json` und im Update-Manifest unter `installer`):

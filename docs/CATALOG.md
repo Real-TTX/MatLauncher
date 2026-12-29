@@ -33,6 +33,7 @@ jedem installierten MatLauncher ab der Version, die das kann. `desktop.yml` igno
      "repository": "Real-TTX/ThixNeu",
      "windows": { "executable": "ThixNeu.exe", "uninstallKey": "ThixNeu", "quietArguments": "--update" },
      "mac": { "bundle": "ThixNeu.app", "bundleId": "info.schmoldt.thixneu" },
+     "linux": { "executable": "ThixNeu" },
      "cloudApp": "neu",
      "screenshots": [
        { "url": "https://raw.githubusercontent.com/Real-TTX/ThixNeu/main/docs/images/main-light.png", "caption": "Was man sieht" }

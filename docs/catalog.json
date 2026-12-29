@@ -1,6 +1,6 @@
 {
   "format": 1,
-  "updatedAt": "2026-12-26T11:14:53Z",
+  "updatedAt": "2026-12-28T23:57:02Z",
   "launcher": {
     "name": "MatLauncher",
     "repository": "Real-TTX/MatLauncher",
@@ -314,6 +314,9 @@
         "bundle": "KommasKorrektus.app",
         "bundleId": "info.schmoldt.kommaskorrektus"
       },
+      "linux": {
+        "executable": "KommasKorrektus"
+      },
       "cloud": true,
       "cloudApp": "komma",
       "features": [
@@ -387,6 +390,9 @@
       "mac": {
         "bundle": "MatBill.app",
         "bundleId": "info.schmoldt.matbill.desktop"
+      },
+      "linux": {
+        "executable": "MatBill"
       },
       "cloud": true,
       "cloudApp": "bill",
@@ -462,6 +468,9 @@
         "bundle": "MatBu.app",
         "bundleId": "info.schmoldt.matbu.desktop"
       },
+      "linux": {
+        "executable": "MatBu"
+      },
       "cloud": false,
       "features": [],
       "screenshots": [
@@ -529,6 +538,9 @@
         "bundle": "MatCan.app",
         "bundleId": "info.schmoldt.matcan.desktop"
       },
+      "linux": {
+        "executable": "MatCan"
+      },
       "cloud": false,
       "features": [],
       "screenshots": [
@@ -583,6 +595,9 @@
       "mac": {
         "bundle": "MatDesk.app",
         "bundleId": "info.schmoldt.matdesk.desktop"
+      },
+      "linux": {
+        "executable": "MatDesk"
       },
       "cloud": true,
       "cloudApp": "desk",
@@ -657,6 +672,9 @@
         "bundle": "MatDo.app",
         "bundleId": "info.schmoldt.matdo.desktop"
       },
+      "linux": {
+        "executable": "MatDo"
+      },
       "cloud": true,
       "cloudApp": "do",
       "features": [
@@ -729,6 +747,9 @@
       "mac": {
         "bundle": "MatDrive.app",
         "bundleId": "info.schmoldt.matdrive.desktop"
+      },
+      "linux": {
+        "executable": "MatDrive"
       },
       "cloud": true,
       "cloudApp": "drive",
@@ -806,6 +827,9 @@
       "mac": {
         "bundle": "MatGate.app",
         "bundleId": "info.schmoldt.matgate.desktop"
+      },
+      "linux": {
+        "executable": "MatGate"
       },
       "cloud": true,
       "cloudApp": "gate",
@@ -888,6 +912,9 @@
         "bundle": "MatNote.app",
         "bundleId": "info.schmoldt.matnote.desktop"
       },
+      "linux": {
+        "executable": "MatNote"
+      },
       "cloud": true,
       "cloudApp": "note",
       "features": [
@@ -957,6 +984,9 @@
         "bundle": "MatPaper.app",
         "bundleId": "info.schmoldt.matpaper.desktop"
       },
+      "linux": {
+        "executable": "MatPaper"
+      },
       "cloud": true,
       "cloudApp": "paper",
       "features": [
@@ -1025,6 +1055,9 @@
       "mac": {
         "bundle": "MatPhoto.app",
         "bundleId": "info.schmoldt.matphoto.desktop"
+      },
+      "linux": {
+        "executable": "MatPhoto"
       },
       "cloud": true,
       "cloudApp": "photo",
@@ -1097,6 +1130,9 @@
         "bundle": "MatPixel.app",
         "bundleId": "info.schmoldt.matpixel.desktop"
       },
+      "linux": {
+        "executable": "MatPixel"
+      },
       "cloud": false,
       "features": [],
       "screenshots": [
@@ -1154,6 +1190,9 @@
       "mac": {
         "bundle": "MatTalk.app",
         "bundleId": "info.schmoldt.mattalk.desktop"
+      },
+      "linux": {
+        "executable": "MatTalk"
       },
       "leaveAloneWhileRunning": true,
       "cloud": true,
@@ -1220,6 +1259,9 @@
       "mac": {
         "bundle": "TapSale.app",
         "bundleId": "info.schmoldt.tapsale.desktop"
+      },
+      "linux": {
+        "executable": "TapSale"
       },
       "cloud": true,
       "cloudApp": "tapsale",
@@ -1322,6 +1364,9 @@
         "bundle": "ThixBar.app",
         "bundleId": "info.schmoldt.thixbar"
       },
+      "linux": {
+        "executable": "ThixBar"
+      },
       "cloud": true,
       "cloudApp": "bar",
       "features": [
@@ -1411,6 +1456,9 @@
         "bundle": "ThixCalc.app",
         "bundleId": "info.schmoldt.thixcalc"
       },
+      "linux": {
+        "executable": "ThixCalc"
+      },
       "cloud": true,
       "cloudApp": "calc",
       "features": [
@@ -1480,6 +1528,9 @@
         "bundle": "ThixCalendar.app",
         "bundleId": "info.schmoldt.thixcalendar"
       },
+      "linux": {
+        "executable": "ThixCalendar"
+      },
       "cloud": true,
       "cloudApp": "calendar",
       "features": [
@@ -1548,6 +1599,9 @@
       "mac": {
         "bundle": "ThixCleaner.app",
         "bundleId": "info.schmoldt.thixcleaner"
+      },
+      "linux": {
+        "executable": "ThixCleaner"
       },
       "cloud": true,
       "cloudApp": "clean",
@@ -1621,6 +1675,9 @@
         "bundle": "ThixClip.app",
         "bundleId": "info.schmoldt.thixclip"
       },
+      "linux": {
+        "executable": "ThixClip"
+      },
       "cloud": true,
       "cloudApp": "clip",
       "features": [
@@ -1689,6 +1746,9 @@
         "bundle": "ThixContacts.app",
         "bundleId": "info.schmoldt.thixcontacts"
       },
+      "linux": {
+        "executable": "ThixContacts"
+      },
       "cloud": true,
       "cloudApp": "contacts",
       "features": [
@@ -1754,6 +1814,9 @@
         "bundle": "ThixData.app",
         "bundleId": "info.schmoldt.thixdata"
       },
+      "linux": {
+        "executable": "ThixData"
+      },
       "cloud": true,
       "cloudApp": "data",
       "features": [
@@ -1816,6 +1879,9 @@
       "mac": {
         "bundle": "ThixDock.app",
         "bundleId": "info.schmoldt.thixdock"
+      },
+      "linux": {
+        "executable": "ThixDock"
       },
       "cloud": true,
       "cloudApp": "dock",
@@ -1897,6 +1963,9 @@
       "mac": {
         "bundle": "ThixFlash.app",
         "bundleId": "info.schmoldt.thixflash"
+      },
+      "linux": {
+        "executable": "ThixFlash"
       },
       "cloud": true,
       "cloudApp": "flash",
@@ -1992,6 +2061,9 @@
         "bundle": "ThixFred.app",
         "bundleId": "info.schmoldt.thixfred"
       },
+      "linux": {
+        "executable": "ThixFred"
+      },
       "cloud": true,
       "cloudApp": "fred",
       "features": [
@@ -2066,6 +2138,9 @@
       "mac": {
         "bundle": "ThixGit.app",
         "bundleId": "info.schmoldt.thixgit"
+      },
+      "linux": {
+        "executable": "ThixGit"
       },
       "cloud": true,
       "cloudApp": "git",
@@ -2149,6 +2224,9 @@
         "bundle": "ThixGlide.app",
         "bundleId": "info.schmoldt.thixglide"
       },
+      "linux": {
+        "executable": "ThixGlide"
+      },
       "cloud": true,
       "cloudApp": "glide",
       "features": [
@@ -2220,6 +2298,9 @@
         "bundle": "ThixMail.app",
         "bundleId": "info.schmoldt.thixmail"
       },
+      "linux": {
+        "executable": "ThixMail"
+      },
       "cloud": true,
       "cloudApp": "mail",
       "features": [
@@ -2284,6 +2365,9 @@
       "mac": {
         "bundle": "ThixPdf.app",
         "bundleId": "info.schmoldt.thixpdf"
+      },
+      "linux": {
+        "executable": "ThixPdf"
       },
       "cloud": true,
       "cloudApp": "pdf",
@@ -2358,6 +2442,9 @@
       "mac": {
         "bundle": "ThixRescue.app",
         "bundleId": "info.schmoldt.thixrescue"
+      },
+      "linux": {
+        "executable": "ThixRescue"
       },
       "leaveAloneWhileRunning": true,
       "cloud": false,
@@ -2443,6 +2530,9 @@
         "bundle": "ThixScribe.app",
         "bundleId": "info.schmoldt.thixscribe"
       },
+      "linux": {
+        "executable": "ThixScribe"
+      },
       "cloud": true,
       "cloudApp": "scribe",
       "features": [
@@ -2522,6 +2612,9 @@
       "mac": {
         "bundle": "ThixSense.app",
         "bundleId": "info.schmoldt.thixsense"
+      },
+      "linux": {
+        "executable": "ThixSense"
       },
       "cloud": true,
       "cloudApp": "sense",
@@ -2607,6 +2700,9 @@
         "bundle": "ThixShot.app",
         "bundleId": "de.thixapps.thixshot"
       },
+      "linux": {
+        "executable": "ThixShot"
+      },
       "cloud": false,
       "features": [],
       "screenshots": [
@@ -2659,6 +2755,9 @@
       "mac": {
         "bundle": "ThixShow.app",
         "bundleId": "info.schmoldt.thixshow"
+      },
+      "linux": {
+        "executable": "ThixShow"
       },
       "cloud": true,
       "cloudApp": "show",
@@ -2726,6 +2825,9 @@
       "mac": {
         "bundle": "ThixShred.app",
         "bundleId": "info.schmoldt.thixshred"
+      },
+      "linux": {
+        "executable": "ThixShred"
       },
       "leaveAloneWhileRunning": true,
       "cloud": true,
@@ -2810,6 +2912,9 @@
         "bundle": "ThixSpace.app",
         "bundleId": "info.schmoldt.thixspace"
       },
+      "linux": {
+        "executable": "ThixSpace"
+      },
       "cloud": true,
       "cloudApp": "space",
       "features": [
@@ -2875,6 +2980,9 @@
         "bundle": "ThixSync.app",
         "bundleId": "info.schmoldt.thixsync"
       },
+      "linux": {
+        "executable": "ThixSync"
+      },
       "cloud": true,
       "cloudApp": "sync",
       "features": [
@@ -2935,6 +3043,9 @@
       "mac": {
         "bundle": "ThixTunnel.app",
         "bundleId": "info.schmoldt.thixtunnel"
+      },
+      "linux": {
+        "executable": "ThixTunnel"
       },
       "cloud": false,
       "features": [],
@@ -2998,6 +3109,9 @@
       "mac": {
         "bundle": "ThixWrite.app",
         "bundleId": "info.schmoldt.thixwrite"
+      },
+      "linux": {
+        "executable": "ThixWrite"
       },
       "cloud": true,
       "cloudApp": "write",

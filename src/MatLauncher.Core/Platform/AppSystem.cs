@@ -12,6 +12,12 @@ internal interface IAppSystem
     /// <summary>The launcher can install apps on this system.</summary>
     bool IsSupported { get; }
 
+    /// <summary>Linux: a running app is never ended from here, its update waits until it is closed.</summary>
+    bool NeverEndsApps => false;
+
+    /// <summary>The app exists for this system (Linux: its entry in the catalog has the part "linux").</summary>
+    bool Offers(ThixApp app) => true;
+
     /// <summary>The installation of <paramref name="app"/>, or null when it is not installed.</summary>
     InstalledApp? Detect(ThixApp app);
 
@@ -41,12 +47,13 @@ internal static class AppSystem
     private static readonly Lazy<IAppSystem> Native = new(() =>
         OperatingSystem.IsWindows() ? new WindowsAppSystem()
         : OperatingSystem.IsMacOS() ? new MacAppSystem()
+        : OperatingSystem.IsLinux() ? new LinuxAppSystem()
         : new UnsupportedAppSystem());
 
     /// <summary>Tests put a system of their own in place; null = the real one again.</summary>
     internal static void UseForTests(IAppSystem? system) => _forTests = system;
 
-    /// <summary>Linux and the rest: the launcher shows the apps, but installs nothing.</summary>
+    /// <summary>Any other system: the launcher shows the apps, but installs nothing.</summary>
     private sealed class UnsupportedAppSystem : IAppSystem
     {
         public bool IsSupported => false;

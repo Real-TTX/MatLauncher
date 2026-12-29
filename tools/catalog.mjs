@@ -23,7 +23,7 @@ const features = {
   mcp: { name: 'MCP', description: 'KI-Assistenten können die App über das Model Context Protocol nutzen' },
 };
 const order = ['id', 'shortName', 'name', 'tagline', 'description', 'category', 'relevance', 'keywords', 'accent', 'added', 'retired', 'symbol',
-  'repository', 'manifest', 'icon', 'iconSha256', 'project', 'windows', 'mac', 'leaveAloneWhileRunning', 'cloud', 'cloudApp', 'features', 'screenshots'];
+  'repository', 'manifest', 'icon', 'iconSha256', 'project', 'windows', 'mac', 'linux', 'leaveAloneWhileRunning', 'cloud', 'cloudApp', 'features', 'screenshots'];
 
 const text = readFileSync(file, 'utf8').replace(/\r\n/g, '\n');
 const catalog = JSON.parse(text);

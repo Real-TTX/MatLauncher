@@ -215,8 +215,65 @@ jobs:
           retention-days: 14
           if-no-files-found: ignore
 
+  linux:
+    needs: version
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: ${{ env.DOTNET_VERSION }}
+
+      - name: Restore
+        run: dotnet restore tests/MatLauncher.Tests/MatLauncher.Tests.csproj
+
+      - name: Build
+        run: dotnet build tests/MatLauncher.Tests/MatLauncher.Tests.csproj -c Release --no-restore ${{ needs.version.outputs.props }}
+
+      # A test that hangs is stopped after 4 minutes and named (blame), the step never waits for GitHub's six hours.
+      - name: Test
+        timeout-minutes: 15
+        run: dotnet test tests/MatLauncher.Tests/MatLauncher.Tests.csproj -c Release --no-build --logger GitHubActions --blame-hang-timeout 4m --blame-hang-dump-type none
+        env:
+          MATLAUNCHER_SCREENSHOTS: ${{ github.workspace }}/screenshots
+
+      - name: Publish and package (x64)
+        if: ${{ !cancelled() }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          dotnet publish src/MatLauncher/MatLauncher.csproj -c Release -r linux-x64 --self-contained -o publish/linux-x64 ${{ needs.version.outputs.props }}
+          bash scripts/package-linux.sh publish/linux-x64 linux-x64 "${{ needs.version.outputs.version }}" artifacts
+
+      # installs the package in an empty home folder, starts the app on a virtual screen and removes it again
+      - name: Install, start and remove
+        if: ${{ !cancelled() }}
+        timeout-minutes: 5
+        shell: bash
+        run: |
+          set -euo pipefail
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq xvfb dbus-x11 x11-utils imagemagick desktop-file-utils libsecret-1-0 > /dev/null
+          bash scripts/smoke-linux.sh "$(ls artifacts/*-linux-x64.tar.gz)" screenshots/start
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: linux
+          path: artifacts/
+          retention-days: 2
+
+      # Also after a failed test: the last picture written shows where a stuck snapshot stood.
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: screenshots-linux
+          path: screenshots/
+          retention-days: 14
+          if-no-files-found: ignore
+
   publish:
-    needs: [version, windows, macos]
+    needs: [version, windows, macos, linux]
     runs-on: ubuntu-latest
     steps:
       # installer.json: the install options (SETUP-08) go into the manifest as "installer" (ThixInstall)
@@ -234,6 +291,11 @@ jobs:
       - uses: actions/download-artifact@v4
         with:
           name: macos
+          path: artifacts
+
+      - uses: actions/download-artifact@v4
+        with:
+          name: linux
           path: artifacts
 
       # The manifest the installed launcher reads for its update check (UpdateService): "setup"/"sha256" for Windows,
@@ -267,6 +329,17 @@ jobs:
           cat matlauncher-update.json
           ls -l
 
+      - name: Add the Linux package to the manifest
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd artifacts
+          package=$(ls *-linux-x64.tar.gz)
+          for manifest in *-update.json; do
+            jq --arg file "$package" --arg sha "$(sha256sum "$package" | cut -d' ' -f1)" '.packages["linux-x64"] = { file: $file, sha256: $sha }' "$manifest" > manifest.tmp
+            mv manifest.tmp "$manifest"
+          done
+
       - uses: actions/upload-artifact@v4
         with:
           name: MatLauncher-${{ needs.version.outputs.version }}
@@ -291,7 +364,7 @@ jobs:
             gh release create "$tag" --target "$GITHUB_SHA" --title "$title" $prerelease \
               --notes "Neuester Build des Kanals ${channel}. Windows: MatLauncherSetup.exe installiert oder aktualisiert MatLauncher. macOS: MatLauncher-macOS-arm64.dmg (Apple Silicon) bzw. -x64.dmg (Intel) öffnen und MatLauncher in „Programme“ ziehen. Installierte Versionen aktualisieren sich von hier aus selbst."
           fi
-          gh release upload "$tag" artifacts/MatLauncherSetup.exe artifacts/MatLauncher-macOS-*.zip artifacts/MatLauncher-macOS-*.dmg --clobber
+          gh release upload "$tag" artifacts/MatLauncherSetup.exe artifacts/MatLauncher-macOS-*.zip artifacts/MatLauncher-macOS-*.dmg artifacts/*-linux-x64.tar.gz --clobber
           gh release upload "$tag" artifacts/matlauncher-update.json artifacts/thixlauncher-update.json --clobber
           gh release edit "$tag" --title "$title – $version"
           echo "Published $version to $tag"

@@ -108,6 +108,7 @@ internal static partial class CatalogFile
         var fields = new Fields();
         var windows = Part(entry, "windows");
         var mac = Part(entry, "mac");
+        var linux = Part(entry, "linux");
         var repository = fields.Take(entry, "repository", RepositoryPattern());
         var manifest = (Text(entry, "manifest") ?? "").Split('/')[^1];
         if (!ManifestPattern().IsMatch(manifest) || ManifestUrl(repository, manifest) != Text(entry, "manifest"))
@@ -136,6 +137,7 @@ internal static partial class CatalogFile
             WindowsQuietInstallArguments = fields.Optional(windows, "quietArguments", PersonalAppRules.QuietArgumentsPattern()),
             MacBundleName = fields.Take(mac, "bundle", BundlePattern()),
             MacBundleId = fields.Take(mac, "bundleId", BundleIdPattern()),
+            LinuxExecutable = fields.Optional(linux, "executable", PlainPattern()),
             IsLeftAloneWhileRunning = IsTrue(entry, "leaveAloneWhileRunning"),
             CloudApp = cloudApp,
             Features = Features(entry, cloudApp is not null),

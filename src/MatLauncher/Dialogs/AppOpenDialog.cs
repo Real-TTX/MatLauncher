@@ -1,3 +1,4 @@
+using MatLauncher.Core.Business;
 using Avalonia;
 using Avalonia.Automation;
 using Avalonia.Controls;
@@ -42,10 +43,12 @@ public sealed class AppOpenDialog : MatWindow
         ShowInTaskbar = false;
         this.Use(BackgroundProperty, "Mat.Surface");
 
-        CanQuit = !app.IsLeftAloneWhileRunning;
+        CanQuit = !AppService.IsNeverEnded(app);
         MessageText = CanQuit
             ? F("Ein Update würde {0} beenden. Du kannst es aktualisieren lassen, sobald du {0} schließt – oder jetzt beenden und aktualisieren; was in {0} nicht gespeichert ist, geht dabei verloren.",
                 "An update would quit {0}. You can let it update as soon as you close {0} – or quit and update it now; whatever is not saved in {0} is lost.", app.Name)
+            : !app.IsLeftAloneWhileRunning
+            ? F("{0} wird aktualisiert, sobald du es schließt.", "{0} is updated as soon as you close it.", app.Name)
             : F("{0} läuft gerade – ein laufender Auftrag würde abbrechen. Es wird aktualisiert, sobald du {0} schließt.",
                 "{0} is running – a running job would stop. It is updated as soon as you close {0}.", app.Name);
 
