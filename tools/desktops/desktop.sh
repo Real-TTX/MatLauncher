@@ -37,6 +37,7 @@ auth="$(ls "$XDG_RUNTIME_DIR"/.mutter-Xwaylandauth.* "$XDG_RUNTIME_DIR"/xauth_* 
 dbus-update-activation-environment DISPLAY WAYLAND_DISPLAY XAUTHORITY XDG_CURRENT_DESKTOP XDG_SESSION_TYPE XDG_RUNTIME_DIR
 if [ "$kind" = gnome ]; then
   /usr/libexec/gsd-xsettings > /dev/null 2>&1 &
+  printf desk | gnome-keyring-daemon --replace --unlock --components=secrets > /dev/null 2>&1 # open, as after a sign-in with the password: else GNOME asks for a new one
   [ "$scale" = 1 ] || gdctl set --logical-monitor --primary --scale "$scale" --monitor Meta-0
   sleep 3; timeout 10 gdbus call --session --dest org.gnome.Shell --object-path /org/gnome/Shell --method org.gnome.Shell.Eval 'Main.overview.hide()' > /dev/null
 else
@@ -83,6 +84,7 @@ for app in $APPS; do
   windows="$(timeout 10 wmctrl -lG | awk '{ printf "%sx%s \"%s %s %s\"  ", $5, $6, $8, $9, $10 }')"
   echo "$exe $version: $windows tray: $(items)"
   kill -0 $pid 2>/dev/null || fail "$exe does not run any more"
+  [ -n "$windows" ] || fail "$exe shows no window"
   grep -m3 -iE "exception|unhandled" "$out/$exe.txt" && fail "$exe wrote an exception"
   before=$(pgrep -fc "^$home/"); start=$(date +%s%N); setsid timeout 25 "$home/$exe" > "$out/$exe-second.txt" 2>&1; code=$?; after=$(pgrep -fc "^$home/")
   echo "$exe: a second start ends with $code after $(( ($(date +%s%N) - start) / 1000000 )) ms, $after running"
