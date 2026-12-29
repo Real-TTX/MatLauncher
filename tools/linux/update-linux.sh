@@ -33,9 +33,11 @@ old="$(version)"
 [ -n "$old" ] || { echo "::error::$exe: no version in the installed package"; exit 1; }
 openbox > /dev/null 2>&1 &
 sleep 1
+options=(--automatic-updates=yes)
+[ "$exe" != ThixMail ] || options+=(--minimize-to-tray=no) # else closing its window only hides it, and it installs an update when it ends
 case "$exe" in
   MatBu|MatCan) ;; # on without a word, and no such option
-  *) timeout 60 "$program" --configure --automatic-updates=yes > "$out/$exe-configure.txt" 2>&1 || { echo "::warning::$exe --configure ended with $?"; cat "$out/$exe-configure.txt"; } ;;
+  *) timeout 60 "$program" --configure "${options[@]}" > "$out/$exe-configure.txt" 2>&1 || { echo "::warning::$exe --configure ended with $?"; cat "$out/$exe-configure.txt"; } ;;
 esac
 [ -z "$(running)" ] || { echo "::error::$exe still runs after --configure"; exit 1; }
 
