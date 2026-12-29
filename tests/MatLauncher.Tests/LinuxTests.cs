@@ -102,6 +102,43 @@ public sealed class LinuxTests
         Directory.Delete(home, recursive: true);
     }
 
+    /// <summary>On every desktop with a keyring the first secret failed: the folder for the file that a computer without one gets was not there (29 December 2026). MATLAUNCHER_KEYRING=1 (CI): there is a keyring.</summary>
+    [Fact]
+    public void The_first_secret_of_a_computer_goes_into_its_keyring_or_into_a_file_of_the_user()
+    {
+        if (!OperatingSystem.IsLinux())
+        {
+            return;
+        }
+
+        const string Service = "MatLauncher test", Secret = "Käse & Brötchen";
+        var (before, data) = (Environment.GetEnvironmentVariable("XDG_DATA_HOME"), Directory.CreateTempSubdirectory("matlauncher-secret").FullName);
+        Environment.SetEnvironmentVariable("XDG_DATA_HOME", data);
+        try
+        {
+            LinuxApp.SaveSecret(Service, "anna", Secret);
+            Assert.Equal(Secret, LinuxApp.ReadSecret(Service, "anna"));
+            var files = Directory.GetFiles(data, "*", SearchOption.AllDirectories);
+            foreach (var file in files)
+            {
+                Assert.Equal(UnixFileMode.UserRead | UnixFileMode.UserWrite, File.GetUnixFileMode(file));
+            }
+
+            if (Environment.GetEnvironmentVariable("MATLAUNCHER_KEYRING") == "1")
+            {
+                Assert.Empty(files);
+            }
+
+            LinuxApp.DeleteSecret(Service, "anna");
+            Assert.Null(LinuxApp.ReadSecret(Service, "anna"));
+        }
+        finally
+        {
+            Environment.SetEnvironmentVariable("XDG_DATA_HOME", before);
+            Directory.Delete(data, recursive: true);
+        }
+    }
+
     private static void Run(string home, string program, params string[] arguments)
     {
         var start = new ProcessStartInfo(program, arguments) { UseShellExecute = false, RedirectStandardError = true, RedirectStandardOutput = true };

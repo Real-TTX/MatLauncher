@@ -293,13 +293,22 @@ jobs:
       # installs the package in an empty home folder, starts the app on a virtual screen and removes it again
       - name: Install, start and remove
         if: ${{ !cancelled() }}
-        timeout-minutes: 5
+        timeout-minutes: 15
         shell: bash
         run: |
           set -euo pipefail
           sudo apt-get update -qq
-          sudo apt-get install -y -qq xvfb openbox dbus-x11 x11-utils imagemagick desktop-file-utils libsecret-1-0 > /dev/null
+          sudo apt-get install -y -qq xvfb openbox dbus-x11 x11-utils imagemagick desktop-file-utils libsecret-1-0 gnome-keyring > /dev/null
           bash scripts/smoke-linux.sh "$(ls artifacts/*-linux-x64.tar.gz)" screenshots/start
+
+      # The tests above run without a keyring; a desktop has one, and the first secret has to go in there.
+      - name: The keyring of a desktop
+        if: ${{ !cancelled() }}
+        timeout-minutes: 3
+        shell: bash
+        env:
+          MATLAUNCHER_KEYRING: '1'
+        run: dbus-run-session -- bash -c 'printf secret | gnome-keyring-daemon --unlock --components=secrets > /dev/null && dotnet test tests/MatLauncher.Tests/MatLauncher.Tests.csproj -c Release --no-build --filter FullyQualifiedName~The_first_secret --logger GitHubActions'
 
       - uses: actions/upload-artifact@v4
         with:

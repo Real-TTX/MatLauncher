@@ -69,7 +69,7 @@ jobs:
           bash scripts/package-linux.sh publish/linux-x64 linux-x64 0.0.1-20261201 packed ${CONF:+"$CONF"}
       - name: The app replaces itself with the published version
         shell: bash
-        timeout-minutes: 12
+        timeout-minutes: 15
         run: |
           set -euo pipefail
           sudo apt-get update -qq

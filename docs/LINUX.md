@@ -52,17 +52,42 @@ jedem Update.
 | `LinuxShares.cs` | Netzwerkfreigaben: eingehängte und die der Dateiverwaltung (GVfs) | – |
 | `LinuxWebView.cs` | Webseiten im Fenster | `libwebkit2gtk-4.1-0` |
 | `LinuxDisks.cs` | Datenträger: Liste, Schutz der Systemplatte, Zugriff über `pkexec` | `lsblk`, Polkit |
-| `LinuxDesk.cs` | X11: globale Tastenkürzel, Zwischenablage, Fenster | libX11, libXtst |
+| `LinuxDesk.cs` | X11: globale Tastenkürzel, Zwischenablage (auch Dateien), Fenster | libX11, libXtst |
+| `LinuxShortcut.cs` | Wayland: der Desktop hält das Tastenkürzel (Portal `GlobalShortcuts`) | GNOME ab 48 oder Plasma ab 5.27, NuGet `Tmds.DBus.Protocol` |
+| `LinuxClipboard.cs` | Wayland: die Zwischenablage für ein Programm im Hintergrund (`ext-data-control`, auf älteren Desktops `wlr-data-control`) | Plasma, Sway, Hyprland oder COSMIC; `LinuxDesk.cs` |
 | `package-linux.sh`, `install.sh`, `smoke-linux.sh` | Paket bauen, installieren, in der CI starten | – |
 
 **Nur hier ändern**, dann in die Apps kopieren: `node tools/linux/copy.mjs ../ThixClip ../MatPaperDesktop …` (`--check` nennt nur die Abweichungen).
 Was einer App eigen ist, steht in ihrer `scripts/linux-app.conf`.
 
+## Tastatur, Dateien, Schlüsselbund, Tray
+
+- **Zeichen einer Taste:** Avalonia nennt unter X11 bei ü ö ä ß @ € kein Zeichen in `KeyDown`, es kommt erst als Text, und nur, wenn niemand die Taste
+  vorher nimmt. Eine App, die Tasten weiterreicht (MatGate, MatDesk), wartet deshalb auf den Text (`SessionView.Keys`).
+- **Dateien aus der Dateiverwaltung:** Avalonia nimmt unter X11 keine an. `MatFileDrop` (MatDesktop) holt das nach: jedes `MatWindow` hat es, ein
+  einfaches `Window` ruft `MatFileDrop.Take(this)` auf. Aus einer App heraus geht es nicht.
+- **Dateien in die Zwischenablage:** mit `LinuxDesk.WriteFiles`, nicht mit Avalonia (dort kommt die Liste leer an).
+- **Schlüsselbund:** nur über `LinuxApp.SaveSecret`, `ReadSecret`, `DeleteSecret`. Ein Desktop hat einen, ein Testrechner meist nicht: beides prüfen.
+- **Einzelstart und Tray:** `MatSingleInstance` statt eines `Mutex` (der gilt nur je Kernel-Sitzung, ein zweites Programm liefe daneben) und `MatTray`, oder
+  `MatTrayHost.Watch` für ein eigenes Symbol: startet die Leiste neu, meldet es sich wieder an.
+
+## Schrift, Fokus, Zeichnen
+
+- **Schrift:** jede App startet mit `.UseMatFonts()` nach `.UsePlatformDetect()` (MatDesktop). Ohne das nimmt Avalonia auf vielen Desktops die erste
+  Schrift des Alphabets, und Code hat keine feste Breite.
+- **Text, den eine App selbst zeichnet** (SkiaSharp: Druck, PDF, Etiketten): `SKTypeface.Default` kann unter Linux leer sein, der Text fehlt dann ganz.
+  Also `MatFonts.Sans` / `MatFonts.Mono` nehmen, in einer Bibliothek ohne Oberfläche `SKFontManager.Default.MatchCharacter('a')`.
+- **Fenster ohne Fokus:** `ShowActivated = false` reicht unter Linux nicht. Ein `MatWindow` erledigt es selbst, ein einfaches `Window` braucht
+  `MatWindow.TakeNoFocus(this)`, bevor es sich zeigt.
+- **Fenster, das sich beim Verlassen schließt:** erst nach 250 ms prüfen, ob es wirklich ohne Fokus ist. X11 meldet den Wechsel spät.
+
 ## Grenzen
 
-- **Wayland:** ein Programm darf dort weder Tasten anderer Programme abfangen noch Eingaben senden. Das globale Tastenkürzel und das direkte
-  Einfügen von ThixClip und ThixFred gehen deshalb nur in einer X11-Sitzung, ThixGlide läuft nur dort. ThixShot fragt den Desktop nach dem Bild
-  (Portal), Bildschirmvideos gehen nur unter X11.
+- **Wayland:** ein Programm darf dort weder Tasten anderer Programme abfangen noch Eingaben senden. Das Tastenkürzel von ThixFred und ThixClip hält
+  deshalb der Desktop und fragt einmal danach (`LinuxShortcut`); auf Desktops ohne dieses Portal legt man es in deren Einstellungen an. Kopien
+  anderer Programme sieht ein X11-Programm unter GNOME immer, sonst nur, solange es vorn ist; dort hört ThixClip mit `LinuxClipboard` zu. Das direkte
+  Einfügen von ThixClip geht nur in einer X11-Sitzung, ThixGlide läuft nur dort. ThixShot fragt den Desktop nach dem Bild (Portal), Bildschirmvideos
+  gehen nur unter X11.
 - **Desktops ohne Symbolbereich** (GNOME ohne Erweiterung, z. B. Fedora und Debian): eine App mit „Anwendung ins Tray minimieren“ läuft nach dem
   Schließen ohne Symbol weiter. Ein neuer Start holt ihr Fenster zurück; ohne diese Einstellung beendet das Schließen sie, und ihr Update kommt dran.
 - **MatPhoto:** Videos zeigen nur ihr Vorschaubild; die eigenen Video-Bibliotheken gibt es für Windows und macOS.
