@@ -52,6 +52,7 @@ jedem Update.
 | `LinuxShares.cs` | Netzwerkfreigaben: eingehängte und die der Dateiverwaltung (GVfs) | – |
 | `LinuxWebView.cs` | Webseiten im Fenster | `libwebkit2gtk-4.1-0` |
 | `LinuxDisks.cs` | Datenträger: Liste, Schutz der Systemplatte, Zugriff über `pkexec` | `lsblk`, Polkit |
+| `LinuxFiles.cs` | temporäre Ordner je Benutzer; Dateien und fertige Mails für andere Programme | xdg-utils |
 | `LinuxDesk.cs` | X11: globale Tastenkürzel, Zwischenablage (auch Dateien), Fenster | libX11, libXtst |
 | `LinuxShortcut.cs` | Wayland: der Desktop hält das Tastenkürzel (Portal `GlobalShortcuts`) | GNOME ab 48 oder Plasma ab 5.27, NuGet `Tmds.DBus.Protocol` |
 | `LinuxClipboard.cs` | Wayland: die Zwischenablage für ein Programm im Hintergrund (`ext-data-control`, auf älteren Desktops `wlr-data-control`) | Plasma, Sway, Hyprland oder COSMIC; `LinuxDesk.cs` |
@@ -71,6 +72,18 @@ Was einer App eigen ist, steht in ihrer `scripts/linux-app.conf`.
 - **Schlüsselbund:** nur über `LinuxApp.SaveSecret`, `ReadSecret`, `DeleteSecret`. Ein Desktop hat einen, ein Testrechner meist nicht: beides prüfen.
 - **Einzelstart und Tray:** `MatSingleInstance` statt eines `Mutex` (der gilt nur je Kernel-Sitzung, ein zweites Programm liefe daneben) und `MatTray`, oder
   `MatTrayHost.Watch` für ein eigenes Symbol: startet die Leiste neu, meldet es sich wieder an.
+
+## Andere Programme, andere Benutzer
+
+- **Temporäre Dateien:** `/tmp` gehört allen Benutzern. Ein fester Name dort gehört dem, der ihn zuerst anlegt: beim zweiten startet die App womöglich nicht, und jeder
+  kann hineinsehen. Also `LinuxFiles.TemporaryFolder("ThixData")` oder `Directory.CreateTempSubdirectory`, nie `Path.Combine(Path.GetTempPath(), "ThixData")`.
+- **Dateien öffnen:** Programme aus dem Snap Store, unter Ubuntu Firefox und Thunderbird, sehen weder `/tmp` noch versteckte Ordner. `LinuxFiles.Open` statt
+  `xdg-open` legt ihnen eine Kopie in ihren eigenen Ordner.
+- **Fertige Mails:** `LinuxFiles.OpenMail`. Thunderbird nimmt die `.eml` mit `X-Unsent`, verliert aber einen Anhang aus `xdg-email`. Evolution und KMail nehmen
+  `xdg-email`; Evolution zeigt bei der `.eml` nichts an. Mit diesen dreien geprüft.
+- **Kennwort (`pkexec`):** es endet mit dem Thread, der es gestartet hat, auch mitten in der Eingabe, und Threads des Pools enden nach 20 Sekunden ohne Arbeit. Also
+  über `LinuxDisks` starten oder in einem eigenen Thread, der darauf wartet (ThixGit, `GitService.InstallPackageAsync`).
+- **Fehlt ein Programm** (Git, Docker), nennt die App den Weg für dieses System, am besten als Knopf.
 
 ## Schrift, Fokus, Zeichnen
 
@@ -113,7 +126,7 @@ GitHub und die Paketquellen von Ubuntu hängen ab und zu, ein neuer Versuch geht
 `retry 120 gh release upload …`, `create_release …`, `install_packages …`. Ein Lauf zeigt einen verlorenen Versuch als Warnung. `v<version>` bleibt ein Entwurf, bis
 alle Dateien da sind; wer den Lauf wiederholt, setzt ihn fort. In einem neuen Ablauf also nie `gh release create`, `gh release upload` oder `apt-get` allein aufrufen.
 
-Drei Prüfungen von Hand, mit den veröffentlichten Paketen:
+Vier Prüfungen von Hand, mit den veröffentlichten Paketen:
 
 - `gh workflow run desktop.yml -f verify_linux=true`: der MatLauncher installiert und entfernt jede App des Stores.
 - `gh workflow run verify-updates.yml -f apps='[{"repo":"ThixClip"}]'`: die App ersetzt ihre Version 0.0.1 selbst durch die veröffentlichte, und die läuft.
@@ -121,3 +134,5 @@ Drei Prüfungen von Hand, mit den veröffentlichten Paketen:
 - `gh workflow run verify-desktops.yml`: alle Apps auf einem echten GNOME und KDE Plasma ohne Bildschirm (`tools/desktops`). Jede muss ihr Fenster zeigen, einen
   zweiten Start an die erste abgeben und ihr Tray-Symbol nach einem Neustart der Leiste zurückbekommen. Die Bilder liegen drei Tage bei dem Lauf: ansehen.
   Einzelne Apps und 200 %: `-f apps="ThixClip MatPaper" -f scales="1 2"`.
+- `gh workflow run verify-desktops.yml -f desktops=none -f distributions="fedora:latest debian:13 opensuse/tumbleweed archlinux"`: jede App mit den Bibliotheken und
+  Schriften anderer Distributionen installieren, starten und entfernen. Am 29.12.2026 liefen alle auf Fedora 45, Debian 12 und 13, openSUSE Tumbleweed und Arch.
