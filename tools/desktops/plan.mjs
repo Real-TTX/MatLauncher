@@ -1,5 +1,6 @@
 // plan.mjs: the jobs of .github/workflows/verify-desktops.yml, one line for $GITHUB_OUTPUT. Every app of the catalog with a Linux package and the launcher itself, or
-// the programs named in APPS (separated by spaces), eight per job, on each desktop of DESKTOPS at each scale of SCALES. An app is "<program>=<repository>".
+// the programs named in APPS (separated by spaces), eight per job, on each desktop of DESKTOPS at each scale of SCALES; all of them in one job per image of DISTRIBUTIONS.
+// An app is "<program>=<repository>".
 import { readFileSync } from 'node:fs';
 
 const words = name => (process.env[name] ?? '').split(/[\s,]+/).filter(Boolean);
@@ -25,3 +26,4 @@ for (const scale of words('SCALES')) {
 }
 
 console.log(`jobs=${JSON.stringify(jobs)}`);
+console.log(`distributions=${JSON.stringify(words('DISTRIBUTIONS').map(image => ({ image, apps: chosen.join(' ') })))}`);

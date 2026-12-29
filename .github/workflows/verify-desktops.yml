@@ -5,6 +5,9 @@ name: verify-desktops
 # The pictures (artifacts "desktop-…", 3 days) are there to be looked at. Nothing is published.
 #   gh workflow run verify-desktops.yml                                                    every app of the catalog, about 6 minutes
 #   gh workflow run verify-desktops.yml -f apps="ThixClip MatPaper" -f scales="1 2"        two of them, at 100 % and 200 %
+#   gh workflow run verify-desktops.yml -f desktops= -f distributions="fedora:latest debian:13 opensuse/tumbleweed archlinux"
+#                                                                                          no desktop, but every app installed and started with the libraries and
+#                                                                                          fonts of other distributions (tools/desktops/distribution.sh)
 
 on:
   workflow_dispatch:
@@ -21,6 +24,10 @@ on:
         description: 'Scales of the screen: 1, 2'
         required: false
         default: '1'
+      distributions:
+        description: 'Images of distributions, e.g. fedora:latest debian:13'
+        required: false
+        default: ''
 
 permissions:
   contents: read
@@ -31,6 +38,7 @@ jobs:
     timeout-minutes: 5
     outputs:
       jobs: ${{ steps.plan.outputs.jobs }}
+      distributions: ${{ steps.plan.outputs.distributions }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -40,11 +48,13 @@ jobs:
           APPS: ${{ inputs.apps }}
           DESKTOPS: ${{ inputs.desktops }}
           SCALES: ${{ inputs.scales }}
+          DISTRIBUTIONS: ${{ inputs.distributions }}
         run: node tools/desktops/plan.mjs >> "$GITHUB_OUTPUT"
 
   desktop:
     name: ${{ matrix.desktop }} ${{ matrix.scale }} part ${{ matrix.part }}
     needs: plan
+    if: needs.plan.outputs.jobs != '[]'
     runs-on: ubuntu-latest
     timeout-minutes: 30
     strategy:
@@ -83,5 +93,43 @@ jobs:
         if: always()
         with:
           name: desktop-${{ matrix.desktop }}-${{ matrix.scale }}-${{ matrix.part }}
+          path: out/
+          retention-days: 3
+
+  distribution:
+    name: ${{ matrix.image }}
+    needs: plan
+    if: needs.plan.outputs.distributions != '[]'
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        include: ${{ fromJSON(needs.plan.outputs.distributions) }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: The packages
+        shell: bash
+        timeout-minutes: 14
+        env:
+          APPS: ${{ matrix.apps }}
+        run: |
+          set -euo pipefail
+          mkdir packages out
+          for app in $APPS; do
+            file="${app%%=*}-linux-x64.tar.gz"
+            curl -sfL --retry 3 --max-time 180 -o "packages/$file" "https://github.com/${app#*=}/releases/download/release-channel/$file"
+          done
+          du -sh packages
+      - name: The apps in ${{ matrix.image }}
+        shell: bash
+        timeout-minutes: 30
+        run: docker run --rm -v "$PWD:/src:ro" -v "$PWD/packages:/packages:ro" -v "$PWD/out:/out" "${{ matrix.image }}" bash /src/tools/desktops/distribution.sh
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: distribution-${{ strategy.job-index }}
           path: out/
           retention-days: 3
