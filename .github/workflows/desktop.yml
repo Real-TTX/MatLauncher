@@ -67,10 +67,11 @@ jobs:
         with:
           dotnet-version: ${{ env.DOTNET_VERSION }}
       - name: Verify release hashes and the Windows install lifecycle
+        timeout-minutes: 15
         env:
           MATLAUNCHER_LIVE_THIXSHOT: '1'
           MATLAUNCHER_DATA_DIR: ${{ runner.temp }}/matlauncher-live
-        run: dotnet test tests/MatLauncher.Tests/MatLauncher.Tests.csproj -c Release --filter FullyQualifiedName~ThixShotPackageTests --logger "console;verbosity=detailed"
+        run: dotnet test tests/MatLauncher.Tests/MatLauncher.Tests.csproj -c Release --filter FullyQualifiedName~ThixShotPackageTests --logger "console;verbosity=detailed" --blame-hang-timeout 8m
 
   # The published packages, installed by the launcher's own code (LinuxStoreTests). Four computers share the apps; a display and a session bus as on a desktop.
   verify-linux:
@@ -91,6 +92,7 @@ jobs:
         with:
           dotnet-version: ${{ env.DOTNET_VERSION }}
       - name: Install and remove the apps of the store
+        timeout-minutes: 25
         shell: bash
         env:
           MATLAUNCHER_LIVE_LINUX: ${{ matrix.part }}/4
@@ -98,7 +100,7 @@ jobs:
           set -euo pipefail
           . scripts/ci-retry.sh   # install_packages
           install_packages xvfb dbus-x11 desktop-file-utils libsecret-1-0
-          xvfb-run -a dbus-run-session -- dotnet test tests/MatLauncher.Tests/MatLauncher.Tests.csproj -c Release --filter FullyQualifiedName~LinuxStoreTests --logger "console;verbosity=detailed"
+          xvfb-run -a dbus-run-session -- dotnet test tests/MatLauncher.Tests/MatLauncher.Tests.csproj -c Release --filter FullyQualifiedName~LinuxStoreTests --logger "console;verbosity=detailed" --blame-hang-timeout 8m
 
   version:
     if: github.event_name != 'workflow_dispatch' || !(inputs.verify_thixshot || inputs.verify_linux)
@@ -308,7 +310,7 @@ jobs:
         shell: bash
         env:
           MATLAUNCHER_KEYRING: '1'
-        run: dbus-run-session -- bash -c 'printf secret | gnome-keyring-daemon --unlock --components=secrets > /dev/null && dotnet test tests/MatLauncher.Tests/MatLauncher.Tests.csproj -c Release --no-build --filter FullyQualifiedName~The_first_secret --logger GitHubActions'
+        run: dbus-run-session -- bash -c 'printf secret | gnome-keyring-daemon --unlock --components=secrets > /dev/null && dotnet test tests/MatLauncher.Tests/MatLauncher.Tests.csproj -c Release --no-build --filter FullyQualifiedName~The_first_secret --logger GitHubActions --blame-hang-timeout 2m'
 
       - uses: actions/upload-artifact@v4
         with:

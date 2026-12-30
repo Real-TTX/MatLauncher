@@ -415,6 +415,7 @@ docs/PERSONAL-APPS.md     the binding interfaces of the personal apps (MatCloud 
 - Branches: `main` = release, `dev` = nightly. **Commits are authored by Matthias Schmoldt only – no co-author trailers, no
   other names, no "generated with" lines.**
 - `.github/workflows/catalog.yml`: a push that changes only `docs/catalog.json` or a logo is checked here and builds no launcher (`desktop.yml` ignores these paths).
+- Every step that runs tests has `timeout-minutes` and `--blame-hang-timeout` (`WorkflowTests`): a test that hangs is named and ends the job.
 - `.github/workflows/desktop.yml` (every branch): Windows (test, publish win-x64 single file = `MatLauncherSetup.exe`, self
   test), macOS (test, publish osx-arm64 + osx-x64, `package-macos.sh` → dmg/zip), Linux (test, publish linux-x64, `package-linux.sh` → tar.gz,
   `smoke-linux.sh`), publish (manifest
