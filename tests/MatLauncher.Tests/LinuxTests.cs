@@ -162,6 +162,12 @@ public sealed class LinuxTests
             Assert.True(LinuxApp.IsKeyringLocked());
             Assert.Null(LinuxApp.ReadSecret(Service, "anna"));
             Assert.Null(LinuxApp.ReadSecret(Service, "nobody"));
+
+            LinuxApp.SaveSecret(Service, "ben", "new"); // waits for nobody, and the app has it
+            Assert.Equal("new", LinuxApp.ReadSecret(Service, "ben"));
+            LinuxApp.DeleteSecret(Service, "ben");
+            Assert.Null(LinuxApp.ReadSecret(Service, "ben"));
+
             var sync = LinuxApp.WaitForKeyringAsync(CancellationToken.None);
             await Task.Delay(TimeSpan.FromSeconds(1));
             Assert.False(sync.IsCompleted);

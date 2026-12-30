@@ -66,11 +66,12 @@ expect_answers() { wait $pid; expect "$1" "$2" "$(tr '\n' ' ' < /tmp/answers | s
 now() { $probe "$@" 2>&1 | tr '\n' ' ' | sed 's/ $//'; }
 files() { ls -A "$HOME/.local/share/Thix/secrets" 2> /dev/null | wc -l; }
 
-expect "open: a secret is kept" "0 s: saved" "$(now save anna one)"
-expect "open: a second one of the same app" "0 s: saved" "$(now save ben two)"
+expect "open: a secret is kept" "0 s: saved 0 s: one 0 s: in the keyring" "$(now save anna one)"
+expect "open: a second one of the same app" "0 s: saved 0 s: two 0 s: in the keyring" "$(now save ben two)"
 expect "open: the first is read" "0 s: one" "$(now read anna)"
 expect "open: the second is read" "0 s: two" "$(now read ben)"
 expect "open: no file" 0 "$(files)"
+expect "open: read by a thousand runs of the app" "1000 of 1000" "$(now agreements ben two)"
 
 close; start read nobody; sleep 4
 expect "closed: no question for a secret that was never kept" 0 "$(questions)"
@@ -103,16 +104,16 @@ $probe read ben > /dev/null 2>&1 & sleep 5; answer test # another program needs 
 expect_answers "sync: it goes on when the keyring is open" "0 s: locked [12][0-9] s: one"
 
 close; start save carl three; sleep 5; refuse
-expect_answers "saving, refused" "[4-9] s: saved"
+expect_answers "saving, refused: the window has it at once, and it stays in a file" "0 s: saved 0 s: three 20 s: in a file"
 expect "saving, refused: a file" 1 "$(files)"
 expect "saving, refused: the secret is there" "0 s: three" "$(now read carl)"
 start save carl four; sleep 5; answer test
-expect_answers "saving again, with the password" "[4-9] s: saved"
+expect_answers "saving again, with the password" "0 s: saved 0 s: four [4-9] s: in the keyring"
 expect "saving again: the file is gone" 0 "$(files)"
 expect "saving again: the new secret" "0 s: four" "$(now read carl)"
 
 close; start delete anna; sleep 5; answer test
-expect_answers "deleting: after the password" "[4-9] s: deleted"
+expect_answers "deleting: the window goes on at once, and the keyring after the password" "0 s: deleted 0 s: - [4-9] s: open"
 expect "deleting: it is gone" "0 s: -" "$(now read anna)"
 expect "deleting: the others stay" "0 s: two" "$(now read ben)"
 picture "$out/end.png"
