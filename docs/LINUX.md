@@ -67,8 +67,10 @@ Was einer App eigen ist, steht in ihrer `scripts/linux-app.conf`.
 (libX11 gibt dabei seine Sperren frei): Wenige von tausend Programmläufen stürzten so im letzten Augenblick ab, nachdem alles gespeichert war. Das gilt für jede
 fremde Schleife in einem eigenen Thread.
 
-Ein Absturz in einer Bibliothek kann in diesen Apps nach .NET aussehen: Exitcode 134 („stack smashing detected“) oder 139, zuoberst `libcoreclr.so`. Der Grund ist
-ein eigener Handler für SIGSEGV, den WebKit einsetzt. Die wahre Stelle zeigt der Speicherabzug, wenn die App mit `DOTNET_EnableAlternateStackCheck=1` läuft.
+**`LinuxWebView.Run` nur in Tests:** Mit dem ersten Skript setzt WebKit im Programm einen eigenen Handler für SIGSEGV ein, mit dem .NET nicht zurechtkommt. Von da
+an beendet auf manchen Intel-Prozessoren schon eine abgefangene `NullReferenceException` das Programm, und ein Absturz in einer Bibliothek sieht nach .NET aus:
+Exitcode 134 („stack smashing detected“) oder 139, zuoberst `libcoreclr.so`. Die wahre Stelle zeigt der Speicherabzug, wenn das Programm mit
+`DOTNET_EnableAlternateStackCheck=1` läuft. Wer in einer App ein Skript braucht, gibt dem Handler danach `SA_ONSTACK` zurück (`sigaction`).
 
 ## Tastatur, Dateien, Schlüsselbund, Tray
 
