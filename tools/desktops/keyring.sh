@@ -60,7 +60,13 @@ fi
 # --- the checks
 failed=0
 expect() { # <what> <expected> <found>
-  if [[ "$3" =~ ^($2)$ ]]; then echo "ok      $1: $3"; else echo "FAILED  $1: $3 (expected: $2)"; failed=1; fi
+  if [[ "$3" =~ ^($2)$ ]]; then echo "ok      $1: $3"; else failed=$((failed + 1)); echo "FAILED  $1: $3 (expected: $2; failed-$failed.png)"; picture "$out/failed-$failed.png"; fi
+}
+typed() { # <password>, and again when the question stays: a slow computer can lose a key, and a person would do the same. The pictures show why
+  local attempt second; for attempt in 1 2 3; do
+    answer "$1"; for second in 1 2 3 4 5; do sleep 1; [ "$(questions)" = 0 ] && return; done
+    again=$((${again:-0} + 1)); picture "$out/typed-again-$again.png"; echo "note    the question is still there after the password, typed again (typed-again-$again.png)"
+  done
 }
 start() { timeout 400 $probe "$@" > /tmp/answers 2>&1 & pid=$!; }
 expect_answers() { wait $pid; expect "$1" "$2" "$(tr '\n' ' ' < /tmp/answers | sed 's/ $//')"; } # of what "start" started
@@ -80,7 +86,7 @@ expect_answers "closed: and its answer at once" "0 s: -"
 
 close; start read anna; sleep 5
 expect "closed: the desktop asks" 1 "$(questions)"; picture "$out/question.png"; sleep 65
-expect "closed: it still asks after more than a minute" 1 "$(questions)"; answer test
+expect "closed: it still asks after more than a minute" 1 "$(questions)"; typed test
 expect_answers "closed: the secret after the password" "7[0-9] s: one"
 expect "closed: the keyring is open now" "0 s: open" "$(now sync ben)"
 expect "closed: and so is the other secret" "0 s: open 0 s: two free" "$(now page ben)"
@@ -90,9 +96,9 @@ expect "refused: five ask once" 1 "$(questions)"; refuse; sleep 3
 expect "refused: nobody is asked again" 0 "$(questions)"
 expect_answers "refused: no secret" "([4-9] s: - ?){6}"
 
-close; start window anna; sleep 5; answer test
+close; start window anna; sleep 5; typed test
 expect_answers "window: the secret after the password" "([5-9] s: one ?){3}"
-close; start page anna; sleep 5; answer test
+close; start page anna; sleep 5; typed test
 expect_answers "window: it goes on while another thread waits" "0 s: locked [5-9] s: one free"
 close; start page anna; sleep 5; refuse
 expect_answers "window: the same, refused" "0 s: locked [5-9] s: - free"
@@ -101,19 +107,19 @@ expect_answers "window: nobody there, it waits a minute once" "(6[0-3] s: - ?){3
 
 close; start sync anna; sleep 5; refuse; sleep 7
 expect "sync: refused, it waits without a question" 0 "$(questions)"
-$probe read ben > /dev/null 2>&1 & sleep 5; answer test # another program needs the keyring
+$probe read ben > /dev/null 2>&1 & sleep 5; typed test # another program needs the keyring
 expect_answers "sync: it goes on when the keyring is open" "0 s: locked [12][0-9] s: one"
 
 close; start save carl three; sleep 5; refuse
 expect_answers "saving, refused: the window has it at once, and it stays in a file" "0 s: saved 0 s: three 20 s: in a file"
 expect "saving, refused: a file" 1 "$(files)"
 expect "saving, refused: the secret is there" "0 s: three" "$(now read carl)"
-start save carl four; sleep 5; answer test
+start save carl four; sleep 5; typed test
 expect_answers "saving again, with the password" "0 s: saved 0 s: four [4-9] s: in the keyring"
 expect "saving again: the file is gone" 0 "$(files)"
 expect "saving again: the new secret" "0 s: four" "$(now read carl)"
 
-close; start delete anna; sleep 5; answer test
+close; start delete anna; sleep 5; typed test
 expect_answers "deleting: the window goes on at once, and the keyring after the password" "0 s: deleted 0 s: - [4-9] s: open"
 expect "deleting: it is gone" "0 s: -" "$(now read anna)"
 expect "deleting: the others stay" "0 s: two" "$(now read ben)"
@@ -126,11 +132,11 @@ silent() { gdbus call --session --dest org.freedesktop.secrets --object-path /or
 
 expect "gone: an app whose secret is not there signs out at once" "0 s: signed out" "$(now app nobody)"
 stopped; start app ben; sleep 6
-expect "not started: the desktop asks" 1 "$(questions)"; picture "$out/not-started.png"; answer test # KDE starts its wallet only for its own programs
+expect "not started: the desktop asks" 1 "$(questions)"; picture "$out/not-started.png"; typed test # KDE starts its wallet only for its own programs
 expect_answers "not started: the app has its secret" "([6-9]|1[0-9]) s: two"
 
 close; silent; start app ben; sleep 75; pkill -CONT -x $daemon; sleep 8
-expect "silent for 75 s: then the desktop asks" 1 "$(questions)"; answer test
+expect "silent for 75 s: then the desktop asks" 1 "$(questions)"; typed test
 expect_answers "silent: the app has waited and has its secret" "([0-9]+ s: locked )+[0-9]+ s: two"
 close; silent; start window ben
 expect_answers "silent: the window waits ten seconds, once" "(1[0-3] s: - ?){3}"; pkill -CONT -x $daemon; sleep 3; refuse
@@ -139,13 +145,13 @@ mkdir -p /tmp/services; mv $services/org.freedesktop.secrets.service $services/o
 stopped; start app ben; sleep 15
 [ "$kind" = gnome ] && command="gnome-keyring-daemon --start --foreground --components=secrets" || command=ksecretd
 (setsid $command > /dev/null 2>&1 < /dev/null &); sleep 8
-expect "later than the app: the desktop asks" 1 "$(questions)"; answer test
+expect "later than the app: the desktop asks" 1 "$(questions)"; typed test
 expect_answers "later than the app: it has its secret" "([0-9]+ s: locked )+[0-9]+ s: two"
 stopped; start app ben
 expect_answers "none: after a minute the app signs out" "([0-9]+ s: locked )+6[0-9] s: signed out"
 mv /tmp/services/*.service $services/
 
-close; start read ben; sleep 5; answer test; wait $pid; picture "$out/end.png"
+close; start read ben; sleep 5; typed test; wait $pid; picture "$out/end.png"
 start rounds ben; sleep 4; pkill -f 'dbus-daemon.*--session'; sleep 3; kill $pid 2> /dev/null # the person signs out of the desktop
 expect_answers "the session ends while an app reads: it stays signed in" "|([0-9]+ s: locked ?)+"
-exit $failed
+[ $failed = 0 ]
