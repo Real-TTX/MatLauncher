@@ -372,7 +372,7 @@ tools/release-signing.js  the release key of the personal apps: new | public | s
 tools/desktops/           verify-desktops.yml: plan.mjs = its jobs from the catalog, desktop.sh = a GNOME or KDE Plasma without a screen and the apps on it, distribution.sh = the apps in
                           the container of another distribution, users.sh = two people with an account of their own on one computer,
                           keyring.sh = the shared LinuxApp.cs (called by the program in keyring/) with the closed keyring of GNOME or KDE and its question for the password, and
-                          with one that does not run yet, gives no answer, comes later or is not there
+                          with one that does not run yet, gives no answer, comes later, is started anew or is not there
 docs/CATALOG.md           the catalog of the store: adding an app, the fields, what the launcher checks
 docs/MANAGED-APPS.md      the binding interface of the apps the launcher keeps up to date (no update into an open app, the managed file)
 docs/PERSONAL-APPS.md     the binding interfaces of the personal apps (MatCloud ticket, thix-store 2.0, launcher)

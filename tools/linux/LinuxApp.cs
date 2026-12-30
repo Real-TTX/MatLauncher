@@ -534,16 +534,30 @@ internal static class LinuxApp
         {
             if (_question is null or { IsCompleted: true, Result: not false }) // opened, and closed again since then; or it gave no answer
             {
-                _question = Task.Factory.StartNew(() => Ask(LibSecret.Unlock), CancellationToken.None, TaskCreationOptions.LongRunning, TaskScheduler.Default);
+                _question = AnswerAsync(Task.Factory.StartNew(() => Ask(LibSecret.Unlock), CancellationToken.None, TaskCreationOptions.LongRunning, TaskScheduler.Default));
             }
 
             return _question;
         }
     }
 
+    /// <summary>The answer of the person; none (null) when the keyring that asks is gone, because libsecret waits for it for ever then.</summary>
+    private static async Task<bool?> AnswerAsync(Task<bool?> question)
+    {
+        while (await Task.WhenAny(question, Task.Delay(TimeSpan.FromSeconds(2))).ConfigureAwait(false) != question)
+        {
+            if (LibSecret.IsQuestionGone())
+            {
+                return null;
+            }
+        }
+
+        return await question.ConfigureAwait(false);
+    }
+
     /// <summary>
-    /// What a call that asks nobody says, false also when there is no keyring here. Null when there is one that gives no answer: a slow computer that has just signed in. That
-    /// is never "not there". The thread of the window waits ten seconds for an answer, and after that a minute for none.
+    /// What a call that asks nobody says, false also when there is no keyring here. Null when there is one that gives no answer – a slow computer that has just signed in –, or
+    /// there was one and it is gone for now. That is never "not there". The thread of the window waits ten seconds for an answer, and after that a minute for none.
     /// </summary>
     private static bool? Keyring(Func<bool> call)
     {
@@ -553,9 +567,11 @@ internal static class LinuxApp
             return null;
         }
 
+        var start = Environment.TickCount64;
         var work = Task.Run(() => Ask(call));
         var answer = work.Wait(TimeSpan.FromSeconds(isWindow ? 10 : 60)) ? work.Result : null;
-        Interlocked.Exchange(ref _silentUntil, answer is null ? Environment.TickCount64 + 60_000 : 0);
+        var isSilent = answer is null && Environment.TickCount64 - start > 5_000; // an error comes at once
+        Interlocked.Exchange(ref _silentUntil, isSilent ? Environment.TickCount64 + 60_000 : 0);
         return answer;
     }
 
@@ -592,9 +608,13 @@ internal static class LinuxApp
         private static readonly string[] Wallets = ["org.kde.secretservicecompat", "org.kde.kwalletd6", "org.kde.kwalletd5"];
         private static bool _isWalletWithoutKeyring;
 
+        private static readonly object OwnerGate = new();
+        private static string? _owner;
+        private static volatile string? _asking;
+
         /// <summary>
-        /// Whether the desktop has a keyring: the bus starts it when it does not run yet. On KDE it cannot: a program of KDE that needs a secret starts the wallet, and when the
-        /// computer has signed in by itself nobody has done so. So the wallet of a person who has one is started here.
+        /// Whether the desktop has a keyring. One that was there and is gone gives no answer: it is being restarted, or the person has closed it (KeePassXC). And libsecret goes
+        /// on asking the program it has found first: when another one has taken its place, it has to look for it again, or no secret is found until the app ends.
         /// </summary>
         public static bool IsHere()
         {
@@ -608,27 +628,22 @@ internal static class LinuxApp
 
             try
             {
-                if (IsRunning(bus) || Start(bus, Name))
+                var owner = Find(bus);
+                lock (OwnerGate)
                 {
+                    if (owner is null)
+                    {
+                        return _owner is null ? false : throw new TimeoutException(Name);
+                    }
+
+                    if (_owner is not null && _owner != owner)
+                    {
+                        secret_service_disconnect();
+                    }
+
+                    _owner = owner;
                     return true;
                 }
-
-                var wallets = Path.Combine(DataFolder, "kwalletd");
-                if (_isWalletWithoutKeyring || !Directory.Exists(wallets) || !Directory.EnumerateFiles(wallets, "*.kwl").Any() || !Wallets.Any(wallet => Start(bus, wallet)))
-                {
-                    return false;
-                }
-
-                for (var attempt = 0; attempt < 40; attempt++, Thread.Sleep(50))
-                {
-                    if (IsRunning(bus))
-                    {
-                        return true;
-                    }
-                }
-
-                _isWalletWithoutKeyring = true; // the person has switched it off
-                return false;
             }
             finally
             {
@@ -636,12 +651,80 @@ internal static class LinuxApp
             }
         }
 
-        private static bool IsRunning(nint bus) => IsDone(bus, "GetNameOwner", $"('{Name}',)");
+        /// <summary>
+        /// Who the keyring is, null for nobody: the bus starts it when it does not run yet. On KDE it cannot: a program of KDE that needs a secret starts the wallet, and when the
+        /// computer has signed in by itself nobody has done so. So the wallet of a person who has one is started here.
+        /// </summary>
+        private static string? Find(nint bus)
+        {
+            if (Owner(bus) is { } running)
+            {
+                return running;
+            }
+
+            if (Start(bus, Name))
+            {
+                return Owner(bus);
+            }
+
+            var wallets = Path.Combine(DataFolder, "kwalletd");
+            if (_isWalletWithoutKeyring || !Directory.Exists(wallets) || !Directory.EnumerateFiles(wallets, "*.kwl").Any() || !Wallets.Any(wallet => Start(bus, wallet)))
+            {
+                return null;
+            }
+
+            for (var attempt = 0; attempt < 40; attempt++, Thread.Sleep(50))
+            {
+                if (Owner(bus) is { } started)
+                {
+                    return started;
+                }
+            }
+
+            _isWalletWithoutKeyring = true; // the person has switched it off
+            return null;
+        }
+
+        private static string? Owner(nint bus) => Call(bus, "GetNameOwner", $"('{Name}',)");
+
+        /// <summary>The keyring that asks the person is no longer the one that is here.</summary>
+        public static bool IsQuestionGone()
+        {
+            if (_asking is not { } owner) // it does not ask yet
+            {
+                return false;
+            }
+
+            var bus = g_bus_get_sync(2, 0, out var error);
+            Free(error);
+            try
+            {
+                if (bus != 0 && Owner(bus) == owner)
+                {
+                    return false;
+                }
+            }
+            catch (TimeoutException)
+            {
+                // the session has ended
+            }
+            finally
+            {
+                if (bus != 0)
+                {
+                    g_object_unref(bus);
+                }
+            }
+
+            _asking = null;
+            return true;
+        }
 
         /// <summary>False: the bus knows no program that has this name.</summary>
-        private static bool Start(nint bus, string name) => IsDone(bus, "StartServiceByName", $"('{name}', uint32 0)");
+        private static bool Start(nint bus, string name) => Call(bus, "StartServiceByName", $"('{name}', uint32 0)") is not null;
 
-        private static bool IsDone(nint bus, string method, string text)
+        /// <summary>What the bus answers, null when it knows nobody of the name.</summary>
+        private static string? Call(nint bus, string method, string text)
         {
             const string Bus = "org.freedesktop.DBus";
             var parameters = g_variant_parse(0, text, 0, 0, 0);
@@ -649,13 +732,16 @@ internal static class LinuxApp
             g_variant_unref(parameters);
             if (reply != 0)
             {
+                var print = g_variant_print(reply, 0);
+                var answer = Marshal.PtrToStringUTF8(print);
+                g_free(print);
                 g_variant_unref(reply);
-                return true;
+                return answer;
             }
 
             var isNobody = g_error_matches(error, g_dbus_error_quark(), 2) != 0 || g_error_matches(error, g_dbus_error_quark(), 3) != 0; // SERVICE_UNKNOWN, NAME_HAS_NO_OWNER
             g_error_free(error);
-            return isNobody ? false : throw new TimeoutException(text);
+            return isNobody ? null : throw new TimeoutException(text);
         }
 
         public static bool IsLocked() => WithDefault(collection => secret_collection_get_locked(collection) != 0);
@@ -700,8 +786,10 @@ internal static class LinuxApp
         /// <summary>Asks the person and waits for the answer. False: the keyring is still closed (looked up, because KWallet answers a "no" like a "yes").</summary>
         public static bool Unlock() => WithDefault(collection =>
         {
+            _asking = _owner;
             var list = g_list_prepend(0, collection);
             secret_service_unlock_sync(0, list, 0, 0, out var error);
+            _asking = null;
             g_list_free(list);
             Check(error);
             return true;
@@ -864,6 +952,12 @@ internal static class LinuxApp
 
         [DllImport(Glib)]
         private static extern nint g_variant_parse(nint type, [MarshalAs(UnmanagedType.LPUTF8Str)] string text, nint limit, nint end, nint error);
+
+        [DllImport(Glib)]
+        private static extern nint g_variant_print(nint value, int annotate);
+
+        [DllImport(Glib)]
+        private static extern void g_free(nint memory);
 
         [DllImport(Glib)]
         private static extern nint g_list_prepend(nint list, nint item);

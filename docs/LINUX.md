@@ -73,15 +73,19 @@ Was einer App eigen ist, steht in ihrer `scripts/linux-app.conf`.
 - **Gesperrter Schlüsselbund:** meldet sich ein Rechner ohne Kennwort an (von selbst, mit Fingerabdruck), ist er zu. `ReadSecret` lässt den Desktop nach dem Kennwort
   fragen, einmal je Programmlauf; nach einem Nein kommt null. Null heißt dann nicht „weg“: solange `LinuxApp.IsKeyringLocked()` stimmt, vergisst eine App keine
   Verbindung und legt keinen Schlüssel neu an. Ein Abgleich zeigt es an und wartet mit `WaitForKeyringAsync`.
-- **Keine Antwort ist nicht „weg“:** ein langsamer Rechner nach der Anmeldung, ein Schlüsselbund, der später startet als die App, eine Sitzung, die gerade endet (der
-  Bus stirbt vor den Apps). `IsKeyringLocked` stimmt auch dann, und erst wenn es eine Minute lang keinen Schlüsselbund gibt oder ein offener das Geheimnis nicht
-  kennt, meldet sich eine App ab. Der Thread des Fensters wartet zehn Sekunden auf eine Antwort, dann eine Minute lang gar nicht.
+- **Keine Antwort ist nicht „weg“:** ein langsamer Rechner nach der Anmeldung, ein Schlüsselbund, der später startet als die App oder den jemand zwischendurch beendet
+  (KeePassXC), eine Sitzung, die gerade endet (der Bus stirbt vor den Apps). `IsKeyringLocked` stimmt auch dann, und erst wenn es seit dem Start der App eine Minute
+  lang keinen Schlüsselbund gab oder ein offener das Geheimnis nicht kennt, meldet sie sich ab. Der Thread des Fensters wartet zehn Sekunden auf eine Antwort, dann
+  eine Minute lang gar nicht.
+- **libsecret merkt sich den Schlüsselbund, mit dem es zuerst sprach.** Startet er neu, fragt es für immer den alten, und kein Geheimnis ist mehr da. `LinuxApp` sieht
+  vor jedem Aufruf nach, ob es noch derselbe ist; wer libsecret selbst aufruft, muss das auch.
 - **KDE startet KWallet nur für die eigenen Programme:** nach einer Anmeldung ohne Kennwort läuft es oft noch nicht, und der Bus kennt den Schlüsselbund nicht. Wer
   schon eine Brieftasche hat, dem startet `LinuxApp` sie.
 - **Speichern und löschen wartet auf niemanden:** ist der Schlüsselbund zu oder gibt es noch keinen, fragt der Desktop, und die App hat ihr neues Geheimnis trotzdem
   sofort. Bis der Schlüsselbund es nimmt, liegt es in der Datei.
 - **KWallet und libsecret** verstehen sich bei einem von hundert Programmstarts nicht („Client public key size is invalid“, oder ein Geheimnis fehlt ohne Fehler).
-  `LinuxApp` vereinbart dann einen neuen Schlüssel mit ihm; wer libsecret selbst aufruft, muss das auch.
+  `LinuxApp` vereinbart dann einen neuen Schlüssel mit ihm; wer libsecret selbst aufruft, muss das auch. Ähnlich GNOME: bei einer von einigen hundert Fragen kommt das
+  getippte Kennwort nicht an, der Dialog schließt sich, und der Schlüsselbund bleibt zu. Für die App ist das ein Nein.
 - **Geheimnisse im Hintergrund lesen** (`Task.Run`) und dabei keine Sperre halten, die das Fenster braucht: dort wartet `ReadSecret`, solange der Mensch überlegt. Im
   Thread des Fensters höchstens einmal eine Minute, und so lange steht es. Muss er selbst lesen, vorher `await LinuxApp.UnlockAsync(…)`.
 - **Listen und Formulare fragen nie:** `IsSecretLocked` sagt, ob ein Geheimnis da ist und nur sein Schlüsselbund zu. Ein leeres Feld heißt dann nicht „vergessen“.
@@ -154,4 +158,4 @@ Sechs Prüfungen von Hand, die ersten fünf mit den veröffentlichten Paketen:
 - `gh workflow run verify-desktops.yml -f desktops=none -f users=true`: zwei Benutzer eines Rechners starten jede App, die des ersten bleibt dabei offen. Nötig,
   wenn eine App etwas außerhalb des Benutzerordners ablegt; was sie in `/tmp` anlegt, steht im Protokoll.
 - `gh workflow run verify-desktops.yml -f desktops=none -f keyring=true`: `LinuxApp.cs` mit dem gesperrten Schlüsselbund von GNOME und KDE, samt der echten Frage nach
-  dem Kennwort, und mit einem, der nicht läuft, nicht antwortet, später kommt oder fehlt. Nötig nach jeder Änderung an den Geheimnissen.
+  dem Kennwort, und mit einem, der nicht läuft, nicht antwortet, später kommt, neu startet oder fehlt. Nötig nach jeder Änderung an den Geheimnissen.

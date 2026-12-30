@@ -1,8 +1,9 @@
 #!/bin/bash
 # keyring.sh gnome|kde <out>: a computer that signed in without a password (by itself, with a fingerprint): the keyring of the desktop is closed until somebody types its
 # password. In a container (.github/workflows/verify-desktops.yml, input "keyring"): the real keyring with its real question, answered like by a person, and the shared
-# LinuxApp.cs as a small program (/probe/KeyringProbe). Also a keyring that nobody has started yet, that gives no answer, comes later than the app, is not there, or goes with
-# the session: only when it is not there for good an app signs out. Ends with 1 when an answer was not the expected one; the pictures show the questions.
+# LinuxApp.cs as a small program (/probe/KeyringProbe). Also a keyring that nobody has started yet, that gives no answer, comes later than the app, is started anew while the
+# app runs, is not there, or goes with the session: only when it is not there for good an app signs out. Ends with 1 when an answer was not the expected one; the pictures
+# show the questions.
 set -uo pipefail
 kind=$1; out=$2; here=$(realpath "$0"); probe=/probe/KeyringProbe
 
@@ -62,14 +63,16 @@ failed=0
 expect() { # <what> <expected> <found>
   if [[ "$3" =~ ^($2)$ ]]; then echo "ok      $1: $3"; else failed=$((failed + 1)); echo "FAILED  $1: $3 (expected: $2; failed-$failed.png)"; picture "$out/failed-$failed.png"; fi
 }
+is_closed() { gdbus call --session --dest org.freedesktop.secrets --object-path /org/freedesktop/secrets/aliases/default --method org.freedesktop.DBus.Properties.Get org.freedesktop.Secret.Collection Locked | grep -q true; }
+lost="the desktop took the password for a no: GNOME's dialog and its keyring do not understand each other in one of some hundred questions. What fails next is not the app: run it again"
 typed() { # <password>, and again when the question stays: a slow computer can lose a key, and a person would do the same. The pictures show why
   local attempt second; for attempt in 1 2 3; do
-    answer "$1"; for second in 1 2 3 4 5; do sleep 1; [ "$(questions)" = 0 ] && return; done
+    answer "$1"; for second in 1 2 3 4 5; do sleep 1; [ "$(questions)" = 0 ] || continue; ! is_closed || echo "note    $lost"; return; done
     again=$((${again:-0} + 1)); picture "$out/typed-again-$again.png"; echo "note    the question is still there after the password, typed again (typed-again-$again.png)"
   done
 }
 start() { timeout 400 $probe "$@" > /tmp/answers 2>&1 & pid=$!; }
-expect_answers() { wait $pid; expect "$1" "$2" "$(tr '\n' ' ' < /tmp/answers | sed 's/ $//')"; } # of what "start" started
+expect_answers() { wait $pid; expect "$1" "$2" "$(grep -vE 'CRITICAL|^$' /tmp/answers | tr '\n' ' ' | sed 's/ $//')"; } # of what "start" started
 now() { $probe "$@" 2>&1 | tr '\n' ' ' | sed 's/ $//'; }
 files() { ls -A "$HOME/.local/share/Thix/secrets" 2> /dev/null | wc -l; }
 
@@ -141,12 +144,25 @@ expect_answers "silent: the app has waited and has its secret" "([0-9]+ s: locke
 close; silent; start window ben
 expect_answers "silent: the window waits ten seconds, once" "(1[0-3] s: - ?){3}"; pkill -CONT -x $daemon; sleep 3; refuse
 
+close; start sync ben; sleep 5; refuse; sleep 3; close
+$probe read ben > /dev/null 2>&1 & sleep 5; typed test # another program needs it
+expect_answers "started anew after a no: the app goes on when it is open" "0 s: locked [1-4][0-9] s: two"
+close; start app ben; sleep 5; close; sleep 10
+expect "started anew while it asks: the desktop asks again" 1 "$(questions)"; typed test
+expect_answers "started anew while it asks: the app has its secret" "([0-9]+ s: locked )?[0-9]+ s: two"
+start rounds ben; sleep 4; close; sleep 6
+expect "started anew while an app reads: the desktop asks" 1 "$(questions)"; typed test; sleep 3; kill $pid
+expect_answers "started anew while an app reads: it stays signed in" "|([0-9]+ s: locked ?)+"
+
 mkdir -p /tmp/services; mv $services/org.freedesktop.secrets.service $services/org.kde.*.service /tmp/services/ 2> /dev/null # nobody can start it now
-stopped; start app ben; sleep 15
 [ "$kind" = gnome ] && command="gnome-keyring-daemon --start --foreground --components=secrets" || command=ksecretd
-(setsid $command > /dev/null 2>&1 < /dev/null &); sleep 8
+by_hand() { (setsid $command > /dev/null 2>&1 < /dev/null &); sleep 8; }
+stopped; start app ben; sleep 15; by_hand
 expect "later than the app: the desktop asks" 1 "$(questions)"; typed test
 expect_answers "later than the app: it has its secret" "([0-9]+ s: locked )+[0-9]+ s: two"
+start rounds ben; sleep 4; stopped; sleep 8; by_hand # KeePassXC: the person has closed it for a while
+expect "gone for a while: then the desktop asks" 1 "$(questions)"; typed test; sleep 3; kill $pid
+expect_answers "gone for a while: the app stays signed in" "([0-9]+ s: locked ?)+"
 stopped; start app ben
 expect_answers "none: after a minute the app signs out" "([0-9]+ s: locked )+6[0-9] s: signed out"
 mv /tmp/services/*.service $services/
