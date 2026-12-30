@@ -62,6 +62,14 @@ jedem Update.
 **Nur hier ändern**, dann in die Apps kopieren: `node tools/linux/copy.mjs ../ThixClip ../MatPaperDesktop …` (`--check` nennt nur die Abweichungen).
 Was einer App eigen ist, steht in ihrer `scripts/linux-app.conf`.
 
+**GTK endet vor dem Programm:** die Webseiten laufen in einem eigenen Thread mit der Schleife von GTK. `LinuxWebView` beendet sie, sobald das Programm endet
+(`ProcessExit`), und wartet darauf höchstens eine Sekunde. Liefe sie weiter, zeichnete sie die Seite noch, während der Prozess seine Bibliotheken schon abbaut
+(libX11 gibt dabei seine Sperren frei): Wenige von tausend Programmläufen stürzten so im letzten Augenblick ab, nachdem alles gespeichert war. Das gilt für jede
+fremde Schleife in einem eigenen Thread.
+
+Ein Absturz in einer Bibliothek kann in diesen Apps nach .NET aussehen: Exitcode 134 („stack smashing detected“) oder 139, zuoberst `libcoreclr.so`. Der Grund ist
+ein eigener Handler für SIGSEGV, den WebKit einsetzt. Die wahre Stelle zeigt der Speicherabzug, wenn die App mit `DOTNET_EnableAlternateStackCheck=1` läuft.
+
 ## Tastatur, Dateien, Schlüsselbund, Tray
 
 - **Zeichen einer Taste:** Avalonia nennt unter X11 bei ü ö ä ß @ € kein Zeichen in `KeyDown`, es kommt erst als Text, und nur, wenn niemand die Taste
