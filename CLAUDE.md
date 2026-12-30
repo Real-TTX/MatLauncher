@@ -54,7 +54,8 @@ apps is read from the system and GitHub; settings are `settings.json`.
   the catalog must be in its repository, every commit feed readable). `gh workflow run desktop.yml --ref <branch> -f verify_linux=true`
   installs and removes every app of the store with its published Linux package on four runners of GitHub (`LinuxStoreTests`, about 3 GB).
   `gh workflow run verify-updates.yml -f apps='[{"repo":"ThixClip"}]'` lets apps of build 1 replace themselves with the published version on Linux.
-  `gh workflow run verify-desktops.yml` starts the published apps on a real GNOME and KDE Plasma (`tools/desktops`): second start, tray icon, pictures; with `-f distributions=…` on other distributions, with `-f users=true` for two people on one computer.
+  `gh workflow run verify-desktops.yml` starts the published apps on a real GNOME and KDE Plasma (`tools/desktops`): second start, tray icon, pictures; with `-f distributions=…` on other distributions, with `-f users=true` for two people on one computer,
+  with `-f keyring=true` for the closed keyring of a computer that signed in without a password (after every change of how `LinuxApp.cs` keeps secrets).
 - Run: `dotnet run --project src/MatLauncher` (with `MATLAUNCHER_DATA_DIR=<folder>` an instance of its own). A development
   run works on the real computer: Installieren really installs the app. `MATLAUNCHER_STORE_URL=https://localhost:<port>` points the
   personal apps at a local MatCMS (only a loopback address over https is taken – the real MatCloud ticket goes there, so never plain
@@ -369,7 +370,8 @@ tests/MatLauncher.Tests
 tools/catalog.mjs         fills in docs/catalog.json (addresses, logo checksums, features, time), --check for CI
 tools/release-signing.js  the release key of the personal apps: new | public | sign (Node's crypto, no packages)
 tools/desktops/           verify-desktops.yml: plan.mjs = its jobs from the catalog, desktop.sh = a GNOME or KDE Plasma without a screen and the apps on it, distribution.sh = the apps in
-                          the container of another distribution, users.sh = two people with an account of their own on one computer
+                          the container of another distribution, users.sh = two people with an account of their own on one computer,
+                          keyring.sh = the shared LinuxApp.cs (called by the program in keyring/) with the closed keyring of GNOME or KDE and its question for the password
 docs/CATALOG.md           the catalog of the store: adding an app, the fields, what the launcher checks
 docs/MANAGED-APPS.md      the binding interface of the apps the launcher keeps up to date (no update into an open app, the managed file)
 docs/PERSONAL-APPS.md     the binding interfaces of the personal apps (MatCloud ticket, thix-store 2.0, launcher)
