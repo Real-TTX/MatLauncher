@@ -25,6 +25,7 @@ internal static class AppCoordinator
     private static AppChannel _channel;
     private static bool _started;
     private static bool _wasConnected;
+    private static bool _waitsForKeyring;
 
     /// <summary>Updates that were not announced before (UI thread).</summary>
     public static event EventHandler<IReadOnlyList<AppStatus>>? UpdatesFound;
@@ -53,7 +54,7 @@ internal static class AppCoordinator
             finally
             {
                 // the cloud is checked whatever the apps did
-                await CloudService.CheckAsync();
+                await CheckCloudAsync();
             }
         };
         Timer.Start();
@@ -87,13 +88,37 @@ internal static class AppCoordinator
         DispatcherTimer.RunOnce(() => _ = RefreshAsync(automatic: true), TimeSpan.FromSeconds(2));
 
         // The cloud on its own: whether it answers changes nothing for the apps (it only decides whether an app installed now is signed in too).
-        DispatcherTimer.RunOnce(() => _ = CloudService.CheckAsync(), TimeSpan.FromSeconds(3));
+        DispatcherTimer.RunOnce(() => _ = CheckCloudAsync(), TimeSpan.FromSeconds(3));
     }
 
     public static void Stop()
     {
         Timer.Stop();
         ClosedTimer.Stop();
+    }
+
+    /// <summary>
+    /// Whether the cloud still knows this computer. On Linux its keyring may be closed: the desktop asks for the password, and when nobody gives it, the keyring is opened
+    /// for another program some day. Then the personal apps are there again, too.
+    /// </summary>
+    private static async Task CheckCloudAsync()
+    {
+        var wasLocked = CloudService.IsKeyringLocked;
+        await CloudService.CheckAsync();
+        if (!wasLocked || _waitsForKeyring)
+        {
+            return;
+        }
+
+        if (OperatingSystem.IsLinux() && CloudService.IsKeyringLocked)
+        {
+            _waitsForKeyring = true;
+            await LinuxApp.WaitForKeyringAsync(CancellationToken.None);
+            _waitsForKeyring = false;
+            await CloudService.CheckAsync();
+        }
+
+        await RefreshPersonalAppsAsync();
     }
 
     /// <summary>The apps whose update waited until they were closed: those closed now are updated (one run at a time).</summary>

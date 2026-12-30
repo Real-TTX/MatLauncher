@@ -62,6 +62,16 @@ jedem Update.
 **Nur hier ändern**, dann in die Apps kopieren: `node tools/linux/copy.mjs ../ThixClip ../MatPaperDesktop …` (`--check` nennt nur die Abweichungen).
 Was einer App eigen ist, steht in ihrer `scripts/linux-app.conf`.
 
+**GTK endet vor dem Programm:** die Webseiten laufen in einem eigenen Thread mit der Schleife von GTK. `LinuxWebView` beendet sie, sobald das Programm endet
+(`ProcessExit`), und wartet darauf höchstens eine Sekunde. Liefe sie weiter, zeichnete sie die Seite noch, während der Prozess seine Bibliotheken schon abbaut
+(libX11 gibt dabei seine Sperren frei): Wenige von tausend Programmläufen stürzten so im letzten Augenblick ab, nachdem alles gespeichert war. Das gilt für jede
+fremde Schleife in einem eigenen Thread.
+
+**`LinuxWebView.Run` nur in Tests:** Mit dem ersten Skript setzt WebKit im Programm einen eigenen Handler für SIGSEGV ein, mit dem .NET nicht zurechtkommt. Von da
+an beendet auf manchen Intel-Prozessoren schon eine abgefangene `NullReferenceException` das Programm, und ein Absturz in einer Bibliothek sieht nach .NET aus:
+Exitcode 134 („stack smashing detected“) oder 139, zuoberst `libcoreclr.so`. Die wahre Stelle zeigt der Speicherabzug, wenn das Programm mit
+`DOTNET_EnableAlternateStackCheck=1` läuft. Wer in einer App ein Skript braucht, gibt dem Handler danach `SA_ONSTACK` zurück (`sigaction`).
+
 ## Tastatur, Dateien, Schlüsselbund, Tray
 
 - **Zeichen einer Taste:** Avalonia nennt unter X11 bei ü ö ä ß @ € kein Zeichen in `KeyDown`, es kommt erst als Text, und nur, wenn niemand die Taste
@@ -70,6 +80,25 @@ Was einer App eigen ist, steht in ihrer `scripts/linux-app.conf`.
   einfaches `Window` ruft `MatFileDrop.Take(this)` auf. Aus einer App heraus geht es nicht.
 - **Dateien in die Zwischenablage:** mit `LinuxDesk.WriteFiles`, nicht mit Avalonia (dort kommt die Liste leer an).
 - **Schlüsselbund:** nur über `LinuxApp.SaveSecret`, `ReadSecret`, `DeleteSecret`. Ein Desktop hat einen, ein Testrechner meist nicht: beides prüfen.
+- **Gesperrter Schlüsselbund:** meldet sich ein Rechner ohne Kennwort an (von selbst, mit Fingerabdruck), ist er zu. `ReadSecret` lässt den Desktop nach dem Kennwort
+  fragen, einmal je Programmlauf; nach einem Nein kommt null. Null heißt dann nicht „weg“: solange `LinuxApp.IsKeyringLocked()` stimmt, vergisst eine App keine
+  Verbindung und legt keinen Schlüssel neu an. Ein Abgleich zeigt es an und wartet mit `WaitForKeyringAsync`.
+- **Keine Antwort ist nicht „weg“:** ein langsamer Rechner nach der Anmeldung, ein Schlüsselbund, der später startet als die App oder den jemand zwischendurch beendet
+  (KeePassXC), eine Sitzung, die gerade endet (der Bus stirbt vor den Apps). `IsKeyringLocked` stimmt auch dann, und erst wenn es seit dem Start der App eine Minute
+  lang keinen Schlüsselbund gab oder ein offener das Geheimnis nicht kennt, meldet sie sich ab. Der Thread des Fensters wartet zehn Sekunden auf eine Antwort, dann
+  eine Minute lang gar nicht.
+- **libsecret merkt sich den Schlüsselbund, mit dem es zuerst sprach.** Startet er neu, fragt es für immer den alten, und kein Geheimnis ist mehr da. `LinuxApp` sieht
+  vor jedem Aufruf nach, ob es noch derselbe ist; wer libsecret selbst aufruft, muss das auch.
+- **KDE startet KWallet nur für die eigenen Programme:** nach einer Anmeldung ohne Kennwort läuft es oft noch nicht, und der Bus kennt den Schlüsselbund nicht. Wer
+  schon eine Brieftasche hat, dem startet `LinuxApp` sie.
+- **Speichern und löschen wartet auf niemanden:** ist der Schlüsselbund zu oder gibt es noch keinen, fragt der Desktop, und die App hat ihr neues Geheimnis trotzdem
+  sofort. Bis der Schlüsselbund es nimmt, liegt es in der Datei.
+- **KWallet und libsecret** verstehen sich bei einem von hundert Programmstarts nicht („Client public key size is invalid“, oder ein Geheimnis fehlt ohne Fehler).
+  `LinuxApp` vereinbart dann einen neuen Schlüssel mit ihm; wer libsecret selbst aufruft, muss das auch. Ähnlich GNOME: bei einer von einigen hundert Fragen kommt das
+  getippte Kennwort nicht an, der Dialog schließt sich, und der Schlüsselbund bleibt zu. Für die App ist das ein Nein.
+- **Geheimnisse im Hintergrund lesen** (`Task.Run`) und dabei keine Sperre halten, die das Fenster braucht: dort wartet `ReadSecret`, solange der Mensch überlegt. Im
+  Thread des Fensters höchstens einmal eine Minute, und so lange steht es. Muss er selbst lesen, vorher `await LinuxApp.UnlockAsync(…)`.
+- **Listen und Formulare fragen nie:** `IsSecretLocked` sagt, ob ein Geheimnis da ist und nur sein Schlüsselbund zu. Ein leeres Feld heißt dann nicht „vergessen“.
 - **Einzelstart und Tray:** `MatSingleInstance` statt eines `Mutex` (der gilt nur je Kernel-Sitzung, ein zweites Programm liefe daneben) und `MatTray`, oder
   `MatTrayHost.Watch` für ein eigenes Symbol: startet die Leiste neu, meldet es sich wieder an.
 
@@ -126,7 +155,7 @@ GitHub und die Paketquellen von Ubuntu hängen ab und zu, ein neuer Versuch geht
 `retry 120 gh release upload …`, `create_release …`, `install_packages …`. Ein Lauf zeigt einen verlorenen Versuch als Warnung. `v<version>` bleibt ein Entwurf, bis
 alle Dateien da sind; wer den Lauf wiederholt, setzt ihn fort. In einem neuen Ablauf also nie `gh release create`, `gh release upload` oder `apt-get` allein aufrufen.
 
-Fünf Prüfungen von Hand, mit den veröffentlichten Paketen:
+Sechs Prüfungen von Hand, die ersten fünf mit den veröffentlichten Paketen:
 
 - `gh workflow run desktop.yml -f verify_linux=true`: der MatLauncher installiert und entfernt jede App des Stores.
 - `gh workflow run verify-updates.yml -f apps='[{"repo":"ThixClip"}]'`: die App ersetzt ihre Version 0.0.1 selbst durch die veröffentlichte, und die läuft.
@@ -138,3 +167,5 @@ Fünf Prüfungen von Hand, mit den veröffentlichten Paketen:
   Schriften anderer Distributionen installieren, starten und entfernen. Am 29.12.2026 liefen alle auf Fedora 45, Debian 12 und 13, openSUSE Tumbleweed und Arch.
 - `gh workflow run verify-desktops.yml -f desktops=none -f users=true`: zwei Benutzer eines Rechners starten jede App, die des ersten bleibt dabei offen. Nötig,
   wenn eine App etwas außerhalb des Benutzerordners ablegt; was sie in `/tmp` anlegt, steht im Protokoll.
+- `gh workflow run verify-desktops.yml -f desktops=none -f keyring=true`: `LinuxApp.cs` mit dem gesperrten Schlüsselbund von GNOME und KDE, samt der echten Frage nach
+  dem Kennwort, und mit einem, der nicht läuft, nicht antwortet, später kommt, neu startet oder fehlt. Nötig nach jeder Änderung an den Geheimnissen.

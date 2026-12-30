@@ -59,6 +59,9 @@ public static class CloudService
 
     public static bool IsConnected => SettingsService.Get().Cloud.IsConnected;
 
+    /// <summary>Linux: signed in, but the keyring with the sign-in is closed, because the computer signed in without a password and nobody opened it yet.</summary>
+    public static bool IsKeyringLocked => IsConnected && OperatingSystem.IsLinux() && LinuxApp.IsKeyringLocked();
+
     /// <summary>"MatLauncher/0.1.42-20261117 (Windows)": the cloud shows the version with the device.</summary>
     public static string UserAgent => AppInfo.UserAgent;
 
@@ -153,7 +156,7 @@ public static class CloudService
     public static async Task DisconnectAsync()
     {
         var cloud = SettingsService.Get().Cloud;
-        if (cloud.IsConnected && ReadToken(cloud) is { } token)
+        if (cloud.IsConnected && await ReadTokenAsync(cloud) is { } token)
         {
             try
             {
@@ -183,9 +186,17 @@ public static class CloudService
             return;
         }
 
-        if (ReadToken(cloud) is not { } token)
+        if (await ReadTokenAsync(cloud) is not { } token)
         {
-            SignedOut(cloud, T("Der Zugang zur MatCloud fehlt – bitte neu anmelden.", "The access to MatCloud is missing – please sign in again."));
+            if (IsKeyringLocked)
+            {
+                SetStatus(new CloudStatus(CloudState.Offline, T("Schlüsselbund gesperrt – zum Entsperren die App neu starten", "Keyring locked – restart the app to unlock it")));
+            }
+            else if (SettingsService.Get().Cloud == cloud)
+            {
+                SignedOut(cloud, T("Der Zugang zur MatCloud fehlt – bitte neu anmelden.", "The access to MatCloud is missing – please sign in again."));
+            }
+
             return;
         }
 
@@ -224,7 +235,7 @@ public static class CloudService
         var cloud = settings.Cloud;
         // an app newer than this launcher may have an id its copy of the contract does not know: it signs in by itself
         if (app.CloudApp is not { } cloudApp || !CloudApps.IsKnown(cloudApp) || !cloud.IsConnected || !settings.ConnectInstalledApps || AccessPolicy.IsCloudDisabled
-            || (approvedAccount is not null && approvedAccount != cloud) || ReadToken(cloud) is not { } token)
+            || (approvedAccount is not null && approvedAccount != cloud) || IsKeyringLocked || ReadToken(cloud) is not { } token)
         {
             return null;
         }
@@ -310,8 +321,18 @@ public static class CloudService
             }
         }
 
+        if (IsKeyringLocked)
+        {
+            return new StoreTicketAnswer(null, PersonalCatalogState.Unavailable); // the apps do not wait for the person: CheckAsync does, and they are asked for again then
+        }
+
         if (ReadToken(cloud) is not { } token)
         {
+            if (IsKeyringLocked) // closed or silent since a moment ago
+            {
+                return new StoreTicketAnswer(null, PersonalCatalogState.Unavailable);
+            }
+
             SignedOut(cloud, T("Der Zugang zur MatCloud fehlt – bitte neu anmelden.", "The access to MatCloud is missing – please sign in again."));
             return new StoreTicketAnswer(null, PersonalCatalogState.Off);
         }
@@ -509,6 +530,9 @@ public static class CloudService
 
     private static string? ReadToken(CloudSettings cloud) =>
         cloud.IsConnected ? TokenStore.Read(AccountKey(cloud.ServerUrl, cloud.UserName), cloud.ProtectedToken) : null;
+
+    /// <summary>Away from the thread of the window: a closed keyring (Linux) asks the person for its password and waits.</summary>
+    private static Task<string?> ReadTokenAsync(CloudSettings cloud) => Task.Run(() => ReadToken(cloud));
 
     private static string AccountKey(string serverUrl, string userName) => $"{userName}@{serverUrl}";
 
