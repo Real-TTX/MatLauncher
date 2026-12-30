@@ -1,7 +1,8 @@
 #!/bin/bash
 # keyring.sh gnome|kde <out>: a computer that signed in without a password (by itself, with a fingerprint): the keyring of the desktop is closed until somebody types its
 # password. In a container (.github/workflows/verify-desktops.yml, input "keyring"): the real keyring with its real question, answered like by a person, and the shared
-# LinuxApp.cs as a small program (/probe/KeyringProbe). Ends with 1 when an answer was not the expected one; the pictures show the questions.
+# LinuxApp.cs as a small program (/probe/KeyringProbe). Also a keyring that nobody has started yet, that gives no answer, comes later than the app, is not there, or goes with
+# the session: only when it is not there for good an app signs out. Ends with 1 when an answer was not the expected one; the pictures show the questions.
 set -uo pipefail
 kind=$1; out=$2; here=$(realpath "$0"); probe=/probe/KeyringProbe
 
@@ -61,7 +62,7 @@ failed=0
 expect() { # <what> <expected> <found>
   if [[ "$3" =~ ^($2)$ ]]; then echo "ok      $1: $3"; else echo "FAILED  $1: $3 (expected: $2)"; failed=1; fi
 }
-start() { $probe "$@" > /tmp/answers 2>&1 & pid=$!; }
+start() { timeout 400 $probe "$@" > /tmp/answers 2>&1 & pid=$!; }
 expect_answers() { wait $pid; expect "$1" "$2" "$(tr '\n' ' ' < /tmp/answers | sed 's/ $//')"; } # of what "start" started
 now() { $probe "$@" 2>&1 | tr '\n' ' ' | sed 's/ $//'; }
 files() { ls -A "$HOME/.local/share/Thix/secrets" 2> /dev/null | wc -l; }
@@ -116,5 +117,35 @@ close; start delete anna; sleep 5; answer test
 expect_answers "deleting: the window goes on at once, and the keyring after the password" "0 s: deleted 0 s: - [4-9] s: open"
 expect "deleting: it is gone" "0 s: -" "$(now read anna)"
 expect "deleting: the others stay" "0 s: two" "$(now read ben)"
-picture "$out/end.png"
+
+# --- the keyring is not there when an app needs it
+[ "$kind" = gnome ] && daemon=gnome-keyring-d || daemon=ksecretd
+services=/usr/share/dbus-1/services
+stopped() { [ "$kind" = gnome ] || sleep 8; pkill -x gnome-keyring-d; pkill -x ksecretd; pkill -x kwalletd6; sleep 1; }
+silent() { gdbus call --session --dest org.freedesktop.secrets --object-path /org/freedesktop/secrets --method org.freedesktop.DBus.Peer.Ping > /dev/null; pkill -STOP -x $daemon; }
+
+expect "gone: an app whose secret is not there signs out at once" "0 s: signed out" "$(now app nobody)"
+stopped; start app ben; sleep 6
+expect "not started: the desktop asks" 1 "$(questions)"; picture "$out/not-started.png"; answer test # KDE starts its wallet only for its own programs
+expect_answers "not started: the app has its secret" "([6-9]|1[0-9]) s: two"
+
+close; silent; start app ben; sleep 75; pkill -CONT -x $daemon; sleep 8
+expect "silent for 75 s: then the desktop asks" 1 "$(questions)"; answer test
+expect_answers "silent: the app has waited and has its secret" "([0-9]+ s: locked )+[0-9]+ s: two"
+close; silent; start window ben
+expect_answers "silent: the window waits ten seconds, once" "(1[0-3] s: - ?){3}"; pkill -CONT -x $daemon; sleep 3; refuse
+
+mkdir -p /tmp/services; mv $services/org.freedesktop.secrets.service $services/org.kde.*.service /tmp/services/ 2> /dev/null # nobody can start it now
+stopped; start app ben; sleep 15
+[ "$kind" = gnome ] && command="gnome-keyring-daemon --start --foreground --components=secrets" || command=ksecretd
+(setsid $command > /dev/null 2>&1 < /dev/null &); sleep 8
+expect "later than the app: the desktop asks" 1 "$(questions)"; answer test
+expect_answers "later than the app: it has its secret" "([0-9]+ s: locked )+[0-9]+ s: two"
+stopped; start app ben
+expect_answers "none: after a minute the app signs out" "([0-9]+ s: locked )+6[0-9] s: signed out"
+mv /tmp/services/*.service $services/
+
+close; start read ben; sleep 5; answer test; wait $pid; picture "$out/end.png"
+start rounds ben; sleep 4; pkill -f 'dbus-daemon.*--session'; sleep 3; kill $pid 2> /dev/null # the person signs out of the desktop
+expect_answers "the session ends while an app reads: it stays signed in" "|([0-9]+ s: locked ?)+"
 exit $failed

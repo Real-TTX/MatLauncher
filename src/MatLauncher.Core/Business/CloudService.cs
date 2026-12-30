@@ -328,6 +328,11 @@ public static class CloudService
 
         if (ReadToken(cloud) is not { } token)
         {
+            if (IsKeyringLocked) // closed or silent since a moment ago
+            {
+                return new StoreTicketAnswer(null, PersonalCatalogState.Unavailable);
+            }
+
             SignedOut(cloud, T("Der Zugang zur MatCloud fehlt – bitte neu anmelden.", "The access to MatCloud is missing – please sign in again."));
             return new StoreTicketAnswer(null, PersonalCatalogState.Off);
         }

@@ -2,7 +2,7 @@ using System.Diagnostics;
 using System.Runtime.InteropServices;
 using MatLauncher.AppSide;
 
-// KeyringProbe save|delete|read|many|window|page|sync|agreements <account> [<secret>]: what an app does with its secrets (tools/desktops/keyring.sh). It writes after how many
+// KeyringProbe save|delete|read|many|window|page|sync|app|rounds|agreements <account> [<secret>]: what an app does with its secrets (tools/desktops/keyring.sh). It writes after how many
 // seconds it had which answer, "-" for none.
 const string Service = "info.schmoldt.keyringprobe";
 var (account, watch) = (args[1], Stopwatch.StartNew());
@@ -62,6 +62,22 @@ switch (args[0])
         break;
     case "sync": // work that goes on by itself
         Say(await LinuxApp.WaitForKeyringAsync(CancellationToken.None, () => Say("locked")) ? Read() : "open");
+        break;
+    case "app": // the sync of an app: without an answer it waits, and only when its secret is gone it signs out, for good
+        string? secret;
+        while ((secret = LinuxApp.ReadSecret(Service, account)) is null && await LinuxApp.WaitForKeyringAsync(CancellationToken.None, () => Say("locked")))
+        {
+        }
+
+        Say(secret ?? "signed out");
+        break;
+    case "rounds": // the same as long as the session lasts: it reads its secret again before every round
+        while (LinuxApp.ReadSecret(Service, account) is not null || await LinuxApp.WaitForKeyringAsync(CancellationToken.None, () => Say("locked")))
+        {
+            await Task.Delay(20);
+        }
+
+        Say("signed out");
         break;
     case "agreements": // a thousand runs of an app: each agrees on a key with the keyring
         Console.WriteLine($"{Enumerable.Range(0, 1000).Count(_ => { secret_service_disconnect(); return Read() == args[2]; })} of 1000");
