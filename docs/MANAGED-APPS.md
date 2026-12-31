@@ -1,13 +1,23 @@
 # Vom MatLauncher verwaltete Apps – verbindliche Schnittstelle
 
-Stand 21.12.2026. Gilt für den MatLauncher ab dem Release vom 21.12.2026 und für jede Desktop-App, die er installiert (`LauncherLink` in ihrem
+Stand 31.12.2026. Gilt für den MatLauncher ab dem Release vom 21.12.2026 und für jede Desktop-App, die er installiert (`LauncherLink` in ihrem
 Core, eine Kopie von [tools/app-side/LauncherLink.cs](../tools/app-side/LauncherLink.cs)).
 
 ## Was gilt
 
 1. **Der MatLauncher aktualisiert keine offene App.** Das Setup einer App beendet sie, deshalb:
-   - Das automatische Update und „Alle aktualisieren“ lassen jede laufende App aus. Ihr Update wartet, bis sie geschlossen ist; der Launcher sieht
-     jede Minute nach und spielt es dann ein (`AppService.UpdateWhenClosed`, `UpdateClosedAppsAsync`).
+   - Offen heißt: Die App hat ein Fenster (auch ein minimiertes). **Eine App, die nur im Tray wartet, wird sofort aktualisiert**
+     (`AppActivity`: `NotRunning` | `InTray` | `InUse`; Windows: kein sichtbares Fenster, Werkzeugfenster wie die Widgets von ThixBar zählen nicht;
+     macOS: nicht im Dock). In den ersten 15 Sekunden nach ihrem Start zählt eine App als offen, denn ihr Fenster kommt vielleicht noch.
+   - Das automatische Update und „Alle aktualisieren“ lassen eine offene App aus. Ihr Update wartet, bis sie geschlossen oder nur noch im Tray ist;
+     der Launcher sieht alle 30 Sekunden nach und spielt es dann ein (`AppService.UpdateWhenClosed`, `UpdateClosedAppsAsync`).
+   - **Nach dem Update ist die App, wie sie vorher war:** zu, im Tray (`trayArgument` im Katalog, sonst `--tray`) oder mit ihrem Fenster. Darum ruft
+     der Launcher ihr Setup mit `--quiet` auf, nicht mit `--update`: `--quiet` behält über einer installierten App alle Einstellungen und startet sie
+     nicht. Auch nach einem Setup, das scheitert, startet er eine beendete App wieder.
+   - Apps mit `worksInTray` im Katalog (ThixFlash schreibt dort einen Stick) und MSI-Apps unter Windows (ThixShot) warten auch im Tray, bis sie
+     beendet sind. Unter Linux wartet jede laufende App.
+   - Startet der Launcher beim Anmelden am Computer, kommen die Updates als Erstes („Apps automatisch aktualisieren“ an). Ohne Netz versucht er es
+     bald wieder, erst nach 15 Sekunden, dann immer seltener. Die Apps im Autostart startet das System selbst: Sie laufen dann schon im Tray und werden dort aktualisiert.
    - „Aktualisieren“ von Hand fragt bei einer offenen App: **Nach dem Schließen aktualisieren** (Standard), **Beenden und aktualisieren**,
      **Abbrechen** (`AppOpenDialog`). Apps mit stundenlangen Aufträgen (`leaveAloneWhileRunning`: ThixRescue, ThixShred) werden nie aus dem
      Launcher beendet: für sie gibt es nur „Nach dem Schließen aktualisieren“.

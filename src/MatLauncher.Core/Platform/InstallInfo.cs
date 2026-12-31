@@ -58,6 +58,21 @@ internal static class InstallInfo
         }
     }
 
+    /// <summary>
+    /// macOS: the running app stands in the menu bar only, not in the Dock ("UIElement"; with a window it is "Foreground").
+    /// <paramref name="list"/> is the output of "lsappinfo list": one block per process, first its bundleID, later its type.
+    /// </summary>
+    public static bool IsMenuBarApp(string list, string bundleId)
+    {
+        const string Id = "bundleID=\"";
+        const string Type = " type=\"";
+        var types = list.Split(Id).Skip(1)
+            .Where(block => block.StartsWith(bundleId + "\"", StringComparison.OrdinalIgnoreCase))
+            .Select(block => block.IndexOf(Type, StringComparison.Ordinal) is var at and >= 0 ? block[(at + Type.Length)..].Split('"')[0] : "")
+            .ToList();
+        return types.Count > 0 && types.All(type => type == "UIElement");
+    }
+
     /// <summary>The DisplayIcon of an uninstall entry ("C:\…\ThixClip.exe,0" or "\"C:\…\MatNote.exe\"") → the path of the file.</summary>
     public static string? DisplayIconPath(string? displayIcon)
     {

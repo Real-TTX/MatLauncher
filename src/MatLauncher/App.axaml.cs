@@ -305,7 +305,7 @@ public partial class App : Application
                 Notify(F("{0} nicht aktualisiert", "{0} not updated", app), reason, isWarning: true);
             }
         };
-        AppCoordinator.Start();
+        AppCoordinator.Start(atSignIn: args.Contains(AutostartService.StartupArgument));
 
         // The launcher itself (OTA, full auto update optional).
         UpdateCoordinator.Checked += (_, result) =>

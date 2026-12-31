@@ -23,18 +23,34 @@ internal interface IAppSystem
 
     /// <summary>
     /// Installs or updates <paramref name="app"/> from the downloaded (and checked) package, run as <paramref name="setup"/> says
-    /// (the business layer builds it: the arguments of the setup on Windows, the call of --configure on macOS).
+    /// (the business layer builds it: the arguments of the setup on Windows, the call of --configure on macOS). A running app is ended;
+    /// the business layer starts it again as it was.
     /// </summary>
     Task InstallAsync(ThixApp app, string packageFile, InstalledApp? installed, AppSetupCommand setup, IProgress<string> progress, CancellationToken cancellationToken);
 
     /// <summary>Removes <paramref name="app"/>; its user data stays.</summary>
     Task UninstallAsync(ThixApp app, InstalledApp installed, IProgress<string> progress, CancellationToken cancellationToken);
 
-    /// <summary>The installed app is running right now.</summary>
-    bool IsRunning(ThixApp app, InstalledApp installed);
+    /// <summary>What the installed app does right now: closed, waiting in the tray, or in use. In doubt it is in use.</summary>
+    AppActivity ActivityOf(ThixApp app, InstalledApp installed);
 
-    /// <summary>Starts the installed app (or brings its window to the front: every Thix app runs once per user).</summary>
-    void Launch(ThixApp app, InstalledApp installed);
+    /// <summary>
+    /// Starts the installed app (or brings its window to the front: every Thix app runs once per user). <paramref name="inTray"/>: without a
+    /// window and without taking the front (<see cref="ThixApp.TrayArgument"/>), as after an update of an app that waited in the tray.
+    /// </summary>
+    void Launch(ThixApp app, InstalledApp installed, bool inTray = false);
+}
+
+/// <summary>What an installed app does right now: whether an update would disturb anybody.</summary>
+public enum AppActivity
+{
+    NotRunning,
+
+    /// <summary>It runs without a window: only its icon in the tray (macOS: the menu bar).</summary>
+    InTray,
+
+    /// <summary>It has a window (also a minimised one).</summary>
+    InUse,
 }
 
 /// <summary>The system of this computer (or of a test).</summary>
@@ -66,9 +82,9 @@ internal static class AppSystem
         public Task UninstallAsync(ThixApp app, InstalledApp installed, IProgress<string> progress, CancellationToken cancellationToken) =>
             throw new PlatformNotSupportedException();
 
-        public bool IsRunning(ThixApp app, InstalledApp installed) => false;
+        public AppActivity ActivityOf(ThixApp app, InstalledApp installed) => AppActivity.NotRunning;
 
-        public void Launch(ThixApp app, InstalledApp installed) => throw new PlatformNotSupportedException();
+        public void Launch(ThixApp app, InstalledApp installed, bool inTray = false) => throw new PlatformNotSupportedException();
     }
 }
 

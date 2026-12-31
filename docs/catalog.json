@@ -1,6 +1,6 @@
 {
   "format": 1,
-  "updatedAt": "2026-12-29T15:20:20Z",
+  "updatedAt": "2026-12-31T09:58:33Z",
   "launcher": {
     "name": "MatLauncher",
     "repository": "Real-TTX/MatLauncher",
@@ -471,6 +471,7 @@
       "linux": {
         "executable": "MatBu"
       },
+      "trayArgument": "--background",
       "cloud": false,
       "features": [],
       "screenshots": [
@@ -1133,6 +1134,7 @@
       "linux": {
         "executable": "MatPixel"
       },
+      "trayArgument": "--autostart",
       "cloud": false,
       "features": [],
       "screenshots": [
@@ -1456,6 +1458,7 @@
       "linux": {
         "executable": "ThixCalc"
       },
+      "trayArgument": "--autostart",
       "cloud": true,
       "cloudApp": "calc",
       "features": [
@@ -1746,6 +1749,7 @@
       "linux": {
         "executable": "ThixContacts"
       },
+      "trayArgument": "--autostart",
       "cloud": true,
       "cloudApp": "contacts",
       "features": [
@@ -1814,6 +1818,7 @@
       "linux": {
         "executable": "ThixData"
       },
+      "trayArgument": "--autostart",
       "cloud": true,
       "cloudApp": "data",
       "features": [
@@ -1964,6 +1969,7 @@
       "linux": {
         "executable": "ThixFlash"
       },
+      "worksInTray": true,
       "cloud": true,
       "cloudApp": "flash",
       "features": [
@@ -2298,6 +2304,7 @@
       "linux": {
         "executable": "ThixMail"
       },
+      "trayArgument": "--autostart",
       "cloud": true,
       "cloudApp": "mail",
       "features": [
@@ -2366,6 +2373,7 @@
       "linux": {
         "executable": "ThixPdf"
       },
+      "trayArgument": "--autostart",
       "cloud": true,
       "cloudApp": "pdf",
       "features": [
@@ -2756,6 +2764,7 @@
       "linux": {
         "executable": "ThixShow"
       },
+      "trayArgument": "--autostart",
       "cloud": true,
       "cloudApp": "show",
       "features": [
@@ -3110,6 +3119,7 @@
       "linux": {
         "executable": "ThixWrite"
       },
+      "trayArgument": "--autostart",
       "cloud": true,
       "cloudApp": "write",
       "features": [

@@ -13,8 +13,8 @@ namespace MatLauncher.Core.Business;
 /// <item>Windows MSI: after installation <c>&lt;App&gt;.exe --configure …</c> with the options advertised by this build.</item>
 /// <item>macOS: after the bundle was copied <c>&lt;App&gt;.app/Contents/MacOS/&lt;App&gt; --configure …</c>.</item>
 /// </list>
-/// Updates, and apps without the block (older builds, apps of single GitHub releases), keep the old way exactly
-/// (<see cref="ThixApp.WindowsQuietInstallArguments"/>, e.g. "--update"; on macOS nothing is called): an installed app keeps its choices.
+/// Apps without the block (older builds, apps of single GitHub releases) are installed with <see cref="ThixApp.WindowsQuietInstallArguments"/>
+/// (e.g. "--update"). An update asks nothing, the app keeps its choices: "--quiet" alone, so its setup does not start it (on macOS nothing is called).
 /// </summary>
 public static class AppInstallOptions
 {
@@ -38,7 +38,16 @@ public static class AppInstallOptions
         var legacy = app.WindowsMsiUpgradeCode.HasValue
             ? new AppSetupCommand([], WindowsQuiet: true)
             : new AppSetupCommand(CommandLine.Arguments(app.WindowsQuietInstallArguments), app.WindowsQuietInstallArguments is not null);
-        if (isUpdate || installer is null)
+        if (isUpdate)
+        {
+            // "--update" starts the app afterwards, also one that was closed. "--quiet" over an installed app keeps its choices just the same and
+            // starts nothing: the launcher starts it again as it was. (A personal app says with its block that it knows the contract.)
+            return legacy.WindowsArguments is [InstallerOptions.UpdateArgument] && (installer is not null || !app.IsPersonal)
+                ? legacy with { WindowsArguments = [InstallerOptions.QuietArgument] }
+                : legacy;
+        }
+
+        if (installer is null)
         {
             return legacy;
         }

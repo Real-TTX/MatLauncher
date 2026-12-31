@@ -38,4 +38,5 @@ jobs:
         with:
           dotnet-version: '10.0.x'
       - name: Read it as the launcher does
-        run: dotnet test tests/MatLauncher.Tests/MatLauncher.Tests.csproj -c Release --filter "FullyQualifiedName~CatalogFileTests|FullyQualifiedName~StoreSearchTests|FullyQualifiedName~VersionAndPlatformTests"
+        timeout-minutes: 12
+        run: dotnet test tests/MatLauncher.Tests/MatLauncher.Tests.csproj -c Release --filter "FullyQualifiedName~CatalogFileTests|FullyQualifiedName~StoreSearchTests|FullyQualifiedName~VersionAndPlatformTests" --blame-hang-timeout 8m
