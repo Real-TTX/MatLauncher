@@ -96,15 +96,15 @@ Nightlies aus dem Branch `dev` stehen im Pre-Release `nightly-channel`.
 - **Sicher:** Jedes Paket wird vor der Installation per **SHA-256** geprüft (aus dem Manifest bzw. GitHubs Digest). Ein
   Paket ohne Prüfsumme wird nie installiert.
 - **Installieren / Aktualisieren:** unter Windows läuft das Setup der App selbst, ohne Rückfrage
-  (`--update`). ThixShot wird über sein MSI pro Benutzer installiert und aktualisiert. Ein Setup, das nachfragt, öffnet sich, und MatLauncher wartet, bis es geschlossen ist. Unter macOS
+  (`--quiet`). Eine App mit offenem Fenster wird erst aktualisiert, wenn du es schließt; eine App im Tray gleich, und sie wartet danach wieder dort. ThixShot wird über sein MSI pro Benutzer installiert und aktualisiert. Ein Setup, das nachfragt, öffnet sich, und MatLauncher wartet, bis es geschlossen ist. Unter macOS
   ersetzt MatLauncher das App-Bundle in `/Applications` (bzw. `~/Applications`) und beendet eine laufende App vorher.
 - **Installationsoptionen (SETUP-08):** Hat das Manifest einer App den Block `installer` (was ihr Setup anbietet), fragt
   MatLauncher vor der **ersten** Installation dasselbe wie ihr Setup-Assistent – Desktop-Verknüpfung, Beim Anmelden starten,
   Updates automatisch installieren und je Dateityp „.md-Dateien mit … öffnen“, vorbelegt mit den Standards der App – und gibt die
   Antworten weiter: Windows `<App>Setup.exe --quiet --desktop-shortcut=… --autostart=… --automatic-updates=… --file-types=…|none`
   (dazu `--start`, wenn sie beim Anmelden startet), macOS nach dem Kopieren `<App>.app/Contents/MacOS/<App> --configure …`.
-  Lehnt das Setup die Optionen ab (Exit-Code 2), zeigt MatLauncher seinen Grund. Updates und Apps ohne den Block (ältere Builds)
-  laufen wie bisher (`--update`); eine installierte App behält ihre Einstellungen.
+  Lehnt das Setup die Optionen ab (Exit-Code 2), zeigt MatLauncher seinen Grund. Apps ohne den Block (ältere Builds)
+  werden mit `--update` installiert. Bei einem Update behält eine App ihre Einstellungen.
 
   ![Installationsoptionen](docs/images/dialog-install-options-light.png)
 - **Entfernen:** mit dem Deinstallationsprogramm der App (das stille, wenn es eines gibt). Die Daten der App bleiben.

@@ -104,9 +104,9 @@ public sealed class VersionAndPlatformTests
         var app = AppCatalog.Find("thixrescue")!;
         var own = Environment.ProcessPath!;
         var system = new WindowsAppSystem();
-        Assert.True(system.IsRunning(app, new InstalledApp("0.1.1-20261219", Path.GetDirectoryName(own)!, own)));
-        Assert.False(system.IsRunning(app, new InstalledApp("0.1.1-20261219", Path.GetTempPath(), Path.Combine(Path.GetTempPath(), Path.GetFileName(own)))));
-        Assert.False(system.IsRunning(app, new InstalledApp("0.1.1-20261219", "", null)));
+        Assert.NotEqual(AppActivity.NotRunning, system.ActivityOf(app, new InstalledApp("0.1.1-20261219", Path.GetDirectoryName(own)!, own)));
+        Assert.Equal(AppActivity.NotRunning, system.ActivityOf(app, new InstalledApp("0.1.1-20261219", Path.GetTempPath(), Path.Combine(Path.GetTempPath(), Path.GetFileName(own)))));
+        Assert.Equal(AppActivity.NotRunning, system.ActivityOf(app, new InstalledApp("0.1.1-20261219", "", null)));
     }
 
     [Fact]
@@ -166,5 +166,45 @@ public sealed class VersionAndPlatformTests
         }
 
         Assert.Equal(AppFeatures.All.Count, AppFeatures.All.Select(AppFeatures.Key).Distinct().Count());
+    }
+
+    [Fact]
+    public void Lsappinfo_says_whether_an_app_is_only_in_the_menu_bar()
+    {
+        const string list = """
+             1) "ThixClip" ASN:0x0-0x1f01f:
+                bundleID="info.schmoldt.thixclip"
+                bundle path="/Applications/ThixClip.app"
+                pid = 760 token=[sess=100035 pid=760] !signalled type="UIElement" flavor=3 Version="0.1.78" fileType="APPL" Arch=ARM64
+             2) "ThixCleaner" ASN:0x0-0x20020:
+                bundleID="info.schmoldt.thixcleaner"
+                pid = 761 token=[sess=100035 pid=761] !signalled type="Foreground" flavor=3 Version="0.1.85" fileType="APPL" Arch=ARM64
+             3) "ThixCalendar" ASN:0x0-0x21021:
+                bundleID="info.schmoldt.thixcalendar"
+            """;
+        Assert.True(InstallInfo.IsMenuBarApp(list, "info.schmoldt.thixclip"));
+        Assert.False(InstallInfo.IsMenuBarApp(list, "info.schmoldt.thixcleaner")); // in the Dock: it has a window
+        Assert.False(InstallInfo.IsMenuBarApp(list, "info.schmoldt.thixcalendar")); // no type: nobody knows
+        Assert.False(InstallInfo.IsMenuBarApp(list, "info.schmoldt.thixc")); // not listed
+    }
+
+    [Theory]
+    [InlineData(0x00000100, false, true)] // an ordinary window
+    [InlineData(0x08000080, false, false)] // ThixBar's widgets in the taskbar
+    [InlineData(0x00000080, true, true)] // a small window somebody works with
+    public void A_window_that_only_lies_on_the_desktop_does_not_make_an_app_open(int extendedStyle, bool isForeground, bool counts)
+    {
+        if (OperatingSystem.IsWindows())
+        {
+            Assert.Equal(counts, MatLauncher.Core.Platform.Windows.AppWindows.Counts(extendedStyle, isForeground));
+        }
+    }
+
+    [Fact]
+    public void Every_app_starts_in_the_tray_with_its_own_argument()
+    {
+        Assert.Equal("--tray", AppCatalog.Find("thixclip")!.TrayArgument);
+        Assert.Equal("--autostart", AppCatalog.Find("thixmail")!.TrayArgument);
+        Assert.Equal("--background", AppCatalog.Find("matbu")!.TrayArgument);
     }
 }

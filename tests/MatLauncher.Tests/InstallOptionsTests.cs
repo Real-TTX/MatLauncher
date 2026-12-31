@@ -98,17 +98,23 @@ public sealed class InstallOptionsTests
     }
 
     [Fact]
-    public void An_app_without_install_options_and_every_update_keep_the_old_arguments()
+    public void Without_install_options_the_setup_gets_the_arguments_of_the_catalog_and_an_update_never_starts_the_app()
     {
-        foreach (var old in new[]
+        var personal = Note with { Feed = FeedKind.Store };
+        foreach (var (argument, command) in new[]
                  {
-                     AppInstallOptions.SetupFor(Note, installer: null, new InstallChoices(Autostart: true), isUpdate: false),
-                     AppInstallOptions.SetupFor(Note, SampleGitHub.SampleNoteInstaller, new InstallChoices(Autostart: true), isUpdate: true),
+                     ("--update", AppInstallOptions.SetupFor(Note, installer: null, new InstallChoices(Autostart: true), isUpdate: false)),
+                     // "--update" would start the app, "--quiet" does not; the answers are for a first install only
+                     ("--quiet", AppInstallOptions.SetupFor(Note, SampleGitHub.SampleNoteInstaller, new InstallChoices(Autostart: true), isUpdate: true)),
+                     ("--quiet", AppInstallOptions.SetupFor(Note, installer: null, choices: null, isUpdate: true)),
+                     // a personal app must say that it knows the contract
+                     ("--quiet", AppInstallOptions.SetupFor(personal, SampleGitHub.SampleNoteInstaller, choices: null, isUpdate: true)),
+                     ("--update", AppInstallOptions.SetupFor(personal, installer: null, choices: null, isUpdate: true)),
                  })
         {
-            Assert.Equal(["--update"], old.WindowsArguments);
-            Assert.True(old.WindowsQuiet);
-            Assert.Null(old.MacConfigureArguments);
+            Assert.Equal([argument], command.WindowsArguments);
+            Assert.True(command.WindowsQuiet);
+            Assert.Null(command.MacConfigureArguments);
         }
 
         var asking = Note with { WindowsQuietInstallArguments = null };
@@ -195,7 +201,7 @@ public sealed class InstallOptionsTests
         data.GitHub.Versions[("matnote", AppVersion.Release)] = "1.1.2-20261120";
         await AppService.RefreshAsync();
         await AppService.InstallAsync("matnote", new InstallChoices(Autostart: false));
-        Assert.Equal(["--update"], data.System.Setups[^1].Setup.WindowsArguments);
+        Assert.Equal(["--quiet"], data.System.Setups[^1].Setup.WindowsArguments); // an update starts nothing by itself
         Assert.Equal("1.1.2-20261120", AppService.Get("matnote").Installed!.VersionText);
     }
 

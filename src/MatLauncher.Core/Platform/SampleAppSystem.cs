@@ -18,8 +18,17 @@ internal sealed class SampleAppSystem : IAppSystem
     /// <summary>The apps started, in order.</summary>
     public List<string> Launched { get; } = [];
 
-    /// <summary>The apps that are running (tests).</summary>
+    /// <summary>The apps started again in the tray, in order.</summary>
+    public List<string> LaunchedInTray { get; } = [];
+
+    /// <summary>The apps that are running with a window (tests).</summary>
     public HashSet<string> Running { get; } = new(StringComparer.OrdinalIgnoreCase);
+
+    /// <summary>The apps that are running in the tray, without a window (tests).</summary>
+    public HashSet<string> InTray { get; } = new(StringComparer.OrdinalIgnoreCase);
+
+    /// <summary>Simulates a setup that ends the app and then fails with this reason.</summary>
+    public string? FailSetups { get; set; }
 
     /// <summary>Simulates a setup the user closed without installing (the setups that ask).</summary>
     public bool CancelSetups { get; set; }
@@ -101,6 +110,14 @@ internal sealed class SampleAppSystem : IAppSystem
             return;
         }
 
+        // every setup ends the running app first
+        Running.Remove(app.Id);
+        InTray.Remove(app.Id);
+        if (FailSetups is { } failure)
+        {
+            throw new AppSystemException(failure);
+        }
+
         var package = SampleGitHub.ReadPackage(packageFile) ?? throw new AppSystemException("Das Paket ist kein Beispielpaket.");
         if (package.AppId != app.Id)
         {
@@ -124,13 +141,22 @@ internal sealed class SampleAppSystem : IAppSystem
         return Task.CompletedTask;
     }
 
-    public bool IsRunning(ThixApp app, InstalledApp installed) => Running.Contains(app.Id);
+    public AppActivity ActivityOf(ThixApp app, InstalledApp installed) =>
+        Running.Contains(app.Id) ? AppActivity.InUse : InTray.Contains(app.Id) ? AppActivity.InTray : AppActivity.NotRunning;
 
-    public void Launch(ThixApp app, InstalledApp installed)
+    public void Launch(ThixApp app, InstalledApp installed, bool inTray = false)
     {
         lock (Launched)
         {
-            Launched.Add(app.Id);
+            if (inTray)
+            {
+                InTray.Add(app.Id);
+                LaunchedInTray.Add(app.Id);
+            }
+            else
+            {
+                Launched.Add(app.Id);
+            }
         }
     }
 }

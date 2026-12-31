@@ -104,8 +104,8 @@ internal static class AppActions
     {
         status = AppService.Get(status.App.Id); // a card's status may be a moment old
         var app = status.App;
-        // an app that runs already only comes to the front: an update could not go into it now anyway
-        if (askForUpdate && AsksForUpdateBeforeStart(status) && !await AppService.IsOpenAsync(app.Id))
+        // an app that runs already, also in the tray, only comes to the front: whoever wants its window waits for no update
+        if (askForUpdate && AsksForUpdateBeforeStart(status) && !await AppService.IsRunningAsync(app.Id))
         {
             // null: the question for this app is open already (another start of it, e.g. the tray and the window) – it was brought to the front
             var dialog = await UpdateBeforeStartDialog.AskAsync(owner, status);

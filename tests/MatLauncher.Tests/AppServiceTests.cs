@@ -394,6 +394,79 @@ public sealed class AppServiceTests
     }
 
     [Fact]
+    public async Task An_app_in_the_tray_is_updated_and_waits_there_again_and_a_closed_app_stays_closed()
+    {
+        using var data = new TestData();
+        data.System.Add(AppCatalog.Find("thixclip")!, "0.1.9-20261110");
+        data.System.Add(AppCatalog.Find("matnote")!, "1.0.1-20261115");
+        data.System.InTray.Add("thixclip");
+        await AppService.RefreshAsync();
+        Assert.False(await AppService.IsOpenAsync("thixclip"));
+        Assert.True(await AppService.IsRunningAsync("thixclip"));
+
+        var report = await AppService.UpdateAllAsync(quietOnly: true);
+        Assert.Equal(["MatNote", "ThixClip"], report.Updated.Order().ToList());
+        Assert.Empty(report.Waiting);
+        Assert.Equal("0.1.12-20261115", AppService.Get("thixclip").Installed!.VersionText);
+
+        // the setups start nothing: the launcher brings back only what ran, without a window
+        Assert.All(data.System.Setups, setup => Assert.Equal(["--quiet"], setup.Setup.WindowsArguments));
+        Assert.Equal(["thixclip"], data.System.LaunchedInTray);
+        Assert.Empty(data.System.Launched);
+        Assert.False(await AppService.IsRunningAsync("matnote"));
+    }
+
+    [Fact]
+    public async Task An_app_that_works_in_the_tray_waits_and_an_open_app_goes_once_it_is_only_in_the_tray()
+    {
+        using var data = new TestData();
+        var flash = AppCatalog.Find("thixflash")!;
+        Assert.True(flash.WorksInTray); // it writes a stick there
+        data.System.Add(flash, "0.0.1-20261110");
+        data.System.Add(AppCatalog.Find("thixclip")!, "0.1.9-20261110");
+        data.System.InTray.Add("thixflash");
+        data.System.Running.Add("thixclip");
+        await AppService.RefreshAsync();
+        Assert.True(await AppService.IsOpenAsync("thixflash"));
+
+        Assert.Contains("ThixClip", (await AppService.UpdateAllAsync(quietOnly: true)).Waiting);
+
+        // its window is closed, it stays in the tray
+        data.System.Running.Clear();
+        data.System.InTray.Add("thixclip");
+        Assert.Equal(["ThixClip"], (await AppService.UpdateClosedAppsAsync()).Updated);
+        Assert.Equal(["thixclip"], data.System.LaunchedInTray);
+        Assert.Contains("thixflash", data.System.InTray);
+    }
+
+    [Fact]
+    public async Task A_setup_that_fails_leaves_the_app_running_as_it_was()
+    {
+        using var data = new TestData();
+        data.System.Add(AppCatalog.Find("thixclip")!, "0.1.9-20261110");
+        data.System.InTray.Add("thixclip");
+        data.System.FailSetups = "Datei gesperrt";
+        await AppService.RefreshAsync();
+
+        Assert.Equal("Datei gesperrt", (await Assert.ThrowsAsync<BusinessException>(() => AppService.InstallAsync("thixclip"))).Message);
+        Assert.Equal(["thixclip"], data.System.LaunchedInTray);
+    }
+
+    [Fact]
+    public async Task Without_a_network_no_feed_of_an_installed_app_can_be_read()
+    {
+        using var data = new TestData();
+        Assert.False(AppService.IsOffline); // nothing is installed
+        data.System.Add(AppCatalog.Find("thixclip")!, "0.1.9-20261110");
+        await AppService.RefreshAsync();
+        Assert.False(AppService.IsOffline);
+
+        data.GitHub.BeforeAnswer = _ => throw new HttpRequestException("offline");
+        await AppService.RefreshAsync();
+        Assert.True(AppService.IsOffline);
+    }
+
+    [Fact]
     public async Task Quit_and_update_runs_the_setup_of_an_open_app_and_a_waiting_update_goes_when_the_app_is_removed()
     {
         using var data = new TestData();
@@ -403,6 +476,8 @@ public sealed class AppServiceTests
 
         await AppService.InstallAsync("thixclip", closeIfOpen: true);
         Assert.Equal("0.1.12-20261115", AppService.Get("thixclip").Installed!.VersionText);
+        Assert.Equal(["thixclip"], data.System.Launched); // its window comes back
+        Assert.Empty(data.System.LaunchedInTray);
 
         data.System.Add(AppCatalog.Find("matnote")!, "1.0.1-20261115");
         data.System.Running.Add("matnote");

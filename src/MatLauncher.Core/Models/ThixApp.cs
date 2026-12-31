@@ -80,6 +80,15 @@ public sealed record ThixApp
     /// </summary>
     public bool IsLeftAloneWhileRunning { get; init; }
 
+    /// <summary>
+    /// The app also works on something in the tray that must not stop in the middle (ThixFlash writes a stick): there it counts as open, so its
+    /// update waits until it is closed.
+    /// </summary>
+    public bool WorksInTray { get; init; }
+
+    /// <summary>The argument with which the app starts in the tray, without a window.</summary>
+    public string TrayArgument { get; init; } = "--tray";
+
     /// <summary>macOS: the app bundle ("ThixClip.app") in /Applications or ~/Applications.</summary>
     public required string MacBundleName { get; init; }
 

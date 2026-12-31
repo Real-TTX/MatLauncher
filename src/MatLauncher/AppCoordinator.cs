@@ -11,16 +11,22 @@ namespace MatLauncher;
 /// An update is installed by itself when the user chose "Apps automatisch aktualisieren" and the app installs without a
 /// window; otherwise it is offered once (a notification, the badge of the tray and the menu). Beside it, it asks MatCloud whether the launcher
 /// is still signed in – apart from the apps, so that a cloud that does not answer never holds them up.
-/// An update never goes into an open app: it waits until the app is closed (AppService.UpdateWhenClosed), and every minute the apps that
-/// wait are looked at again (<see cref="ClosedTimer"/>).
+/// An update never goes into an open app: it waits until the app is closed or only in the tray (AppService.UpdateWhenClosed), and the apps that
+/// wait are looked at again and again (<see cref="ClosedTimer"/>). At the sign-in the apps come first of all, before anybody works with them;
+/// without a network it tries again until there is one (<see cref="OfflineRetry"/>).
 /// </summary>
 internal static class AppCoordinator
 {
     private static readonly DispatcherTimer Timer = new() { Interval = UpdateService.CheckInterval };
     private static readonly HashSet<string> Announced = [];
 
-    /// <summary>Every minute: the updates that wait for their app to be closed (only while one waits; asks the system on a worker).</summary>
-    private static readonly DispatcherTimer ClosedTimer = new() { Interval = TimeSpan.FromMinutes(1) };
+    /// <summary>The updates that wait for their app to be closed (only while one waits; asks the system on a worker).</summary>
+    private static readonly DispatcherTimer ClosedTimer = new() { Interval = TimeSpan.FromSeconds(30) };
+
+    /// <summary>Runs while no feed can be read: soon after the sign-in, then less and less often (a notebook may be without a network all day).</summary>
+    private static readonly DispatcherTimer OfflineRetry = new() { Interval = FirstRetry };
+    private static TimeSpan FirstRetry => TimeSpan.FromSeconds(15);
+    private static TimeSpan LongestRetry => TimeSpan.FromMinutes(15);
     private static bool _updatingClosed;
     private static AppChannel _channel;
     private static bool _started;
@@ -33,7 +39,8 @@ internal static class AppCoordinator
     /// <summary>What the automatic update did (UI thread).</summary>
     public static event EventHandler<AppUpdateReport>? AppsUpdated;
 
-    public static void Start()
+    /// <summary><paramref name="atSignIn"/>: the system started the launcher, together with the other apps of the autostart.</summary>
+    public static void Start(bool atSignIn)
     {
         if (_started)
         {
@@ -60,6 +67,12 @@ internal static class AppCoordinator
         Timer.Start();
         ClosedTimer.Tick += async (_, _) => await UpdateClosedAppsAsync();
         ClosedTimer.Start();
+        OfflineRetry.Tick += async (_, _) =>
+        {
+            OfflineRetry.Stop();
+            OfflineRetry.Interval = OfflineRetry.Interval * 2 < LongestRetry ? OfflineRetry.Interval * 2 : LongestRetry;
+            await RefreshAsync(automatic: true);
+        };
 
         SettingsService.Changed += (_, settings) => Ui.Post(() =>
         {
@@ -84,8 +97,15 @@ internal static class AppCoordinator
 
         // The cache of the personal apps first (an installed one shows also while signed out), then the installed apps are searched on a
         // worker thread (the window shows them a moment later); the feeds follow after that.
-        _ = LoadAndDetectAsync();
-        DispatcherTimer.RunOnce(() => _ = RefreshAsync(automatic: true), TimeSpan.FromSeconds(2));
+        var loading = LoadAndDetectAsync();
+        _ = RefreshFirstAsync();
+
+        async Task RefreshFirstAsync()
+        {
+            var pause = Task.Delay(TimeSpan.FromSeconds(2));
+            await (atSignIn ? Task.WhenAny(loading, pause) : pause);
+            await RefreshAsync(automatic: true);
+        }
 
         // The cloud on its own: whether it answers changes nothing for the apps (it only decides whether an app installed now is signed in too).
         DispatcherTimer.RunOnce(() => _ = CheckCloudAsync(), TimeSpan.FromSeconds(3));
@@ -95,6 +115,7 @@ internal static class AppCoordinator
     {
         Timer.Stop();
         ClosedTimer.Stop();
+        OfflineRetry.Stop();
     }
 
     /// <summary>
@@ -198,6 +219,14 @@ internal static class AppCoordinator
             return;
         }
 
+        if (automatic && AppService.IsOffline)
+        {
+            OfflineRetry.Start();
+            return;
+        }
+
+        OfflineRetry.Stop();
+        OfflineRetry.Interval = FirstRetry;
         var settings = SettingsService.Get();
         if (automatic && settings.UpdateAppsAutomatically && !AccessPolicy.AreAppChangesDisabled && AppService.IsSupported)
         {

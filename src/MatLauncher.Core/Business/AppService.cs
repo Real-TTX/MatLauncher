@@ -322,8 +322,9 @@ public static class AppService
     /// Runs on a worker thread from the start (detection, download, the package check and the setup ask the system). Every refusal
     /// and failure is in the log with the sentence the user is shown – also the checks before the download.
     /// An update never goes into an app that is open (its setup would end it): without <paramref name="closeIfOpen"/> it is refused with
-    /// <see cref="AppIsOpen"/> as the field – before the download and once more right before the setup. With it the setup ends the app as before
+    /// <see cref="AppIsOpen"/> as the field – before the download and once more right before the setup. With it the setup ends the app
     /// (what "Beenden und aktualisieren" asked for); an app with jobs of hours (<see cref="ThixApp.IsLeftAloneWhileRunning"/>) is never ended.
+    /// An app that only waits in the tray is not open. After the update the app is as it was: closed, in the tray or with its window.
     /// </summary>
     public static Task<string?> InstallAsync(string appId, InstallChoices? choices = null, CancellationToken cancellationToken = default, bool closeIfOpen = false) =>
         Task.Run(async () =>
@@ -339,9 +340,13 @@ public static class AppService
             }
         }, CancellationToken.None);
 
-    /// <summary>The app runs right now (asks the system: on a worker thread). False when it is not installed.</summary>
+    /// <summary>An update would disturb the app right now (<see cref="IsOpenNow"/>; asks the system: on a worker thread). False when it is not installed.</summary>
     public static Task<bool> IsOpenAsync(string appId) =>
         Task.Run(() => Find(appId) is { } app && IsOpenNow(app, Detect(app)));
+
+    /// <summary>The app runs right now, with a window or in the tray (asks the system: on a worker thread).</summary>
+    public static Task<bool> IsRunningAsync(string appId) =>
+        Task.Run(() => Find(appId) is { } app && ActivityOf(app, Detect(app)) != AppActivity.NotRunning);
 
     /// <summary>An explicit request from an already installed app. No handoff before the user approves this account.</summary>
     internal static async Task<string?> ConnectInstalledAsync(string[] args, Func<ThixApp, CloudSettings, Task<bool>> confirm)
@@ -378,7 +383,7 @@ public static class AppService
     }
 
     /// <summary>
-    /// "Nach dem Schließen aktualisieren": the update of the app waits until it is closed (<see cref="UpdateClosedAppsAsync"/> looks every minute).
+    /// "Nach dem Schließen aktualisieren": the update of the app waits until it is closed or only in the tray (<see cref="UpdateClosedAppsAsync"/> looks again and again).
     /// Also the automatic update puts an open app aside this way. An app without an update is not put aside.
     /// </summary>
     public static void UpdateWhenClosed(string appId)
@@ -571,7 +576,15 @@ public static class AppService
 
             EnsureNotLeftAlone(app, installed); // started while its package was on the way
             EnsureClosed(app, installed, closeIfOpen);
-            await AppSystem.Current.InstallAsync(app, packageFile, installed, setup, new Reporter<string>(step => Report(app, new AppProgress(step))), cancellationToken);
+            var before = ActivityOf(app, installed);
+            try
+            {
+                await AppSystem.Current.InstallAsync(app, packageFile, installed, setup, new Reporter<string>(step => Report(app, new AppProgress(step))), cancellationToken);
+            }
+            finally
+            {
+                StartAsBefore(app, before); // also after a setup that failed: it may have ended the app already
+            }
 
             var now = Detect(app);
             SetInstalled(app, now);
@@ -607,6 +620,29 @@ public static class AppService
         {
             End(app);
             DeleteFolder(folder);
+        }
+    }
+
+    /// <summary>The setup ended the app: it runs again as it did before the update, in the tray or with its window. A closed app stays closed.</summary>
+    private static void StartAsBefore(ThixApp app, AppActivity before)
+    {
+        if (before == AppActivity.NotRunning)
+        {
+            return;
+        }
+
+        try
+        {
+            if (Detect(app) is { Executable: not null } now && ActivityOf(app, now) == AppActivity.NotRunning)
+            {
+                AppSystem.Current.Launch(app, now, inTray: before == AppActivity.InTray);
+                Log.Info($"Started {app.Id} again{(before == AppActivity.InTray ? " in the tray" : "")}");
+            }
+        }
+        catch (Exception exception) when (exception is AppSystemException or IOException or UnauthorizedAccessException)
+        {
+            // the update itself is done
+            Log.Warning($"{app.Id} did not start again: {exception.Message}");
         }
     }
 
@@ -1196,14 +1232,35 @@ public static class AppService
 
     /// <summary>An app with jobs of hours (<see cref="ThixApp.IsLeftAloneWhileRunning"/>) is running: an update would end it.</summary>
     private static bool IsLeftAloneNow(ThixApp app, InstalledApp? installed) =>
-        IsNeverEnded(app) && installed is not null && AppSystem.Current.IsRunning(app, installed);
+        IsNeverEnded(app) && ActivityOf(app, installed) != AppActivity.NotRunning;
 
     /// <summary>The launcher never ends this app: jobs of hours, or a system that cannot ask it to quit (Linux).</summary>
     public static bool IsNeverEnded(ThixApp app) => app.IsLeftAloneWhileRunning || AppSystem.Current.NeverEndsApps;
 
-    /// <summary>The installed app runs right now (asks the system).</summary>
-    private static bool IsOpenNow(ThixApp app, InstalledApp? installed) =>
-        installed is not null && AppSystem.Current.IsRunning(app, installed);
+    /// <summary>What the app does right now (asks the system).</summary>
+    private static AppActivity ActivityOf(ThixApp app, InstalledApp? installed) =>
+        installed is null ? AppActivity.NotRunning : AppSystem.Current.ActivityOf(app, installed);
+
+    /// <summary>An update would disturb: the app has a window, or it runs in the tray and must not be ended there.</summary>
+    private static bool IsOpenNow(ThixApp app, InstalledApp? installed) => ActivityOf(app, installed) switch
+    {
+        AppActivity.InUse => true,
+        AppActivity.InTray => app.WorksInTray || IsNeverEnded(app),
+        _ => false,
+    };
+
+    /// <summary>
+    /// No feed of an installed app could be read: most likely there is no network yet (right after the sign-in). A single feed that fails is
+    /// that app's own trouble.
+    /// </summary>
+    public static bool IsOffline
+    {
+        get
+        {
+            var installed = All().Where(status => status.IsInstalled).ToList();
+            return installed.Count > 0 && installed.All(status => status.FeedError is not null);
+        }
+    }
 
     /// <summary>An update into an open app only when the user said so ("Beenden und aktualisieren"); a first install is never refused.</summary>
     private static void EnsureClosed(ThixApp app, InstalledApp? installed, bool closeIfOpen)

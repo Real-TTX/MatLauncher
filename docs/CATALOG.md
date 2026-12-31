@@ -60,6 +60,8 @@ Sie meldet sich dann beim ersten Start selbst an, bis der Vertrag im Launcher na
 | `added` | Tag der Aufnahme: ordnet „Neu im Store“ und zeigt 14 Tage lang „Neu“ |
 | `symbol` | Icon aus MatDesktops Sprite, falls das Logo fehlt |
 | `leaveAloneWhileRunning` | Die App arbeitet stundenlang an einem Auftrag und wird nie aktualisiert, solange sie läuft |
+| `worksInTray` | Die App arbeitet auch im Tray an etwas, das nicht abbrechen darf (ThixFlash schreibt einen Stick). Ihr Update wartet, bis sie beendet ist |
+| `trayArgument` | Damit startet die App ohne Fenster im Tray. Nur nötig, wenn es nicht `--tray` ist |
 | `retired` | Der Store bietet die App nicht mehr an. Wer sie installiert hat, behält sie mit Updates |
 | `windows.quietArguments` | So installiert und aktualisiert das Setup ohne Fenster. Fehlt es, öffnet sich das Setup und fragt |
 | `windows.msiUpgradeCode` | nur für eine MSI-App (ThixShot) |

@@ -139,6 +139,8 @@ internal static partial class CatalogFile
             MacBundleId = fields.Take(mac, "bundleId", BundleIdPattern()),
             LinuxExecutable = fields.Optional(linux, "executable", PlainPattern()),
             IsLeftAloneWhileRunning = IsTrue(entry, "leaveAloneWhileRunning"),
+            WorksInTray = IsTrue(entry, "worksInTray"),
+            TrayArgument = fields.Optional(entry, "trayArgument", TrayArgumentPattern()) ?? "--tray",
             CloudApp = cloudApp,
             Features = Features(entry, cloudApp is not null),
             ScreenshotFolder = folder,
@@ -301,6 +303,9 @@ internal static partial class CatalogFile
 
     [GeneratedRegex(@"^(info\.schmoldt|de\.thixapps)(\.[a-z0-9]{2,40}){1,2}$", RegexOptions.CultureInvariant)]
     private static partial Regex BundleIdPattern();
+
+    [GeneratedRegex("^--[a-z]{2,20}$", RegexOptions.CultureInvariant)]
+    private static partial Regex TrayArgumentPattern();
 
     [GeneratedRegex("^[0-9a-fA-F]{8}(-[0-9a-fA-F]{4}){3}-[0-9a-fA-F]{12}$", RegexOptions.CultureInvariant)]
     private static partial Regex GuidPattern();

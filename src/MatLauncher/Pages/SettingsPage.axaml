@@ -46,7 +46,7 @@
               </mat:MatSettingRow>
               <mat:MatFormField controls:FormErrors.Field="AppChannel" Margin="0" />
               <mat:MatSettingRow Title="{mat:T 'Apps automatisch aktualisieren', 'Update apps automatically'}"
-                                 Description="{mat:T 'Apps, die sich ohne Rückfrage installieren lassen, werden im Hintergrund aktualisiert. Die anderen werden angeboten.', 'Apps that install without asking are updated in the background. The others are offered.'}">
+                                 Description="{mat:T 'Im Hintergrund, auch gleich nach dem Anmelden am Computer. Eine App mit offenem Fenster wartet, bis du es schließt.', 'In the background, also right after you sign in to the computer. An app with an open window waits until you close it.'}">
                 <ToggleSwitch x:Name="AutoUpdateAppsSwitch" OnContent="" OffContent="" AutomationProperties.Name="{mat:T 'Apps automatisch aktualisieren', 'Update apps automatically'}" />
               </mat:MatSettingRow>
               <mat:MatFormField controls:FormErrors.Field="UpdateAppsAutomatically" Margin="0" />

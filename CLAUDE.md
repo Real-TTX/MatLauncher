@@ -12,8 +12,11 @@ store: edit the file, put the logo into `src/MatLauncher/Assets/apps/<id>.png`, 
 second commit on dev, no code, no test and no text here that names the app.** Every app has a `shortName` ("clip": thixapps.de/apps/clip), a `category`, a
 `relevance` (top | normal | special: the special ones stand last everywhere), `keywords` for the search, its `accent`, the day it was `added`. Its `Features`
 (`AppFeature`: Cloud, MCP – words in `AppFeatures`) are chips; Cloud goes with `cloudApp` (an id the launcher's copy of the contract does not know yet: the app
-installs and signs in by itself, `CloudService.HandOffAsync`). **No app is updated while it is open** (its setup would end it; docs/MANAGED-APPS.md): the automatic update and "Alle aktualisieren" put it aside until it
-is closed (`AppService.UpdateWhenClosed`, looked at every minute by `AppCoordinator`), "Aktualisieren" asks (`AppOpenDialog`: Nach dem Schließen
+installs and signs in by itself, `CloudService.HandOffAsync`). **No app is updated while it is open** (its setup would end it; docs/MANAGED-APPS.md): open = it has a window (`AppActivity.InUse`). One that only waits
+in the tray (`InTray`) is updated at once and started there again; after an update every app is as it was before (`AppService.StartAsBefore`: closed, in the tray, with its
+window), so its setup runs with `--quiet`, which starts nothing. The catalog's `trayArgument` (default `--tray`) starts it hidden, `worksInTray` (ThixFlash) makes it wait in
+the tray too. The automatic update and "Alle aktualisieren" put an open app aside until it
+is closed (`AppService.UpdateWhenClosed`, looked at every 30 seconds by `AppCoordinator`), "Aktualisieren" asks (`AppOpenDialog`: Nach dem Schließen
 aktualisieren / Beenden und aktualisieren / Abbrechen); an app with jobs of hours (`leaveAloneWhileRunning`: ThixRescue, ThixShred) is never ended
 from here. **An app the launcher installed does not update itself**: `ManagedApps` keeps a file per installed app in
 %LOCALAPPDATA%\Thix\MatLauncher\managed (macOS ~/Library/Application Support/Thix/MatLauncher/managed) naming the installed launcher; the app's
@@ -169,7 +172,7 @@ src/MatLauncher.Core   (no UI) models, business layer (static classes), infrastr
                         --minimize-to-tray=yes|no --file-types=…] [--start], a wrong value = exit code 2; Current/Apply), AppInstallOptions (SETUP-08 for the
                         apps: the block "installer" of their manifests → what to ask (ForThisSystem) and the setup's arguments
                         (SetupFor: first install "--quiet" + every offered option [+ "--start" with autostart], macOS "--configure …";
-                        updates and builds without the block keep WindowsQuietInstallArguments); AppService.InstallOptionsOf),
+                        builds without the block keep WindowsQuietInstallArguments; an update is "--quiet" alone); AppService.InstallOptionsOf),
                         CatalogService (the personal apps of the signed-in account, docs/PERSONAL-APPS.md §7: a ticket of MatCloud –
                         CloudService.StoreTicketAsync, in memory, reused until 60 s before it ends – goes to the store only when its list of
                         issuers names SHA-256(issuer) (TrustedTicketAsync; else IssuerUntrusted and nothing is sent), the catalog checked
@@ -214,7 +217,8 @@ src/MatLauncher.Core   (no UI) models, business layer (static classes), infrastr
                         milliseconds – by ANOTHER process: MatLauncher itself with "--write-dump <pid> <file.dmp>" (WriteDumpOf), stopped
                         after DumpDeadline = 2 min: the DAC that MiniDumpWriteDump runs can loop forever on a snapshot, never in the launcher; at most one per run,
                         the newest KeptDumps = 3 stay; tests use the MatLauncher.exe next to them – TestData.DumpWriter)
-  Platform/             IAppSystem + AppSystem (the current one; UseForTests), WindowsAppSystem (uninstall entry, MSI products by their upgrade code, the app's setup with
+  Platform/             IAppSystem + AppSystem (the current one; UseForTests; ActivityOf = closed, in the tray or in use: Windows/AppWindows looks for a visible
+                        window, macOS asks lsappinfo whether the app is in the Dock), WindowsAppSystem (uninstall entry, MSI products by their upgrade code, the app's setup with
                         the AppSetupCommand – quiet: stderr is read, exit code 2 = the setup refused the options –, its uninstaller),
                         MacAppSystem (bundle in /Applications or ~/Applications, ditto / hdiutil, quit, swap, then "--configure …"),
                         LinuxAppSystem (docs/LINUX.md: ~/.local/opt/<program> with linux-app.json, the package's own install.sh, then "--configure …"; an open app is
@@ -233,7 +237,8 @@ src/MatLauncher        (Avalonia app)
                         not answer for tens of seconds while builds or tests ran, 14.12.2026), setup mode (InstallerOptions.Parse: Windows --update, --quiet, --uninstall;
                         both --configure; wrong options = exit code 2), single
                         instance (MatSingleInstance), tray, AppCoordinator, UpdateCoordinator; ShowMainWindow, Notify, ExitApplication
-  AppCoordinator        at start the cache of the personal apps, then the detection; reads the apps at start / every 6 h / after a channel
+  AppCoordinator        at start the cache of the personal apps, then the detection; reads the apps at start (at the sign-in at once, without a
+                        network again after 15 s, then less and less often: AppService.IsOffline) / every 6 h / after a channel
                         change (the catalog of the personal apps first); after a sign-in or sign-out the catalog at once
                         (RefreshPersonalAppsAsync, also "Jetzt abrufen"); automatic app updates; announces new updates once
   UpdateCoordinator     the launcher's own updates (check, full auto update); between the download and the start it waits until no app is

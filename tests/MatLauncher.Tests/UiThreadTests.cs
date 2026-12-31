@@ -224,16 +224,16 @@ public sealed class UiThreadTests
             return inner.UninstallAsync(app, installed, progress, cancellationToken);
         }
 
-        public bool IsRunning(ThixApp app, InstalledApp installed)
+        public AppActivity ActivityOf(ThixApp app, InstalledApp installed)
         {
-            Note("IsRunning");
-            return inner.IsRunning(app, installed);
+            Note("ActivityOf");
+            return inner.ActivityOf(app, installed);
         }
 
-        public void Launch(ThixApp app, InstalledApp installed)
+        public void Launch(ThixApp app, InstalledApp installed, bool inTray = false)
         {
             Note("Launch");
-            inner.Launch(app, installed);
+            inner.Launch(app, installed, inTray);
         }
 
         public void Dispose()

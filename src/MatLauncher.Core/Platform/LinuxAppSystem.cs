@@ -93,8 +93,11 @@ internal sealed class LinuxAppSystem : IAppSystem
         await RunAsync(app, "/bin/sh", [Path.Combine(installed.Location, "install.sh"), "--remove"], cancellationToken);
     }
 
+    /// <summary>A running app is never ended from here (<see cref="NeverEndsApps"/>), so nobody asks whether it has a window.</summary>
+    public AppActivity ActivityOf(ThixApp app, InstalledApp installed) => IsRunning(app, installed) ? AppActivity.InUse : AppActivity.NotRunning;
+
     /// <summary>A process of this user whose program is the app's (/proc/&lt;id&gt;/exe).</summary>
-    public bool IsRunning(ThixApp app, InstalledApp installed)
+    private static bool IsRunning(ThixApp app, InstalledApp installed)
     {
         foreach (var process in Directory.EnumerateDirectories("/proc"))
         {
@@ -120,7 +123,7 @@ internal sealed class LinuxAppSystem : IAppSystem
     }
 
     /// <summary>Starts the app in a session of its own, so it outlives the launcher.</summary>
-    public void Launch(ThixApp app, InstalledApp installed)
+    public void Launch(ThixApp app, InstalledApp installed, bool inTray = false)
     {
         try
         {

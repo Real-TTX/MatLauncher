@@ -165,21 +165,35 @@ internal sealed class WindowsAppSystem : IAppSystem
         }
     }
 
-    public bool IsRunning(ThixApp app, InstalledApp installed)
+    /// <summary>
+    /// A program that has just started has no window yet: until then nobody knows whether it goes to the tray, so it counts as in use.
+    /// </summary>
+    private static readonly TimeSpan StartTime = TimeSpan.FromSeconds(15);
+
+    /// <summary>
+    /// In the tray: every process of the app is without a window of its own (<see cref="Windows.AppWindows"/>). An MSI app that runs is always in use:
+    /// Windows Installer cannot ask it to end.
+    /// </summary>
+    public AppActivity ActivityOf(ThixApp app, InstalledApp installed)
     {
         if (installed.Executable is not { Length: > 0 } executable)
         {
-            return false;
+            return AppActivity.NotRunning;
         }
 
-        var isRunning = false;
+        var running = new HashSet<uint>();
+        var isStarting = false;
         foreach (var process in Process.GetProcessesByName(Path.GetFileNameWithoutExtension(executable)))
         {
             using (process)
             {
                 try
                 {
-                    isRunning |= string.Equals(process.MainModule?.FileName, executable, StringComparison.OrdinalIgnoreCase);
+                    if (string.Equals(process.MainModule?.FileName, executable, StringComparison.OrdinalIgnoreCase))
+                    {
+                        running.Add((uint)process.Id);
+                        isStarting |= DateTime.Now - process.StartTime < StartTime;
+                    }
                 }
                 catch (Exception exception) when (exception is InvalidOperationException or Win32Exception)
                 {
@@ -188,10 +202,12 @@ internal sealed class WindowsAppSystem : IAppSystem
             }
         }
 
-        return isRunning;
+        return running.Count == 0 ? AppActivity.NotRunning
+            : isStarting || InstallInfo.UsesWindowsInstaller(app) || Windows.AppWindows.HasWindow(running) ? AppActivity.InUse
+            : AppActivity.InTray;
     }
 
-    public void Launch(ThixApp app, InstalledApp installed)
+    public void Launch(ThixApp app, InstalledApp installed, bool inTray = false)
     {
         var executable = installed.Executable ?? throw new AppSystemException(F("Die Programmdatei von {0} wurde nicht gefunden.", "The program file of {0} was not found.", app.Name));
         try
@@ -200,6 +216,7 @@ internal sealed class WindowsAppSystem : IAppSystem
             {
                 UseShellExecute = false,
                 WorkingDirectory = Path.GetDirectoryName(executable)!,
+                Arguments = inTray ? app.TrayArgument : "",
             })?.Dispose();
         }
         catch (Win32Exception exception)

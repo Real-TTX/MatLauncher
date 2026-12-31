@@ -76,7 +76,7 @@ internal sealed class MacAppSystem : IAppSystem
             throw;
         }
 
-        var wasRunning = await QuitAsync(app, target, progress);
+        await QuitAsync(app, target, progress);
 
         progress.Report(installed is null
             ? F("{0} nach {1} kopieren", "Copying {0} to {1}", app.Name, Path.GetDirectoryName(target))
@@ -88,11 +88,6 @@ internal sealed class MacAppSystem : IAppSystem
         {
             progress.Report(F("{0} einrichten", "Setting up {0}", app.Name));
             await ConfigureAsync(app, target, configure, cancellationToken);
-        }
-
-        if (wasRunning)
-        {
-            Run("/usr/bin/open", target);
         }
     }
 
@@ -113,9 +108,36 @@ internal sealed class MacAppSystem : IAppSystem
         }
     }
 
-    public bool IsRunning(ThixApp app, InstalledApp installed) => TryRun("/usr/bin/pgrep", "-f", ExecutablesOf(installed.Location));
+    /// <summary>In the menu bar: the app is not in the Dock. Every Thix app is there exactly while it has a window (TrayBehavior.ApplyDock).</summary>
+    public AppActivity ActivityOf(ThixApp app, InstalledApp installed)
+    {
+        if (!TryRun("/usr/bin/pgrep", "-f", ExecutablesOf(installed.Location)))
+        {
+            return AppActivity.NotRunning;
+        }
 
-    public void Launch(ThixApp app, InstalledApp installed) => Run("/usr/bin/open", installed.Location);
+        try
+        {
+            return app.MacBundleId is { } bundleId && InstallInfo.IsMenuBarApp(Run("/usr/bin/lsappinfo", "list"), bundleId) ? AppActivity.InTray : AppActivity.InUse;
+        }
+        catch (Exception exception) when (exception is AppSystemException or System.ComponentModel.Win32Exception)
+        {
+            Log.Warning($"macOS does not say whether {app.Id} has a window: {exception.Message}");
+            return AppActivity.InUse;
+        }
+    }
+
+    public void Launch(ThixApp app, InstalledApp installed, bool inTray = false)
+    {
+        if (inTray)
+        {
+            Run("/usr/bin/open", "-g", installed.Location, "--args", app.TrayArgument);
+        }
+        else
+        {
+            Run("/usr/bin/open", installed.Location);
+        }
+    }
 
     /// <summary>
     /// The install options of SETUP-08: the copied app applies them itself – <c>&lt;bundle&gt;/Contents/MacOS/&lt;executable&gt;
@@ -260,13 +282,13 @@ internal sealed class MacAppSystem : IAppSystem
     /// <summary>How the command lines of everything that runs from the bundle begin (pgrep, pkill).</summary>
     private static string ExecutablesOf(string bundle) => Path.Combine(bundle, "Contents", "MacOS") + "/";
 
-    /// <summary>Asks a running app to quit (like ⌘Q), waits up to 15 s, then ends it. True when it was running.</summary>
-    private static async Task<bool> QuitAsync(ThixApp app, string bundle, IProgress<string> progress)
+    /// <summary>Asks a running app to quit (like ⌘Q), waits up to 15 s, then ends it.</summary>
+    private static async Task QuitAsync(ThixApp app, string bundle, IProgress<string> progress)
     {
         var executables = ExecutablesOf(bundle);
         if (!TryRun("/usr/bin/pgrep", "-f", executables))
         {
-            return false;
+            return;
         }
 
         progress.Report(F("{0} beenden", "Quitting {0}", app.Name));
@@ -281,7 +303,6 @@ internal sealed class MacAppSystem : IAppSystem
         }
 
         TryRun("/usr/bin/pkill", "-f", executables);
-        return true;
     }
 
     /// <summary>The keys of Info.plist (a binary plist too: plutil turns it into JSON).</summary>
