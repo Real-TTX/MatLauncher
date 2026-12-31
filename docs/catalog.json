@@ -1,6 +1,6 @@
 {
   "format": 1,
-  "updatedAt": "2026-12-31T09:58:33Z",
+  "updatedAt": "2026-12-31T13:25:52Z",
   "launcher": {
     "name": "MatLauncher",
     "repository": "Real-TTX/MatLauncher",
@@ -872,6 +872,64 @@
           "url": "https://raw.githubusercontent.com/Real-TTX/MatGateDesktop/main/docs/images/main-server-connections-light.png",
           "caption": "Die Verbindungen aus MatGate",
           "dark": "https://raw.githubusercontent.com/Real-TTX/MatGateDesktop/main/docs/images/main-server-connections-dark.png"
+        }
+      ]
+    },
+    {
+      "id": "matmail",
+      "shortName": "matmail",
+      "name": "MatMail",
+      "tagline": "Ein ruhiger, moderner Mail-Client",
+      "description": "MatMail für Windows, macOS und Linux: alle Postfächer in einem Posteingang, Unterhaltungen, schnelle Suche, Entwürfe, Signaturen und Vorlagen. Die Post kommt vom eigenen MatMail-Server, direkt vom Anbieter über IMAP und SMTP oder aus einem Archiv auf diesem Computer. Alles geht auch ohne Verbindung; was du schreibst, geht hinaus, sobald sie wieder da ist. Mit der MatCloud sind Konten ohne Passwörter, Signaturen und Vorlagen auf allen Geräten gleich. Gmail und Microsoft 365 können sich noch nicht über ihre eigene Anmeldung verbinden.",
+      "category": "organize",
+      "relevance": "normal",
+      "keywords": [
+        "Thunderbird",
+        "Apple Mail",
+        "Spark",
+        "E-Mail",
+        "Mailprogramm",
+        "Postfach",
+        "Posteingang",
+        "IMAP",
+        "SMTP",
+        "mail client",
+        "inbox"
+      ],
+      "accent": "#475569",
+      "added": "2026-12-31",
+      "symbol": "mail",
+      "repository": "Real-TTX/MatMailDesktop",
+      "manifest": "https://github.com/Real-TTX/MatMailDesktop/releases/download/release-channel/matmail-update.json",
+      "icon": "https://raw.githubusercontent.com/Real-TTX/MatLauncher/main/src/MatLauncher/Assets/apps/matmail.png",
+      "iconSha256": "7661e1611bcf866edb1c50acf1700f6b7e0a7580bd195ea3bcb630e717239b64",
+      "project": "https://github.com/Real-TTX/MatMailDesktop",
+      "windows": {
+        "executable": "MatMail.exe",
+        "uninstallKey": "MatMail",
+        "quietArguments": "--update"
+      },
+      "mac": {
+        "bundle": "MatMail.app",
+        "bundleId": "info.schmoldt.matmail.desktop"
+      },
+      "linux": {
+        "executable": "MatMail"
+      },
+      "trayArgument": "--background",
+      "cloud": true,
+      "cloudApp": "matmail",
+      "features": [
+        {
+          "id": "cloud",
+          "name": "Cloud",
+          "description": "Synchronisiert über MatCloud auf allen Geräten"
+        }
+      ],
+      "screenshots": [
+        {
+          "url": "https://raw.githubusercontent.com/Real-TTX/MatMailDesktop/main/docs/images/inbox.png",
+          "caption": "Alle Posteingänge und eine offene Nachricht"
         }
       ]
     },
