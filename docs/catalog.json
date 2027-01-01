@@ -1,6 +1,6 @@
 {
   "format": 1,
-  "updatedAt": "2027-01-01T14:08:24Z",
+  "updatedAt": "2027-01-01T17:48:47Z",
   "launcher": {
     "name": "MatLauncher",
     "repository": "Real-TTX/MatLauncher",
@@ -1281,6 +1281,83 @@
           "url": "https://raw.githubusercontent.com/Real-TTX/MatPixelDesktop/main/docs/images/start-light.png",
           "caption": "Startseite: neu, öffnen, zuletzt benutzt, NAS",
           "dark": "https://raw.githubusercontent.com/Real-TTX/MatPixelDesktop/main/docs/images/start-dark.png"
+        }
+      ]
+    },
+    {
+      "id": "matstudy",
+      "shortName": "study",
+      "name": "MatStudy",
+      "tagline": "Stundenplan, Hausaufgaben und Noten für Schule und Studium",
+      "description": "MatStudy für Windows, macOS und Linux: der Stundenplan der Woche mit Ausfall, Vertretung und A/B-Wochen, Hausaufgaben zum Abhaken, Arbeiten und Klausuren mit ihren Themen und die Noten mit Durchschnitt. Karteikarten fragen dich dann ab, wenn du sie sonst vergisst, auch ohne Verbindung. In einer Klasse oder Lerngruppe teilt ihr Hausaufgaben, Termine und Karten. Was du am Handy änderst, erscheint sofort im offenen Fenster, und Erinnerungen kommen auch, wenn es geschlossen ist. Im Studium gibt es Module, Credits und Anmeldefristen. MatStudy verbindet sich mit einem MatStudy-Server; angemeldet wird im Browser.",
+      "category": "organize",
+      "relevance": "normal",
+      "keywords": [
+        "Untis",
+        "Schulplaner",
+        "Stundenplan",
+        "Hausaufgabenheft",
+        "Hausaufgaben",
+        "Noten",
+        "Notenrechner",
+        "Klausuren",
+        "Prüfungen",
+        "Karteikarten",
+        "Anki",
+        "Vokabeln",
+        "Studium",
+        "Schule",
+        "Semester",
+        "Credits",
+        "timetable",
+        "homework",
+        "grades",
+        "flashcards"
+      ],
+      "accent": "#2f3a8f",
+      "added": "2027-01-01",
+      "symbol": "book",
+      "repository": "Real-TTX/MatStudyDesktop",
+      "manifest": "https://github.com/Real-TTX/MatStudyDesktop/releases/download/release-channel/matstudy-update.json",
+      "icon": "https://raw.githubusercontent.com/Real-TTX/MatLauncher/main/src/MatLauncher/Assets/apps/matstudy.png",
+      "iconSha256": "a8471b809ee48260d5d1e99860774099618a645ca12df5a4748d4cce8cc1d484",
+      "project": "https://github.com/Real-TTX/MatStudyDesktop",
+      "windows": {
+        "executable": "MatStudy.exe",
+        "uninstallKey": "MatStudy",
+        "quietArguments": "--update"
+      },
+      "mac": {
+        "bundle": "MatStudy.app",
+        "bundleId": "info.schmoldt.matstudy.desktop"
+      },
+      "linux": {
+        "executable": "MatStudy"
+      },
+      "trayArgument": "--background",
+      "cloud": false,
+      "features": [],
+      "screenshots": [
+        {
+          "url": "https://raw.githubusercontent.com/Real-TTX/MatStudyDesktop/main/docs/images/today-light.png",
+          "caption": "Heute: Stunden, Hausaufgaben und Arbeiten",
+          "dark": "https://raw.githubusercontent.com/Real-TTX/MatStudyDesktop/main/docs/images/today-dark.png"
+        },
+        {
+          "url": "https://raw.githubusercontent.com/Real-TTX/MatStudyDesktop/main/docs/images/timetable-light.png",
+          "caption": "Der Stundenplan der Woche"
+        },
+        {
+          "url": "https://raw.githubusercontent.com/Real-TTX/MatStudyDesktop/main/docs/images/grades-light.png",
+          "caption": "Noten und Durchschnitt"
+        },
+        {
+          "url": "https://raw.githubusercontent.com/Real-TTX/MatStudyDesktop/main/docs/images/homework-light.png",
+          "caption": "Hausaufgaben zum Abhaken"
+        },
+        {
+          "url": "https://raw.githubusercontent.com/Real-TTX/MatStudyDesktop/main/docs/images/learn-dark.png",
+          "caption": "Karteikarten lernen"
         }
       ]
     },
