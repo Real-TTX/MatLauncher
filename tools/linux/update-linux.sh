@@ -36,7 +36,7 @@ sleep 1
 options=(--automatic-updates=yes)
 [ "$exe" != ThixMail ] || options+=(--minimize-to-tray=no) # else closing its window only hides it, and it installs an update when it ends
 case "$exe" in
-  MatBu|MatCan|MatFamily|MatStudy|MatOS) ;; # on without a word, and no such option
+  MatBu|MatCan|MatFamily|MatStudy|MatHealth|MatOS) ;; # on without a word, and no such option
   *) timeout 60 "$program" --configure "${options[@]}" > "$out/$exe-configure.txt" 2>&1 || { echo "::warning::$exe --configure ended with $?"; cat "$out/$exe-configure.txt"; } ;;
 esac
 [ -z "$(running)" ] || { echo "::error::$exe still runs after --configure"; exit 1; }
@@ -59,8 +59,8 @@ while [ "$(version)" = "$old" ] || [ -z "$(version)" ]; do
     loaded=$waited
     echo "$exe: package loaded after $waited s"
   fi
-  # some apps install when they are closed, MatBu, MatFamily, MatStudy and MatOS only while no window is open, TapSale while nobody has used its window for 10 minutes
-  if [ -z "$closed" ] && { [[ "$exe" = MatBu || "$exe" = MatFamily || "$exe" = MatStudy || "$exe" = MatOS || "$exe" = TapSale ]] && [ $waited -gt 20 ] || [ -n "$loaded" ] && [ $((waited - loaded)) -gt 25 ]; }; then
+  # some apps install when they are closed, MatBu, MatFamily, MatStudy, MatHealth and MatOS only while no window is open, TapSale while nobody has used its window for 10 minutes
+  if [ -z "$closed" ] && { [[ "$exe" = MatBu || "$exe" = MatFamily || "$exe" = MatStudy || "$exe" = MatHealth || "$exe" = MatOS || "$exe" = TapSale ]] && [ $waited -gt 20 ] || [ -n "$loaded" ] && [ $((waited - loaded)) -gt 25 ]; }; then
     picture before
     closed=1
     echo "$exe: closing its windows after $waited s"
