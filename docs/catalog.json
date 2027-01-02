@@ -1,6 +1,6 @@
 {
   "format": 1,
-  "updatedAt": "2027-01-02T00:19:37Z",
+  "updatedAt": "2027-01-02T00:20:45Z",
   "launcher": {
     "name": "MatLauncher",
     "repository": "Real-TTX/MatLauncher",
@@ -1096,7 +1096,6 @@
         "NAS",
         "Homelab",
         "Selfhosting",
-        "Docker",
         "Dashboard",
         "Startseite",
         "self-hosted",
